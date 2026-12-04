@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>예시 과학실 기자재 찾기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --point:#E8551F; --tint:#FDF1ED; --ink:#111318; --muted:#6B7280; --card:#F5F6F8; --line:#D5DAE1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); word-break:keep-all; -webkit-text-size-adjust:100%;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  button, input { font:inherit; color:inherit; }
+  .wrap { max-width:1240px; margin:0 auto; padding:20px 16px 40px; }
+  .pill { display:inline-block; background:var(--point); color:#fff; font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px; }
+  h1 { font-size:26px; margin:10px 0 16px; letter-spacing:-0.01em; }
+
+  .grid { display:grid; gap:14px; grid-template-areas:"search" "map" "panel"; }
+  .search-area { grid-area:search; min-width:0; }
+  .mapcard { grid-area:map; border:1px solid var(--line); border-radius:16px; padding:12px; align-self:start; min-width:0; }
+  .panel { grid-area:panel; min-width:0; }
+  @media (min-width:900px) {
+    .grid { grid-template-columns:400px 1fr; grid-template-rows:auto 1fr; grid-template-areas:"search map" "panel map"; gap:16px 24px; }
+    .mapcard { position:sticky; top:16px; }
+  }
+
+  /* 검색 칸 */
+  .searchbox { display:flex; align-items:center; gap:10px; height:56px; padding:0 8px 0 16px; border:2px solid var(--ink); border-radius:14px; background:#fff; }
+  .searchbox:focus-within { border-color:var(--point); }
+  .searchbox svg { flex:none; }
+  .searchbox input { flex:1; min-width:0; border:0; outline:0; background:none; font-size:18px; }
+  .searchbox input::placeholder { color:#9AA1AC; }
+  #clear { flex:none; border:0; background:var(--card); color:var(--muted); font-size:14px; font-weight:700; height:36px; padding:0 12px; border-radius:10px; cursor:pointer; white-space:nowrap; }
+  #clear[hidden] { display:none; }
+  .chips { display:flex; gap:8px; margin-top:10px; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chips span { flex:none; align-self:center; font-size:14px; color:var(--muted); }
+  .chip { flex:none; border:1px solid var(--line); background:#fff; font-size:14px; font-weight:600; padding:7px 12px; border-radius:999px; cursor:pointer; }
+  .chip:hover { border-color:var(--point); color:var(--point); }
+
+  /* 결과 목록 */
+  .count { font-size:15px; color:var(--muted); margin:2px 2px 10px; }
+  .count b { color:var(--ink); }
+  .hint { background:var(--card); border-radius:14px; padding:16px; font-size:16px; line-height:1.55; color:var(--muted); }
+  .hint b { color:var(--ink); }
+  .results { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .row { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; border:1px solid var(--line); background:#fff; border-radius:14px; padding:13px 14px; cursor:pointer; }
+  .row:hover { border-color:var(--point); }
+  .row .nm { font-size:17px; font-weight:700; }
+  .row .qty { display:block; font-size:14px; font-weight:500; color:var(--muted); margin-top:2px; }
+  .loc { flex:none; background:var(--tint); color:var(--point); font-size:14px; font-weight:700; padding:6px 10px; border-radius:999px; white-space:nowrap; }
+  .back { border:0; background:none; color:var(--muted); font-size:15px; font-weight:600; padding:4px 2px 10px; cursor:pointer; }
+  .back:hover { color:var(--point); }
+
+  /* 장 정면 모습 */
+  .detail { border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .detail h2 { font-size:22px; margin:0; }
+  .detail .theme { font-size:15px; color:var(--muted); margin:4px 0 14px; }
+  .found { background:var(--point); color:#fff; border-radius:12px; padding:12px 14px; font-size:17px; font-weight:700; margin-bottom:14px; }
+  .front { border:3px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; }
+  .shelf { display:grid; grid-template-columns:40px repeat(var(--cols), 1fr); min-height:68px; }
+  .shelf + .shelf { border-top:3px solid var(--ink); }
+  .shelf .no { display:flex; align-items:center; justify-content:center; background:var(--card); font-size:13px; font-weight:700; color:var(--muted); }
+  .cellbox { border-left:1px solid var(--line); padding:8px; display:flex; flex-direction:column; justify-content:center; gap:6px; min-width:0; }
+  .it { border:0; background:none; padding:0; text-align:left; cursor:pointer; font-size:14px; font-weight:600; line-height:1.3; }
+  .it small { display:block; font-size:12px; font-weight:500; color:var(--muted); margin-top:1px; }
+  .it:hover { color:var(--point); }
+  .cellbox.on { background:var(--point); }
+  .cellbox.on .it { color:#fff; font-weight:700; }
+  .cellbox.on .it small { color:#FBE2D9; }
+  .cellbox.on .it:not(.me) { opacity:.7; }
+  .frontnote { font-size:13px; color:var(--muted); margin:10px 2px 0; }
+
+  /* 배치도 */
+  #map { display:block; width:100%; height:auto; }
+  .legend { display:flex; gap:14px; flex-wrap:nowrap; margin-top:8px; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; }
+  .legend i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px; }
+  .floor { fill:#EEF0F3; }
+  .wall { fill:#FAFBFC; stroke:var(--line); stroke-width:2; stroke-linejoin:round; }
+  .zone { fill:#E4E8EE; stroke:var(--muted); stroke-width:2; stroke-dasharray:8 8; }
+  .door { fill:#fff; stroke:var(--point); stroke-width:3; stroke-linejoin:round; }
+  .lbl { fill:var(--muted); font-weight:600; }
+  .fx polygon { stroke:#C3C9D2; stroke-width:1.5; stroke-linejoin:round; }
+  .fx .top { fill:#fff; } .fx .front { fill:#E7EAEE; } .fx .side { fill:#D9DDE3; }
+  .fx .glass { fill:#C9D0DA; stroke:none; }
+  .sign { fill:var(--ink); }
+  .signtext { fill:#fff; font-weight:700; }
+  .cab, .safety { cursor:pointer; transition:opacity .2s; outline:none; }
+  .cab polygon { stroke:#F4AA8F; stroke-width:1.5; stroke-linejoin:round; }
+  .cab .top { fill:#FBE2D9; } .cab .side { fill:#F9D3C5; } .cab .front { fill:#fff; }
+  .cab .cell { fill:var(--tint); stroke:#F6BEAA; stroke-width:1.2; }
+  .cab .plate { fill:#fff; stroke:var(--ink); stroke-width:2; }
+  .cab .num { fill:var(--ink); font-weight:800; }
+  .cab.locked polygon { stroke:#9AA1AC; }
+  .cab.locked .top { fill:#E7EAEE; } .cab.locked .side { fill:#D9DDE3; }
+  .cab.locked .doorline { stroke:#9AA1AC; stroke-width:2; }
+  .cab.locked .front { fill:#F1F3F6; }
+  .cab.locked .knob { fill:#9AA1AC; }
+  .cab:hover .front, .cab:focus-visible .front { stroke:var(--point); stroke-width:4; }
+  .safety circle { fill:var(--ink); stroke:#fff; stroke-width:3; transition:fill .2s; }
+  .safety path { stroke:#fff; stroke-width:3.5; stroke-linecap:round; }
+  .dim { opacity:.3; }
+  .cab.hit .front { stroke:var(--point); stroke-width:4; }
+  .cab.hit .plate { fill:var(--point); stroke:var(--point); }
+  .cab.hit .num { fill:#fff; }
+  .cab .cell.hot { fill:var(--point); stroke:var(--point); }
+  .cab.hit.whole .cell { fill:#F8CABA; }
+  .safety.hit circle { fill:var(--point); }
+  #ring { fill:none; stroke:var(--point); pointer-events:none; animation:pulse 1.4s ease-out infinite; }
+  #ring[hidden] { display:none; }
+  @keyframes pulse { from { stroke-opacity:.85; stroke-width:4; } to { stroke-opacity:0; stroke-width:34; } }
+  @media (prefers-reduced-motion:reduce) { #ring { animation:none; stroke-width:8; stroke-opacity:.35; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill" id="labName"></span>
+  <h1 id="pageTitle">기자재 찾기</h1>
+  <div class="grid">
+    <section class="search-area">
+      <label class="searchbox">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="기자재 이름 (예: 비커)" aria-label="기자재 이름 검색">
+        <button id="clear" type="button" hidden>지우기</button>
+      </label>
+      <div class="chips" id="chips"><span>예시</span></div>
+    </section>
+
+    <section class="mapcard" id="mapcard">
+      <svg id="map" role="group" aria-label="과학실 배치도"></svg>
+      <div class="legend">
+        <span>교사 실험대에서 뒤쪽을 본 모습</span>
+        <span><i style="background:#FDF1ED;border:1.5px solid #F4AA8F"></i>장</span>
+        <span><i style="background:#111318;border-radius:50%"></i>안전 장비</span>
+      </div>
+    </section>
+
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+</div>
+
+<script src="lab-data.js"></script>
+<script>
+/* ── 배치도 그리기: 교사 실험대 위에서 뒤쪽 벽을 내려다본 입체 모습 ── */
+const D = window.LAB_DATA, NS = 'http://www.w3.org/2000/svg', R = D.room;
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+// 원근: 멀수록(d가 클수록) 작게. F가 클수록 완만하고, CAM은 보는 눈의 높이
+const F = 4080, CAM = 3600, CX = R.width / 2;
+const P = (x, d, z = 0) => { const s = F / (F + d); return [CX + (x - CX) * s, (CAM - z) * s]; };
+const quad = (g, arr, cls) => el('polygon', { points: arr.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' '), class: cls }, g);
+// 앞면(정면을 보는 면) 위의 사각형을 화면 좌표로
+const frontRect = (x, d, z0, w, h) => { const [x1, yb] = P(x, d, z0), [x2, yt] = P(x + w, d, z0 + h); return { x: x1, y: yt, width: x2 - x1, height: yb - yt }; };
+const text = (g, s, x, y, fs, cls, anchor = 'middle') => { const t = el('text', { x, y: y + fs * 0.35, 'font-size': fs, 'text-anchor': anchor, class: cls }, g); t.textContent = s; return t; };
+// 상자 하나: 옆면(가운데를 향한 쪽), 윗면, 앞면
+function box(g, b) {
+  const { x, d, w, dd, h } = b, x2 = x + w, d2 = d + dd;
+  if (x > CX) quad(g, [[x, d, 0], [x, d2, 0], [x, d2, h], [x, d, h]], 'side');
+  else if (x2 < CX) quad(g, [[x2, d, 0], [x2, d2, 0], [x2, d2, h], [x2, d, h]], 'side');
+  quad(g, [[x, d, h], [x2, d, h], [x2, d2, h], [x, d2, h]], 'top');
+  quad(g, [[x, d, 0], [x2, d, 0], [x2, d, h], [x, d, h]], 'front');
+}
+function clickable(g, name, fn) {
+  if (!fn) return;
+  g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', name);
+  g.addEventListener('click', fn);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+}
+// 장의 놓인 자리와 칸 하나의 자리 계산
+const CAB_DEPTH = 50;
+const cabBox = c => ({ x: c.x, d: R.depth - CAB_DEPTH, w: c.w, dd: CAB_DEPTH, h: c.h });
+function cellRect(c, shelf, col) {
+  const m = 5, base = 14, head = 8, cw = (c.w - 2 * m) / c.cols, rh = (c.h - base - head) / c.shelves;
+  return frontRect(c.x + m + (col - 1) * cw, R.depth - CAB_DEPTH, c.h - head - shelf * rh, cw, rh);
+}
+
+function drawMap(onPick) {
+  const svg = $('map'), W = R.width, Dp = R.depth, H = R.height;
+  const top = P(0, Dp, H)[1] - 14;
+  svg.setAttribute('viewBox', `-10 ${top.toFixed(0)} ${W + 20} ${(CAM + 14 - top).toFixed(0)}`);
+
+  quad(svg, [[0, 0, 0], [W, 0, 0], [W, Dp, 0], [0, Dp, 0]], 'floor');
+  D.zones.forEach(z => { quad(svg, [[z.x, z.d, 0], [z.x + z.w, z.d, 0], [z.x + z.w, z.d + z.dd, 0], [z.x, z.d + z.dd, 0]], 'zone');
+    const [tx, ty] = P(z.x + z.w / 2, z.d + 45, 0); text(svg, z.name, tx, ty, 24, 'lbl'); });
+  quad(svg, [[0, 0, 0], [0, Dp, 0], [0, Dp, H], [0, 0, H]], 'wall');
+  quad(svg, [[W, 0, 0], [W, Dp, 0], [W, Dp, H], [W, 0, H]], 'wall');
+  quad(svg, [[0, Dp, 0], [W, Dp, 0], [W, Dp, H], [0, Dp, H]], 'wall');
+  D.doors.forEach(o => { quad(svg, [[W, o.d, 0], [W, o.d + o.dd, 0], [W, o.d + o.dd, 210], [W, o.d, 210]], 'door');
+    const [tx, ty] = P(W - 30, o.d + o.dd / 2, 0); text(svg, o.name, tx, ty, 24, 'lbl', 'end'); });
+
+  // 서점의 분류 팻말처럼, 같은 종류의 장 위에 팻말 하나
+  const groups = [];
+  D.cabinets.forEach(c => { const kind = c.name.replace(/\s*\d+$/, ''), g = groups[groups.length - 1];
+    if (g && g.kind === kind) g.x2 = c.x + c.w; else groups.push({ kind, x1: c.x, x2: c.x + c.w }); });
+  groups.forEach(g => { const r = frontRect(g.x1 + 6, Dp, 268, g.x2 - g.x1 - 12, 58);
+    el('rect', { ...r, rx: 8, class: 'sign' }, svg); text(svg, g.kind, r.x + r.width / 2, r.y + r.height / 2, 30, 'signtext'); });
+
+  // 먼 것부터 그려야 가까운 것이 위에 놓임
+  const things = [...D.cabinets.map(c => ({ kind: 'cab', far: Dp, c })), ...D.fixtures.map(f => ({ kind: 'fx', far: f.d + f.dd, f }))].sort((a, b) => b.far - a.far);
+  things.forEach(t => {
+    if (t.kind === 'fx') { const f = t.f, g = el('g', { class: 'fx' }, svg); box(g, f);
+      if (f.type === 'hood') el('rect', { ...frontRect(f.x + 10, f.d, 95, f.w - 20, f.h - 110), rx: 4, class: 'glass' }, g);
+      const [tx, ty] = P(f.x + f.w / 2, f.d, f.type === 'hood' ? 48 : f.h / 2); text(g, f.name, tx, ty, f.w < 120 ? 22 : 26, 'lbl');
+      return; }
+    const c = t.c, b = cabBox(c), g = el('g', { class: 'cab' + (c.locked ? ' locked' : ''), 'data-id': c.id }, svg);
+    box(g, b);
+    if (c.locked) { const r = frontRect(c.x, b.d, 0, c.w, c.h), mx = r.x + r.width / 2;
+      el('line', { x1: mx, y1: r.y + 6, x2: mx, y2: r.y + r.height - 6, class: 'doorline' }, g);
+      el('circle', { cx: mx - 9, cy: r.y + r.height / 2, r: 4, class: 'knob' }, g); el('circle', { cx: mx + 9, cy: r.y + r.height / 2, r: 4, class: 'knob' }, g); }
+    else for (let s = 1; s <= c.shelves; s++) for (let k = 1; k <= c.cols; k++) el('rect', { ...cellRect(c, s, k), class: 'cell', 'data-cell': s + '-' + k }, g);
+    const pr = frontRect(c.x + c.w / 2 - 24, b.d, c.h + 5, 48, 40);
+    el('rect', { ...pr, rx: 8, class: 'plate' }, g); text(g, (c.name.match(/\d+$/) || [''])[0], pr.x + pr.width / 2, pr.y + pr.height / 2, 26, 'num');
+    clickable(g, c.name, onPick && (() => onPick(c.id)));
+  });
+
+  D.safety.forEach(s => { const g = el('g', { class: 'safety', 'data-id': s.id }, svg), [sx, sy] = P(s.x, s.d, 40);
+    el('title', {}, g).textContent = s.name;
+    el('circle', { cx: sx, cy: sy, r: 15 }, g); el('path', { d: `M${sx - 7} ${sy}H${sx + 7}M${sx} ${sy - 7}V${sy + 7}` }, g);
+    clickable(g, s.name, onPick && (() => onPick(s.id))); });
+
+  el('rect', { id: 'ring', hidden: '' }, svg); // 고른 곳을 알려 주는 테두리
+}
+$('labName').textContent = D.name;
+</script>
+
+<script>
+/* ── 기자재 찾기 ── */
+const cabById = Object.fromEntries(D.cabinets.map(c => [c.id, c]));
+const EXAMPLES = ['비커', '전자저울', '보안경', '소화기'];
+// 상태: 검색어, 고른 대상(장 또는 안전 장비), 고른 기자재
+const state = { q: '', sel: null, item: null };
+
+const colName = (c, col) => c.cols === 3 ? ['왼쪽', '가운데', '오른쪽'][col - 1] : c.cols === 2 ? ['왼쪽', '오른쪽'][col - 1] : col + '번째';
+const where = it => { const c = cabById[it.cabinet]; return `${c.name} · ${it.shelf}단 ${colName(c, it.col)} 칸`; };
+
+const norm = s => s.toLowerCase().replace(/\s+/g, '');
+function search(q) {
+  const k = norm(q); if (!k) return [];
+  const hit = (name, aliases = []) => [name, ...aliases].some(t => norm(t).includes(k));
+  const out = [];
+  D.items.forEach(it => { if (hit(it.name, it.aliases)) out.push({ name: it.name, sub: it.qty, target: it.cabinet, loc: where(it).replace(' 칸', ''), item: it }); });
+  D.safety.forEach(s => { if (hit(s.name, s.aliases)) out.push({ name: s.name, sub: '안전 장비', target: s.id, loc: s.where }); });
+  D.cabinets.forEach(c => { if (hit(c.name)) out.push({ name: c.name, sub: c.locked ? '잠금' : c.theme, target: c.id, loc: '위치 보기' }); });
+  // 이름이 검색어로 시작하는 것을 먼저
+  return out.sort((a, b) => norm(b.name).startsWith(k) - norm(a.name).startsWith(k));
+}
+
+// 숫자와 단위(100 mL)는 줄이 바뀌어도 떨어지지 않게
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/(\d) (mL|L|g)\b/g, '$1&nbsp;$2');
+
+function paintMap(results) {
+  // 강조할 칸: 고른 기자재가 있으면 그 칸 하나, 없으면 검색된 기자재의 칸 모두
+  const hotItems = state.item ? [state.item] : state.sel ? [] : results.filter(r => r.item).map(r => r.item);
+  const targets = state.sel ? new Set([state.sel]) : new Set(results.map(r => r.target));
+  const hot = new Set(hotItems.map(it => `${it.cabinet}:${it.shelf}-${it.col}`));
+  document.querySelectorAll('#map .cab, #map .safety').forEach(g => {
+    const id = g.dataset.id, on = targets.has(id);
+    g.classList.toggle('hit', on);
+    g.classList.toggle('dim', targets.size > 0 && !on);
+    let any = false;
+    g.querySelectorAll('.cell').forEach(c => { const h = hot.has(id + ':' + c.dataset.cell); c.classList.toggle('hot', h); any = any || h; });
+    g.classList.toggle('whole', on && !any); // 칸을 특정하지 않고 장 전체를 고른 경우
+  });
+  const ring = $('ring'), c = cabById[state.sel], s = D.safety.find(x => x.id === state.sel);
+  let r = null;
+  if (c && state.item) r = { ...cellRect(c, state.item.shelf, state.item.col), rx: 3 };
+  else if (c) r = { ...frontRect(c.x, R.depth - CAB_DEPTH, 0, c.w, c.h), rx: 4 };
+  else if (s) { const [sx, sy] = P(s.x, s.d, 40); r = { x: sx - 15, y: sy - 15, width: 30, height: 30, rx: 15 }; }
+  if (r) { ring.removeAttribute('hidden'); for (const k in r) ring.setAttribute(k, r[k]); } else ring.setAttribute('hidden', '');
+}
+
+// 장을 정면에서 본 모습: 단과 칸 그대로
+function frontHTML(c) {
+  let h = `<div class="front" style="--cols:${c.cols}">`;
+  for (let s = 1; s <= c.shelves; s++) {
+    h += `<div class="shelf"><div class="no">${s}단</div>`;
+    for (let k = 1; k <= c.cols; k++) {
+      const its = D.items.filter(it => it.cabinet === c.id && it.shelf === s && it.col === k);
+      const on = state.item && state.item.shelf === s && state.item.col === k;
+      h += `<div class="cellbox${on ? ' on' : ''}">` + its.map(it => `<button type="button" class="it${it === state.item ? ' me' : ''}" data-item="${D.items.indexOf(it)}">${esc(it.name)}<small>${esc(it.qty)}</small></button>`).join('') + `</div>`;
+    }
+    h += `</div>`;
+  }
+  return h + `</div><p class="frontnote">장을 정면에서 본 모습입니다. 기자재를 누르면 그 칸이 표시됩니다.</p>`;
+}
+
+function panelHTML(results) {
+  const back = `<button class="back" type="button" data-back>${state.q ? '← 검색 결과로' : '← 처음으로'}</button>`;
+  const c = cabById[state.sel], s = D.safety.find(x => x.id === state.sel);
+
+  if (s) return back + `<div class="detail"><div class="found">${esc(s.name)} · ${esc(s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 주황색 점으로 표시됩니다</p></div>`;
+
+  if (c) {
+    const found = state.item ? `<div class="found">${esc(state.item.name)} → ${esc(where(state.item))}</div>` : '';
+    const body = c.locked ? `<div class="hint"><b>시약 목록은 공개하지 않습니다.</b><br>선생님 로그인 기능을 넣은 뒤에 로그인한 선생님만 볼 수 있게 할 예정입니다.</div>` : frontHTML(c);
+    return back + `<div class="detail">${found}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '준비실 · 잠금' : esc(c.theme) + ' · 위에서부터 1단'}</p>${body}</div>`;
+  }
+
+  if (!state.q) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
+    `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>어느 장 몇 단 어느 칸에 있는지 배치도에 주황색으로 표시됩니다. 배치도에서 장을 누르면 안에 든 기자재를 볼 수 있습니다.</div>`;
+
+  if (!results.length) return `<p class="count"><b>'${esc(state.q)}'</b> 검색 결과 없음</p>` +
+    `<div class="hint"><b>맞는 기자재가 없습니다.</b><br>이름의 일부만 입력하거나 다른 이름으로 찾아 보세요. (예: 메스실린더, 눈금실린더)</div>`;
+
+  return `<p class="count"><b>'${esc(state.q)}'</b> 검색 결과 <b>${results.length}건</b> · 누르면 장 안의 자리를 봅니다</p><ul class="results">` +
+    results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${esc(r.name)}<span class="qty">${esc(r.sub)}</span></span><span class="loc">${esc(r.loc)}</span></button></li>`).join('') + `</ul>`;
+}
+
+let lastResults = [];
+function render() {
+  lastResults = search(state.q);
+  paintMap(lastResults);
+  $('panel').innerHTML = panelHTML(lastResults);
+  $('clear').hidden = !state.q;
+}
+function select(id, item, from) {
+  state.sel = id; state.item = item; render();
+  // 좁은 화면에서는 방금 바뀐 쪽이 보이게 이동
+  if (window.matchMedia('(max-width:899px)').matches && from) (from === 'map' ? $('panel') : $('mapcard')).scrollIntoView({ behavior: 'smooth', block: from === 'map' ? 'nearest' : 'start' });
+}
+const reset = q => { state.q = q; state.sel = null; state.item = null; render(); };
+
+$('q').addEventListener('input', e => reset(e.target.value.trim()));
+$('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q').focus(); });
+$('panel').addEventListener('click', e => {
+  const row = e.target.closest('[data-i]'), back = e.target.closest('[data-back]'), it = e.target.closest('[data-item]');
+  if (row) { const r = lastResults[+row.dataset.i]; select(r.target, r.item || null, 'list'); }
+  else if (it) { const item = D.items[+it.dataset.item]; select(item.cabinet, item, null); }
+  else if (back) { state.sel = null; state.item = null; render(); }
+});
+EXAMPLES.forEach(w => { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = w;
+  b.addEventListener('click', () => { $('q').value = w; reset(w); }); $('chips').appendChild(b); });
+
+drawMap(id => select(id, null, 'map'));
+render();
+</script>
+</body>
+</html>
