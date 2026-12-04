@@ -146,6 +146,8 @@
   </div>
 </div>
 
+<!-- Supabase: 기자재 목록을 불러오는 데 씁니다 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lab-data.js"></script>
 <script>
 /* ── 배치도 그리기: 교사 실험대 위에서 뒤쪽 벽을 내려다본 입체 모습 ── */
@@ -232,7 +234,16 @@ $('labName').textContent = D.name;
 </script>
 
 <script>
+/* ── Supabase 연결 ──
+   화면 코드는 누구나 볼 수 있으므로 공개용 키(publishable)만 넣습니다.
+   비밀 키(secret)는 절대 넣지 않습니다. */
+const SUPABASE_URL = 'https://ymtahsghrkqdxalcvcau.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_bLRKkEl16RtGsYsGGBGg-Q_F7mCwKVW';
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
 /* ── 기자재 찾기 ── */
+D.items = [];            // 기자재 목록: lab_items 표에서 불러와 채웁니다
+let loadState = 'loading'; // loading(불러오는 중) | ok | error
 const cabById = Object.fromEntries(D.cabinets.map(c => [c.id, c]));
 const EXAMPLES = ['비커', '전자저울', '보안경', '안전 장비'];
 // 상태: 검색어, 고른 대상(장 또는 안전 장비), 고른 기자재
@@ -305,6 +316,10 @@ function panelHTML(results) {
     return back + `<div class="detail">${found}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '준비실 · 잠금' : esc(c.theme) + ' · 위에서부터 1단'}</p>${body}</div>`;
   }
 
+  if (loadState === 'loading') return `<p class="count">기자재 목록을 불러오는 중입니다</p>`;
+  if (loadState === 'error') return `<p class="count"><b>기자재 목록을 불러오지 못했습니다</b></p>` +
+    `<div class="hint"><b>인터넷 연결을 확인해 주세요.</b><br>잠시 뒤에 다시 시도하면 됩니다.<br><button type="button" data-retry style="margin:14px 0 0;padding:9px 16px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer">다시 불러오기</button></div>`;
+
   if (!state.q) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
     `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>어느 장 몇 단 어느 칸에 있는지 배치도에 주황색으로 표시됩니다. 배치도에서 장을 누르면 안에 든 기자재를 볼 수 있습니다.</div>`;
 
@@ -333,6 +348,7 @@ $('q').addEventListener('input', e => reset(e.target.value.trim()));
 $('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q').focus(); });
 $('panel').addEventListener('click', e => {
   const row = e.target.closest('[data-i]'), back = e.target.closest('[data-back]'), it = e.target.closest('[data-item]');
+  if (e.target.closest('[data-retry]')) { loadItems(); return; }
   if (row) { const r = lastResults[+row.dataset.i]; select(r.target, r.item || null, 'list'); }
   else if (it) { const item = D.items[+it.dataset.item]; select(item.cabinet, item, null); }
   else if (back) { state.sel = null; state.item = null; render(); }
@@ -340,8 +356,23 @@ $('panel').addEventListener('click', e => {
 EXAMPLES.forEach(w => { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = w;
   b.addEventListener('click', () => { $('q').value = w; reset(w); }); $('chips').appendChild(b); });
 
+/* ── 기자재 목록 불러오기 ── */
+async function loadItems() {
+  loadState = 'loading'; render();
+  try {
+    if (!db) throw new Error('Supabase를 불러오지 못했습니다');
+    const { data, error } = await db.from('lab_items').select('name, cabinet, shelf, col, qty, aliases').order('id');
+    if (error) throw error;
+    // 배치도에 없는 장이나 칸을 가리키는 줄은 건너뜁니다
+    D.items = data.filter(r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= c.cols; })
+                  .map(r => ({ ...r, aliases: r.aliases || [] }));
+    loadState = 'ok';
+  } catch (err) { console.error(err); loadState = 'error'; }
+  render();
+}
+
 drawMap(id => select(id, null, 'map'));
-render();
+loadItems();
 </script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 // 예시 과학실 자료 (연수용 가상 자료)
-// 이 파일만 고치면 배치도와 기자재 목록이 바뀝니다. 화면 코드는 index.html에 있습니다.
+// 이 파일에는 과학실 배치(장, 실험대, 시설)만 있습니다. 화면 코드는 index.html에 있습니다.
 // 교사 실험대에서 뒤쪽 벽을 바라본 기준입니다.
 //   x: 왼쪽 벽에서의 거리, d: 앞쪽 벽에서의 거리, w: 가로, dd: 앞뒤 길이, h: 높이 (과학실 가로를 1000으로 본 값)
+// 기자재 목록은 Supabase의 lab_items 표에 있습니다.
 // 주의: 시약 목록은 이 파일에 넣지 않습니다. 이 파일은 누구나 볼 수 있습니다.
 
 window.LAB_DATA = {
@@ -51,55 +52,7 @@ window.LAB_DATA = {
     { id: "B2", name: "초자장 2",   theme: "적정 · 여과",     x: 656, w: 104, h: 210, shelves: 4, cols: 3 },
     { id: "C1", name: "시약장 1",   theme: "잠금",            x: 766, w: 104, h: 210, shelves: 4, cols: 3, locked: true },
     { id: "C2", name: "시약장 2",   theme: "잠금",            x: 876, w: 104, h: 210, shelves: 4, cols: 3, locked: true }
-  ],
-
-  // 기자재 40종 (cabinet: 장 id, shelf: 단, col: 칸, aliases: 다른 이름으로도 검색되게)
-  items: [
-    // 초자장 1
-    { name: "비커 100 mL",          cabinet: "B1", shelf: 1, col: 1, qty: "24개" },
-    { name: "비커 250 mL",          cabinet: "B1", shelf: 1, col: 2, qty: "24개" },
-    { name: "삼각 플라스크 250 mL", cabinet: "B1", shelf: 2, col: 1, qty: "24개" },
-    { name: "눈금실린더 10 mL",     cabinet: "B1", shelf: 3, col: 1, qty: "12개", aliases: ["메스실린더", "매스실린더"] },
-    { name: "눈금실린더 100 mL",    cabinet: "B1", shelf: 3, col: 2, qty: "12개", aliases: ["메스실린더", "매스실린더"] },
-    { name: "부피 플라스크 100 mL", cabinet: "B1", shelf: 4, col: 1, qty: "12개", aliases: ["메스플라스크"] },
-    // 초자장 2
-    { name: "뷰렛 50 mL",     cabinet: "B2", shelf: 1, col: 1, qty: "12개" },
-    { name: "홀 피펫 10 mL",  cabinet: "B2", shelf: 1, col: 2, qty: "12개" },
-    { name: "피펫 필러",      cabinet: "B2", shelf: 2, col: 1, qty: "12개" },
-    { name: "시험관",         cabinet: "B2", shelf: 2, col: 2, qty: "100개" },
-    { name: "시험관대",       cabinet: "B2", shelf: 3, col: 1, qty: "12개" },
-    { name: "깔때기",         cabinet: "B2", shelf: 3, col: 2, qty: "12개" },
-    { name: "뷰흐너 깔때기",  cabinet: "B2", shelf: 4, col: 1, qty: "6개", aliases: ["부흐너"] },
-    { name: "감압 플라스크",  cabinet: "B2", shelf: 4, col: 2, qty: "6개", aliases: ["흡인 플라스크", "여과 플라스크"] },
-    // 기자재장 1
-    { name: "전자저울",       cabinet: "A1", shelf: 1, col: 1, qty: "6대", aliases: ["저울"] },
-    { name: "pH 미터",        cabinet: "A1", shelf: 1, col: 3, qty: "6대", aliases: ["피에이치", "ph"] },
-    { name: "디지털 온도계",  cabinet: "A1", shelf: 2, col: 1, qty: "12개" },
-    { name: "알코올 온도계",  cabinet: "A1", shelf: 2, col: 2, qty: "24개" },
-    { name: "초시계",         cabinet: "A1", shelf: 3, col: 1, qty: "12개", aliases: ["스톱워치"] },
-    { name: "멀티미터",       cabinet: "A1", shelf: 3, col: 2, qty: "6대", aliases: ["테스터"] },
-    // 기자재장 2
-    { name: "가열 교반기",    cabinet: "A2", shelf: 1, col: 1, qty: "6대", aliases: ["핫플레이트", "교반기"] },
-    { name: "알코올램프",     cabinet: "A2", shelf: 2, col: 1, qty: "12개" },
-    { name: "삼발이",         cabinet: "A2", shelf: 2, col: 2, qty: "12개" },
-    { name: "세라믹 쇠그물",  cabinet: "A2", shelf: 2, col: 3, qty: "12개" },
-    { name: "도가니",         cabinet: "A2", shelf: 3, col: 1, qty: "12개" },
-    { name: "도가니 집게",    cabinet: "A2", shelf: 3, col: 2, qty: "12개" },
-    { name: "증발 접시",      cabinet: "A2", shelf: 3, col: 3, qty: "12개" },
-    { name: "막자사발",       cabinet: "A2", shelf: 4, col: 1, qty: "6개", aliases: ["유발"] },
-    // 기자재장 3
-    { name: "스탠드",         cabinet: "A3", shelf: 1, col: 1, qty: "12개" },
-    { name: "뷰렛 클램프",    cabinet: "A3", shelf: 1, col: 2, qty: "12개" },
-    { name: "약숟가락",       cabinet: "A3", shelf: 2, col: 1, qty: "24개", aliases: ["스패츌러", "시약스푼"] },
-    { name: "핀셋",           cabinet: "A3", shelf: 2, col: 2, qty: "24개" },
-    { name: "스포이트",       cabinet: "A3", shelf: 2, col: 3, qty: "48개" },
-    { name: "유리 막대",      cabinet: "A3", shelf: 3, col: 1, qty: "24개" },
-    { name: "거름종이",       cabinet: "A3", shelf: 3, col: 2, qty: "10갑" },
-    { name: "시계 접시",      cabinet: "A3", shelf: 4, col: 1, qty: "12개" },
-    // 기자재장 4
-    { name: "광학 현미경",          cabinet: "A4", shelf: 1, col: 1, qty: "12대" },
-    { name: "받침유리 · 덮개유리",  cabinet: "A4", shelf: 2, col: 1, qty: "각 5갑", aliases: ["슬라이드글라스", "커버글라스"] },
-    { name: "보안경",               cabinet: "A4", shelf: 3, col: 1, qty: "30개", aliases: ["고글"] },
-    { name: "실험복",               cabinet: "A4", shelf: 4, col: 2, qty: "30벌", aliases: ["가운"] }
   ]
+
+  // 기자재 목록은 이 파일에 없습니다. Supabase의 lab_items 표에서 불러옵니다.
 };
