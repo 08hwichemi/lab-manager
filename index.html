@@ -227,7 +227,7 @@ $('labName').textContent = D.name;
 <script>
 /* ── 기자재 찾기 ── */
 const cabById = Object.fromEntries(D.cabinets.map(c => [c.id, c]));
-const EXAMPLES = ['비커', '전자저울', '보안경', '소화기'];
+const EXAMPLES = ['비커', '전자저울', '보안경', '안전 장비'];
 // 상태: 검색어, 고른 대상(장 또는 안전 장비), 고른 기자재
 const state = { q: '', sel: null, item: null };
 
@@ -240,7 +240,8 @@ function search(q) {
   const hit = (name, aliases = []) => [name, ...aliases].some(t => norm(t).includes(k));
   const out = [];
   D.items.forEach(it => { if (hit(it.name, it.aliases)) out.push({ name: it.name, sub: it.qty, target: it.cabinet, loc: where(it).replace(' 칸', ''), item: it }); });
-  D.safety.forEach(s => { if (hit(s.name, s.aliases)) out.push({ name: s.name, sub: '안전 장비', target: s.id, loc: s.where }); });
+  // '안전'으로 검색하면 안전 장비가 모두 나오게
+  D.safety.forEach(s => { if (hit(s.name, [...(s.aliases || []), '안전 장비'])) out.push({ name: s.name, sub: '안전 장비', target: s.id, loc: s.where }); });
   D.cabinets.forEach(c => { if (hit(c.name)) out.push({ name: c.name, sub: c.locked ? '잠금' : c.theme, target: c.id, loc: '위치 보기' }); });
   // 이름이 검색어로 시작하는 것을 먼저
   return out.sort((a, b) => norm(b.name).startsWith(k) - norm(a.name).startsWith(k));
