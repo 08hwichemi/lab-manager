@@ -196,6 +196,35 @@
   .modes { margin-left:auto; align-self:center; display:flex; gap:2px; background:var(--card); border-radius:999px; padding:3px; }
   .mode { border:0; background:none; border-radius:999px; padding:6px 14px; font-size:14px; font-weight:700; color:var(--muted); cursor:pointer; }
   .mode.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(17,19,24,.18); }
+  /* 설정: 로그인한 선생님에게만 보입니다 */
+  .sgrid { display:grid; gap:16px; max-width:760px; }
+  .scard { border:1px solid var(--line); border-radius:16px; padding:18px; min-width:0; }
+  .scard h2 { margin:0 0 4px; font-size:19px; }
+  .scard .sdesc { margin:0 0 14px; font-size:15px; line-height:1.55; color:var(--muted); }
+  .scard .sdesc b { color:var(--ink); }
+  .acform { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:10px; }
+  .acform input { height:44px; padding:0 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:16px; min-width:0; }
+  .acform input:focus { outline:0; border-color:var(--point); }
+  .scard .err { margin:8px 0 4px; }
+  .acrow { display:flex; align-items:center; gap:8px 12px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin-top:8px; }
+  .acrow .who { flex:1; min-width:0; font-size:16px; font-weight:700; }
+  .acrow .who small { margin-left:6px; font-size:14px; font-weight:500; color:var(--muted); }
+  .tag { flex:none; font-size:13px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--card); color:var(--muted); white-space:nowrap; }
+  .tag.adm { background:var(--ink); color:#fff; }
+  .acbtns { flex:none; display:flex; gap:6px; }
+  .sbtn { height:36px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .sbtn:hover { border-color:var(--point); color:var(--point); }
+  .sbtn:disabled { opacity:.55; cursor:default; }
+  @media (max-width:640px) {
+    .tab { padding:10px 9px; font-size:15px; }
+    .tabs { gap:3px; }
+    .mode { padding:6px 10px; }
+    .acform { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .acform .btn { grid-column:1 / -1; }
+    .acrow { flex-wrap:wrap; }
+    .acbtns { width:100%; }
+    .acbtns .sbtn { flex:1; }
+  }
   /* 시약 */
   .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
   .cat { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:var(--card); font-size:12px; font-weight:700; color:var(--muted); vertical-align:2px; }
@@ -282,6 +311,7 @@
     <button class="tab on" type="button" data-kind="item">기자재</button>
     <button class="tab" type="button" data-kind="reagent">시약</button>
     <button class="tab" type="button" data-kind="reserve">예약</button>
+    <button class="tab" type="button" data-kind="setup" id="tabSetup" hidden>설정</button>
     <span class="modes" id="modes" hidden>
       <button class="mode on" type="button" data-mode="find">찾기</button>
       <button class="mode" type="button" data-mode="manage">관리</button>
@@ -346,8 +376,38 @@
     <div id="tt" aria-live="polite"></div>
     <p class="rvnote">빈 칸을 누르면 예약합니다. 예약된 칸을 누르면 내용을 보고 취소할 수 있습니다.</p>
   </section>
+
+  <!-- 설정: 로그인한 선생님에게만 보입니다. 선생님 계정은 관리자에게만 보입니다 -->
+  <section id="setupView" hidden>
+    <div class="sgrid">
+      <section class="scard" id="scAcct" hidden>
+        <h2>선생님 계정</h2>
+        <p class="sdesc">계정은 관리자만 추가합니다. 새 계정의 처음 비밀번호는 <b>123456</b>이고, 로그인한 뒤에 바꿀 수 있습니다.</p>
+        <form class="acform" id="acForm" novalidate>
+          <input id="acId" type="text" maxlength="20" autocomplete="off" placeholder="아이디" aria-label="아이디">
+          <input id="acName" type="text" maxlength="20" autocomplete="off" placeholder="이름" aria-label="이름">
+          <button class="btn primary" type="submit" id="acGo">계정 추가</button>
+        </form>
+        <p class="err" id="acErr" role="alert"></p>
+        <div id="acList" aria-live="polite"></div>
+      </section>
+      <section class="scard">
+        <h2>내 계정</h2>
+        <p class="sdesc" id="myInfo"></p>
+        <button class="btn" type="button" data-pw>비밀번호 바꾸기</button>
+      </section>
+    </div>
+  </section>
 </div>
 
+<!-- 확인 창: 지우기처럼 되돌릴 수 없는 일을 하기 전에 묻습니다 -->
+<dialog class="dlg" id="askDlg" aria-labelledby="askTitle">
+  <form method="dialog">
+    <h2 id="askTitle"></h2>
+    <p class="sub" id="askText"></p>
+    <div class="btns"><button class="btn" value="no">취소</button><button class="btn primary" value="yes" id="askGo"></button></div>
+  </form>
+</dialog>
 <!-- 실험실 예약 창 -->
 <dialog class="dlg" id="rvDlg" aria-labelledby="rvTitle">
   <form id="rvForm" novalidate>
@@ -659,7 +719,9 @@ function renderAcct() {
     ? `<span><b>${esc(auth.user.name)}</b> 님</span><button class="acctbtn" type="button" data-logout>로그아웃</button>`
     : `<button class="acctbtn" type="button" data-login>선생님 로그인</button>`;
   $('notice').hidden = !(auth.user && auth.user.must_change);
-  $('modes').hidden = !auth.user || RV.on;     // 관리는 로그인한 선생님에게만
+  $('modes').hidden = !auth.user || RV.on || ST.on;     // 관리는 로그인한 선생님에게만
+  $('tabSetup').hidden = !auth.user;                    // 설정도 로그인한 선생님에게만
+  if (ST.on) { if (auth.user) renderSetup(); else { closeSetup(); setView('find'); } }
   if (!auth.user && view === 'manage') { if (RV.on) view = 'find'; else setView('find'); }
 }
 function setAuth(token, user) { auth.token = token; auth.user = user; tokenStore.set(token); renderAcct(); render(); }
@@ -675,7 +737,7 @@ $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); $('loginGo').disabled = true; $('loginErr').textContent = '';
   try {
     const r = await call('lab_login', { p_login_id: $('loginId').value, p_password: $('loginPw').value });
-    if (r.ok) { $('loginDlg').close(); setAuth(r.token, { name: r.name, must_change: r.must_change }); }
+    if (r.ok) { $('loginDlg').close(); setAuth(r.token, { login_id: r.login_id, name: r.name, must_change: r.must_change, is_admin: !!r.is_admin }); }
     else $('loginErr').textContent = r.reason === 'locked'
       ? `여러 번 틀려서 잠겼습니다. ${Math.max(1, Math.ceil(r.wait_seconds / 60))}분 뒤에 다시 해 주세요.`
       : '아이디 또는 비밀번호가 맞지 않습니다.';
@@ -683,14 +745,14 @@ $('loginForm').addEventListener('submit', async e => {
   $('loginGo').disabled = false; $('loginPw').value = '';
 });
 
-$('notice').addEventListener('click', e => { if (e.target.closest('[data-pw]')) { $('pwForm').reset(); $('pwErr').textContent = ''; $('pwDlg').showModal(); $('pwOld').focus(); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-pw]')) { $('pwForm').reset(); $('pwErr').textContent = ''; $('pwDlg').showModal(); $('pwOld').focus(); } });
 $('pwForm').addEventListener('submit', async e => {
   e.preventDefault(); $('pwErr').textContent = '';
   if ($('pwNew').value.length < 6) { $('pwErr').textContent = '새 비밀번호는 6자 이상이어야 합니다.'; return; }
   $('pwGo').disabled = true;
   try {
     const r = await call('lab_change_password', { p_token: auth.token, p_old: $('pwOld').value, p_new: $('pwNew').value });
-    if (r.ok) { $('pwDlg').close(); auth.user.must_change = false; renderAcct(); }
+    if (r.ok) { $('pwDlg').close(); auth.user.must_change = false; renderAcct(); if (ST.on && auth.user.is_admin) loadAccounts(); }
     else if (r.reason === 'login') { $('pwDlg').close(); setAuth(null, null); openLogin('로그인 시간이 끝났습니다. 다시 로그인해 주세요.'); }
     else $('pwErr').textContent = r.reason === 'short' ? '새 비밀번호는 6자 이상이어야 합니다.' : '현재 비밀번호가 맞지 않습니다.';
   } catch (err) { console.error(err); $('pwErr').textContent = '연결하지 못했습니다. 잠시 뒤에 다시 해 주세요.'; }
@@ -700,7 +762,7 @@ $('pwForm').addEventListener('submit', async e => {
 // 새로 고침해도 로그인이 이어지게: 보관한 로그인 표가 아직 맞는지 서버에 물어봅니다
 async function restoreLogin() {
   const t = tokenStore.get(); if (!t) return;
-  try { const r = await call('lab_me', { p_token: t }); if (r.ok) { auth.token = t; auth.user = { name: r.name, must_change: r.must_change }; } else tokenStore.set(null); } catch (err) {}
+  try { const r = await call('lab_me', { p_token: t }); if (r.ok) { auth.token = t; auth.user = { login_id: r.login_id, name: r.name, must_change: r.must_change, is_admin: !!r.is_admin }; } else tokenStore.set(null); } catch (err) {}
   renderAcct(); render();
 }
 
@@ -832,8 +894,9 @@ function gotoManage(it) {
 }
 $('tabs').addEventListener('click', e => {
   const t = e.target.closest('[data-kind]'), m = e.target.closest('[data-mode]');
-  if (t && t.dataset.kind === 'reserve') openReserve();
-  else if (t) { closeReserve(); setView(view, t.dataset.kind); }
+  if (t && t.dataset.kind === 'setup') openSetup();
+  else if (t && t.dataset.kind === 'reserve') { closeSetup(); openReserve(); }
+  else if (t) { closeSetup(); closeReserve(); setView(view, t.dataset.kind); }
   else if (m) setView(m.dataset.mode);
 });
 $('mq').addEventListener('input', e => { manage.q = e.target.value.trim(); renderManage(); });
@@ -966,7 +1029,7 @@ function renderReserve() {
 }
 
 function openReserve() {
-  RV.on = true;
+  closeSetup(); RV.on = true;
   $('findView').hidden = true; $('manageView').hidden = true; $('reserveView').hidden = false; $('modes').hidden = true;
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'reserve'));
   $('pageTitle').textContent = '실험실 예약';
@@ -1039,6 +1102,85 @@ $('rcForm').addEventListener('submit', async e => {
       ? `여러 번 틀려서 잠겼습니다. ${Math.max(1, Math.ceil(r.wait_seconds / 60))}분 뒤에 다시 해 주세요.` : '취소 번호가 맞지 않습니다.';
   } catch (err) { console.error(err); $('rcErr').textContent = RV_OFFLINE; }
   $('rcGo').disabled = false; $('rcPin').value = '';
+});
+
+/* ── 설정: 선생님 계정 ──
+   계정을 추가하고, 비밀번호를 처음 값으로 되돌리고, 지우는 일은 관리자만 합니다.
+   관리자인지는 서버(lab_account_add 같은 함수)가 로그인 표로 다시 확인합니다. 화면에서 가리는 것은 편의일 뿐입니다. */
+const ST = { on: false, rows: [], state: 'idle' };
+const AC_MSG = {
+  value: '아이디는 2~20자(띄어쓰기 없이), 이름은 1~20자로 적어 주세요.', exists: '같은 아이디가 이미 있습니다.',
+  admin: '관리자만 할 수 있습니다.', none: '없는 계정입니다.', keep: '관리자 계정은 지울 수 없습니다.'
+};
+const AC_OFFLINE = '연결하지 못했습니다. 잠시 뒤에 다시 해 주세요.';
+// 확인 창을 띄우고 '예'를 누르면 true
+const ask = (title, text, ok) => new Promise(done => {
+  $('askTitle').textContent = title; $('askText').textContent = text; $('askGo').textContent = ok;
+  const d = $('askDlg'); d.returnValue = 'no';
+  d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true });
+  d.showModal();
+});
+function sessionEnded() { setAuth(null, null); openLogin('로그인 시간이 끝났습니다. 다시 로그인해 주세요.'); }
+
+function renderSetup() {
+  const u = auth.user; if (!u) return;
+  $('myInfo').innerHTML = `<b>${esc(u.name)}</b> (아이디 ${esc(u.login_id)})${u.is_admin ? ' · 관리자' : ''}`;
+  $('scAcct').hidden = !u.is_admin;
+  if (!u.is_admin) return;
+  $('acList').innerHTML = ST.state === 'loading' ? `<p class="count">계정을 불러오는 중입니다</p>`
+    : ST.state === 'error' ? `<p class="count"><b>계정을 불러오지 못했습니다.</b> 인터넷 연결을 확인해 주세요.</p>`
+    : ST.rows.map(a => `<div class="acrow"><span class="who">${esc(a.name)}<small>${esc(a.login_id)}</small></span>` +
+        (a.is_admin ? `<span class="tag adm">관리자</span>` : (a.must_change ? `<span class="tag">처음 비밀번호</span>` : '') +
+          `<span class="acbtns"><button class="sbtn" type="button" data-reset="${escAttr(a.login_id)}">비밀번호 되돌리기</button><button class="sbtn" type="button" data-remove="${escAttr(a.login_id)}">삭제</button></span>`) +
+        `</div>`).join('');
+}
+async function loadAccounts() {
+  if (!ST.rows.length) { ST.state = 'loading'; renderSetup(); }
+  try {
+    const r = await call('lab_accounts_list', { p_token: auth.token });
+    if (r.ok) { ST.rows = r.rows; ST.state = 'ok'; }
+    else if (r.reason === 'login') return sessionEnded();
+    else { ST.rows = []; ST.state = 'ok'; }
+  } catch (err) { console.error(err); ST.state = 'error'; }
+  if (ST.on) renderSetup();
+}
+function openSetup() {
+  if (!auth.user) return;
+  closeReserve(); ST.on = true;
+  $('findView').hidden = true; $('manageView').hidden = true; $('setupView').hidden = false; $('modes').hidden = true;
+  document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'setup'));
+  $('pageTitle').textContent = '설정'; $('acErr').textContent = '';
+  renderSetup();
+  if (auth.user.is_admin) loadAccounts();
+}
+function closeSetup() {
+  if (!ST.on) return;
+  ST.on = false; $('setupView').hidden = true; $('modes').hidden = !auth.user;
+}
+// 서버가 돌려준 결과를 처리합니다. 잘 됐으면 목록을 새로 읽습니다
+async function accountCall(fn, args, errEl) {
+  try {
+    const r = await call(fn, { p_token: auth.token, ...args });
+    if (r.ok) { await loadAccounts(); return true; }
+    if (r.reason === 'login') { sessionEnded(); return false; }
+    errEl.textContent = AC_MSG[r.reason] || '처리하지 못했습니다.';
+  } catch (err) { console.error(err); errEl.textContent = AC_OFFLINE; }
+  return false;
+}
+$('acForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('acErr').textContent = '';
+  const id = $('acId').value.trim(), name = $('acName').value.trim();
+  if (id.length < 2 || /\s/.test(id) || !name) { $('acErr').textContent = AC_MSG.value; return; }
+  $('acGo').disabled = true;
+  if (await accountCall('lab_account_add', { p_login_id: id, p_name: name }, $('acErr'))) { $('acForm').reset(); $('acId').focus(); }
+  $('acGo').disabled = false;
+});
+$('acList').addEventListener('click', async e => {
+  const rs = e.target.closest('[data-reset]'), rm = e.target.closest('[data-remove]'); if (!rs && !rm) return;
+  const id = (rs || rm).dataset.reset || (rs || rm).dataset.remove, a = ST.rows.find(x => x.login_id === id); if (!a) return;
+  $('acErr').textContent = '';
+  if (rs) { if (await ask('비밀번호 되돌리기', `${a.name} 선생님의 비밀번호를 처음 값(123456)으로 되돌립니다.`, '되돌리기')) await accountCall('lab_account_reset', { p_login_id: id }, $('acErr')); }
+  else if (await ask('계정 삭제', `${a.name} 선생님의 계정을 지웁니다. 지운 계정은 되살릴 수 없습니다.`, '삭제')) await accountCall('lab_account_remove', { p_login_id: id }, $('acErr'));
 });
 
 /* ── 기자재 목록 불러오기 ── */
