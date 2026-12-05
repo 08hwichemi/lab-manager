@@ -221,6 +221,54 @@
     .l-amt, .l-tot, .l-unit, .l-cab, .l-shelf, .l-col { grid-column:span 2; }
     .l-del > span { display:none; }
   }
+
+  /* 실험실 예약 */
+  .rvbar { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin-bottom:12px; }
+  .rooms { display:flex; gap:8px; overflow-x:auto; white-space:nowrap; scrollbar-width:none; max-width:100%; }
+  .rooms::-webkit-scrollbar { display:none; }
+  .room { flex:none; border:1.5px solid var(--line); background:#fff; font-size:15px; font-weight:700; padding:9px 16px; border-radius:999px; cursor:pointer; }
+  .room:hover { border-color:var(--ink); }
+  .room.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .weeknav { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  .weeknav b { min-width:132px; text-align:center; font-size:16px; }
+  .weeknav .btn { height:40px; padding:0 14px; font-size:15px; }
+  .navbtn { width:40px; height:40px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:20px; font-weight:700; line-height:1; cursor:pointer; }
+  .navbtn:hover:not(:disabled) { border-color:var(--point); color:var(--point); }
+  .navbtn:disabled { opacity:.35; cursor:default; }
+  .tt { display:grid; grid-template-columns:60px repeat(5, minmax(0, 1fr)); gap:6px; }
+  .tt .dh { text-align:center; font-size:15px; font-weight:700; padding:7px 0; border-radius:10px; background:var(--card); }
+  .tt .dh small { display:block; font-size:13px; font-weight:600; color:var(--muted); }
+  .tt .dh.today { background:var(--ink); color:#fff; }
+  .tt .dh.today small { color:#D5DAE1; }
+  .tt .sh { display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:var(--muted); white-space:nowrap; }
+  .slot { min-height:56px; min-width:0; border:1.5px dashed var(--line); border-radius:12px; background:#fff; padding:6px 9px; text-align:left; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+  button.slot { cursor:pointer; }
+  .slot.free { align-items:center; color:#B6BCC6; font-size:20px; font-weight:600; }
+  .slot.free:hover, .slot.free:focus-visible { border-style:solid; border-color:var(--point); color:var(--point); outline:0; }
+  .slot.taken { border:1.5px solid #F4AA8F; background:var(--tint); }
+  .slot.taken:hover, .slot.taken:focus-visible { border-color:var(--point); outline:0; }
+  .slot.taken b { display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .slot.taken span { font-size:13px; line-height:1.3; color:var(--muted); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .slot.off { border:0; background:var(--card); }
+  .slot.taken.past { border-color:transparent; background:var(--card); }
+  .slot.taken.past b { color:var(--muted); }
+  .rvwait { min-height:320px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+  .rvnote { margin:12px 2px 0; font-size:14px; line-height:1.5; color:var(--muted); }
+  .rvinfo { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0 0 16px; padding:14px; background:var(--card); border-radius:12px; font-size:16px; }
+  .rvinfo dt { color:var(--muted); font-size:14px; font-weight:700; align-self:center; }
+  .rvinfo dd { margin:0; font-weight:700; }
+  .dlg .sub.tip { margin:-6px 0 12px; }
+  @media (max-width:640px) {
+    .weeknav { width:100%; }
+    .weeknav b { flex:1; min-width:0; }
+    .tt { grid-template-columns:38px repeat(5, minmax(0, 1fr)); gap:4px; }
+    .tt .sh { font-size:12px; }
+    .tt .dh { font-size:14px; }
+    .tt .dh small { font-size:12px; }
+    .slot { min-height:54px; padding:4px 5px; border-radius:10px; }
+    .slot.taken b { font-size:13px; }
+    .slot.taken span { font-size:11px; -webkit-line-clamp:1; }
+  }
 </style>
 </head>
 <body>
@@ -233,6 +281,7 @@
   <nav class="tabs" id="tabs">
     <button class="tab on" type="button" data-kind="item">기자재</button>
     <button class="tab" type="button" data-kind="reagent">시약</button>
+    <button class="tab" type="button" data-kind="reserve">예약</button>
     <span class="modes" id="modes" hidden>
       <button class="mode on" type="button" data-mode="find">찾기</button>
       <button class="mode" type="button" data-mode="manage">관리</button>
@@ -282,13 +331,52 @@
       </div>
     </div>
   </section>
+
+  <!-- 실험실 예약: 누구나 보고 예약합니다 -->
+  <section id="reserveView" hidden>
+    <div class="rvbar">
+      <div class="rooms" id="rooms" aria-label="실험실 고르기"></div>
+      <div class="weeknav">
+        <button class="navbtn" type="button" id="wkPrev" aria-label="이전 주">&lsaquo;</button>
+        <b id="wkLabel"></b>
+        <button class="navbtn" type="button" id="wkNext" aria-label="다음 주">&rsaquo;</button>
+        <button class="btn" type="button" id="wkNow">이번 주</button>
+      </div>
+    </div>
+    <div id="tt" aria-live="polite"></div>
+    <p class="rvnote">빈 칸을 누르면 예약합니다. 예약된 칸을 누르면 내용을 보고 취소할 수 있습니다.</p>
+  </section>
 </div>
 
+<!-- 실험실 예약 창 -->
+<dialog class="dlg" id="rvDlg" aria-labelledby="rvTitle">
+  <form id="rvForm" novalidate>
+    <h2 id="rvTitle">실험실 예약</h2>
+    <p class="sub" id="rvWhen"></p>
+    <label class="field">이름<input id="rvName" type="text" maxlength="20" autocomplete="off"></label>
+    <label class="field">내용<input id="rvWhat" type="text" maxlength="40" autocomplete="off" placeholder="예: 2학년 3반 중화 적정"></label>
+    <label class="field">취소 번호 (숫자 4자리)<input id="rvPin" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <p class="sub tip">예약을 취소할 때 이 번호가 필요합니다.</p>
+    <p class="err" id="rvErr" role="alert"></p>
+    <div class="btns"><button class="btn" type="button" data-close>닫기</button><button class="btn primary" type="submit" id="rvGo">예약</button></div>
+  </form>
+</dialog>
+<dialog class="dlg" id="rcDlg" aria-labelledby="rcTitle">
+  <form id="rcForm" novalidate>
+    <h2 id="rcTitle">예약 내용</h2>
+    <p class="sub" id="rcWhen"></p>
+    <dl class="rvinfo"><dt>이름</dt><dd id="rcName"></dd><dt>내용</dt><dd id="rcWhat"></dd></dl>
+    <label class="field" id="rcPinField">취소 번호 (숫자 4자리)<input id="rcPin" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <p class="sub" id="rcTeacher" hidden>선생님으로 로그인해서 번호 없이 취소할 수 있습니다.</p>
+    <p class="err" id="rcErr" role="alert"></p>
+    <div class="btns"><button class="btn" type="button" data-close>닫기</button><button class="btn primary" type="submit" id="rcGo">예약 취소</button></div>
+  </form>
+</dialog>
 <!-- 선생님 로그인 창 -->
 <dialog class="dlg" id="loginDlg" aria-labelledby="loginTitle">
   <form id="loginForm">
     <h2 id="loginTitle">선생님 로그인</h2>
-    <p class="sub">로그인하면 기자재 목록을 고칠 수 있습니다.</p>
+    <p class="sub">로그인하면 기자재와 시약 목록을 고치고, 예약을 정리할 수 있습니다.</p>
     <label class="field">아이디<input id="loginId" type="text" autocomplete="username" required></label>
     <label class="field">비밀번호<input id="loginPw" type="password" autocomplete="current-password" required></label>
     <p class="err" id="loginErr" role="alert"></p>
@@ -571,8 +659,8 @@ function renderAcct() {
     ? `<span><b>${esc(auth.user.name)}</b> 님</span><button class="acctbtn" type="button" data-logout>로그아웃</button>`
     : `<button class="acctbtn" type="button" data-login>선생님 로그인</button>`;
   $('notice').hidden = !(auth.user && auth.user.must_change);
-  $('modes').hidden = !auth.user;              // 관리는 로그인한 선생님에게만
-  if (!auth.user && view === 'manage') setView('find');
+  $('modes').hidden = !auth.user || RV.on;     // 관리는 로그인한 선생님에게만
+  if (!auth.user && view === 'manage') { if (RV.on) view = 'find'; else setView('find'); }
 }
 function setAuth(token, user) { auth.token = token; auth.user = user; tokenStore.set(token); renderAcct(); render(); }
 function openLogin(msg) { $('loginForm').reset(); $('loginErr').textContent = msg || ''; $('loginDlg').showModal(); $('loginId').focus(); }
@@ -744,7 +832,9 @@ function gotoManage(it) {
 }
 $('tabs').addEventListener('click', e => {
   const t = e.target.closest('[data-kind]'), m = e.target.closest('[data-mode]');
-  if (t) setView(view, t.dataset.kind); else if (m) setView(m.dataset.mode);
+  if (t && t.dataset.kind === 'reserve') openReserve();
+  else if (t) { closeReserve(); setView(view, t.dataset.kind); }
+  else if (m) setView(m.dataset.mode);
 });
 $('mq').addEventListener('input', e => { manage.q = e.target.value.trim(); renderManage(); });
 $('mcab').addEventListener('change', e => { manage.cab = e.target.value; renderManage(); });
@@ -803,6 +893,152 @@ $('msave').addEventListener('click', async () => {
     else warn('저장하지 못했습니다. 값을 확인해 주세요');
   } catch (err) { console.error(err); warn('연결하지 못했습니다. 잠시 뒤에 다시 해 주세요'); }
   $('msave').disabled = false;
+});
+
+/* ── 실험실 예약 ──
+   누구나 보고 예약합니다. 같은 실험실, 같은 날, 같은 교시에는 한 건만 들어갑니다. 겹치는지는 서버가 확인합니다.
+   취소는 예약할 때 정한 번호로 하거나, 로그인한 선생님이 합니다. 실험실 목록은 lab_rooms 표에 있습니다. */
+const SLOTS = ['1교시', '2교시', '3교시', '4교시', '점심', '5교시', '6교시', '7교시', '방과후'];
+const DAYS = ['월', '화', '수', '목', '금'], RV_MAX = 60, RV_EVERY = 15000;   // 60일 뒤까지 예약, 15초마다 새로 읽기
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const mondayOf = d => { const w = d.getDay(); return addDays(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w); };   // 주말에는 다음 주
+const dayText = d => `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`;
+const fromYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const RV = { on: false, rooms: [], room: null, week: mondayOf(today()), rows: [], state: 'loading', sig: '', timer: null, pick: null };
+const nameStore = {
+  get() { try { return localStorage.getItem('lab_resv_name') || ''; } catch (e) { return ''; } },
+  set(v) { try { localStorage.setItem('lab_resv_name', v); } catch (e) {} }
+};
+const roomName = () => (RV.rooms.find(r => r.id === RV.room) || {}).name || '';
+
+// 고른 실험실의 그 주 예약을 읽습니다. quiet: 화면을 비우지 않고 조용히 새로 읽기
+async function loadReserve(quiet) {
+  if (!quiet) { RV.state = 'loading'; renderReserve(); }
+  try {
+    if (!db) throw new Error('Supabase를 불러오지 못했습니다');
+    if (!RV.rooms.length) {
+      const r = await db.from('lab_rooms').select('id, name').order('sort');
+      if (r.error) throw r.error;
+      RV.rooms = r.data; if (RV.room == null && r.data.length) RV.room = r.data[0].id;
+    }
+    const room = RV.room, week = RV.week; let rows = [];
+    if (room != null) {
+      const q = await db.from('lab_reservations').select('id, room_id, day, slot, name, title')
+        .eq('room_id', room).gte('day', ymd(week)).lte('day', ymd(addDays(week, 4)));
+      if (q.error) throw q.error; rows = q.data;
+    }
+    if (room !== RV.room || week !== RV.week) return;   // 그사이 다른 실험실이나 다른 주로 바꿨으면 버립니다
+    const sig = room + '|' + ymd(week) + JSON.stringify(rows);
+    if (quiet && RV.state === 'ok' && sig === RV.sig) return;
+    RV.rows = rows; RV.sig = sig; RV.state = 'ok';
+  } catch (err) { console.error(err); if (quiet && RV.state === 'ok') return; RV.state = 'error'; }
+  renderReserve();
+}
+
+function renderReserve() {
+  const t = today(), fri = addDays(RV.week, 4), last = addDays(t, RV_MAX);
+  $('rooms').innerHTML = RV.rooms.map(r => `<button class="room${r.id === RV.room ? ' on' : ''}" type="button" data-room="${r.id}" aria-pressed="${r.id === RV.room}">${esc(r.name)}</button>`).join('');
+  $('wkLabel').textContent = `${RV.week.getMonth() + 1}월 ${RV.week.getDate()}일 ~ ${fri.getMonth() === RV.week.getMonth() ? '' : (fri.getMonth() + 1) + '월 '}${fri.getDate()}일`;
+  $('wkNext').disabled = addDays(RV.week, 7) > last;
+  $('wkNow').disabled = +RV.week === +mondayOf(t);
+  if (RV.state !== 'ok' || !RV.rooms.length) {
+    $('tt').innerHTML = `<div class="hint rvwait">${RV.state === 'loading' ? '<b>예약을 불러오는 중입니다.</b>'
+      : RV.state === 'error' ? '<b>예약을 불러오지 못했습니다.</b><br>인터넷 연결을 확인하고 새로 고침해 주세요.' : '<b>등록된 실험실이 없습니다.</b>'}</div>`;
+    return;
+  }
+  const by = {}; RV.rows.forEach(r => { by[r.day + '|' + r.slot] = r; });
+  const days = DAYS.map((n, i) => addDays(RV.week, i));
+  let h = '<div class="tt"><span></span>' + days.map((d, i) => `<div class="dh${+d === +t ? ' today' : ''}">${DAYS[i]}<small>${d.getMonth() + 1}/${d.getDate()}</small></div>`).join('');
+  SLOTS.forEach(s => {
+    h += `<div class="sh">${s}</div>`;
+    days.forEach(d => {
+      const k = ymd(d), r = by[k + '|' + s], label = `${dayText(d)} ${s}`;
+      h += r ? (d < t ? `<div class="slot taken past"><b>${esc(r.name)}</b><span>${esc(r.title)}</span></div>`
+               : `<button class="slot taken" type="button" data-rid="${r.id}" aria-label="${label} 예약됨. ${escAttr(r.name)}, ${escAttr(r.title)}"><b>${esc(r.name)}</b><span>${esc(r.title)}</span></button>`)
+        : d < t || d > last ? '<div class="slot off"></div>'
+        : `<button class="slot free" type="button" data-day="${k}" data-slot="${s}" aria-label="${label} 예약하기">+</button>`;
+    });
+  });
+  $('tt').innerHTML = h + '</div>';
+}
+
+function openReserve() {
+  RV.on = true;
+  $('findView').hidden = true; $('manageView').hidden = true; $('reserveView').hidden = false; $('modes').hidden = true;
+  document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'reserve'));
+  $('pageTitle').textContent = '실험실 예약';
+  if (RV.state === 'ok') { renderReserve(); loadReserve(true); } else loadReserve();
+  clearInterval(RV.timer);
+  RV.timer = setInterval(() => { if (RV.on && !document.hidden) loadReserve(true); }, RV_EVERY);   // 다른 사람의 예약이 곧 보이게
+}
+function closeReserve() {
+  if (!RV.on) return;
+  RV.on = false; clearInterval(RV.timer); $('reserveView').hidden = true; $('modes').hidden = !auth.user;
+}
+document.addEventListener('visibilitychange', () => { if (RV.on && !document.hidden) loadReserve(true); });
+
+$('rooms').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b && +b.dataset.room !== RV.room) { RV.room = +b.dataset.room; loadReserve(); } });
+const gotoWeek = w => { RV.week = w; loadReserve(); };
+$('wkPrev').addEventListener('click', () => gotoWeek(addDays(RV.week, -7)));
+$('wkNext').addEventListener('click', () => gotoWeek(addDays(RV.week, 7)));
+$('wkNow').addEventListener('click', () => gotoWeek(mondayOf(today())));
+
+$('tt').addEventListener('click', e => {
+  const f = e.target.closest('.slot.free'), t = e.target.closest('.slot.taken[data-rid]');
+  if (f) {
+    RV.pick = { day: f.dataset.day, slot: f.dataset.slot };
+    $('rvForm').reset(); $('rvErr').textContent = ''; $('rvName').value = nameStore.get();
+    $('rvWhen').textContent = `${roomName()} · ${dayText(fromYmd(RV.pick.day))} ${RV.pick.slot}`;
+    $('rvDlg').showModal(); ($('rvName').value ? $('rvWhat') : $('rvName')).focus();
+  } else if (t) {
+    const r = RV.rows.find(x => x.id === +t.dataset.rid); if (!r) return;
+    RV.pick = r; $('rcForm').reset(); $('rcErr').textContent = '';
+    $('rcWhen').textContent = `${roomName()} · ${dayText(fromYmd(r.day))} ${r.slot}`;
+    $('rcName').textContent = r.name; $('rcWhat').textContent = r.title;
+    $('rcPinField').hidden = !!auth.user; $('rcTeacher').hidden = !auth.user;
+    $('rcDlg').showModal(); if (!auth.user) $('rcPin').focus();
+  }
+});
+
+const RV_OFFLINE = '연결하지 못했습니다. 잠시 뒤에 다시 해 주세요.';
+$('rvForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('rvErr').textContent = '';
+  const name = $('rvName').value.trim(), what = $('rvWhat').value.trim(), pin = $('rvPin').value.trim();
+  if (!name || !what) { $('rvErr').textContent = '이름과 내용을 적어 주세요.'; return; }
+  if (!/^[0-9]{4}$/.test(pin)) { $('rvErr').textContent = '취소 번호는 숫자 4자리로 정해 주세요.'; return; }
+  $('rvGo').disabled = true;
+  try {
+    const r = await call('lab_reserve', { p_room_id: RV.room, p_day: RV.pick.day, p_slot: RV.pick.slot, p_name: name, p_title: what, p_pin: pin });
+    if (r.ok) { nameStore.set(name); $('rvDlg').close(); await loadReserve(true); }
+    else {
+      $('rvErr').textContent = r.reason === 'taken' ? '방금 다른 사람이 먼저 예약했습니다. 다른 칸을 골라 주세요.'
+        : r.reason === 'day' ? `예약할 수 없는 날입니다. 오늘부터 ${RV_MAX}일 뒤까지 평일만 예약할 수 있습니다.`
+        : r.reason === 'busy' ? '지금 예약이 몰리고 있습니다. 잠시 뒤에 다시 해 주세요.' : '적은 내용을 다시 확인해 주세요.';
+      if (r.reason === 'taken') loadReserve(true);
+    }
+  } catch (err) { console.error(err); $('rvErr').textContent = RV_OFFLINE; }
+  $('rvGo').disabled = false;
+});
+
+$('rcForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('rcErr').textContent = '';
+  const pin = $('rcPin').value.trim(), teacher = !!auth.user;
+  if (!teacher && !/^[0-9]{4}$/.test(pin)) { $('rcErr').textContent = '취소 번호 숫자 4자리를 적어 주세요.'; return; }
+  $('rcGo').disabled = true;
+  try {
+    const r = await call('lab_reserve_cancel', { p_id: RV.pick.id, p_pin: teacher ? null : pin, p_token: teacher ? auth.token : null });
+    if (r.ok || r.reason === 'none') { $('rcDlg').close(); await loadReserve(true); }
+    else if (r.reason === 'login') {
+      setAuth(null, null); $('rcPinField').hidden = false; $('rcTeacher').hidden = true;
+      $('rcErr').textContent = '로그인 시간이 끝났습니다. 취소 번호로 취소하거나 다시 로그인해 주세요.';
+    }
+    else $('rcErr').textContent = r.reason === 'locked'
+      ? `여러 번 틀려서 잠겼습니다. ${Math.max(1, Math.ceil(r.wait_seconds / 60))}분 뒤에 다시 해 주세요.` : '취소 번호가 맞지 않습니다.';
+  } catch (err) { console.error(err); $('rcErr').textContent = RV_OFFLINE; }
+  $('rcGo').disabled = false; $('rcPin').value = '';
 });
 
 /* ── 기자재 목록 불러오기 ── */
