@@ -117,13 +117,96 @@
   #ring[hidden] { display:none; }
   @keyframes pulse { from { stroke-opacity:.85; stroke-width:4; } to { stroke-opacity:0; stroke-width:34; } }
   @media (prefers-reduced-motion:reduce) { #ring { animation:none; stroke-width:8; stroke-opacity:.35; } }
+  /* 로그인 */
+  [hidden] { display:none !important; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; }
+  .acct { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted); white-space:nowrap; }
+  .acct b { color:var(--ink); }
+  .acctbtn { border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; font-size:14px; font-weight:700; cursor:pointer; }
+  .acctbtn:hover { border-color:var(--point); color:var(--point); }
+  .notice { display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; background:var(--tint); border-radius:12px; padding:10px 14px; margin-top:12px; font-size:15px; font-weight:600; }
+  .notice button { border:0; background:none; color:var(--point); font-weight:700; cursor:pointer; padding:0; }
+  dialog.dlg { border:0; border-radius:18px; padding:22px; width:min(380px, calc(100vw - 32px)); box-shadow:0 20px 60px rgba(17,19,24,.25); color:var(--ink); }
+  dialog.dlg::backdrop { background:rgba(17,19,24,.45); }
+  .dlg h2 { margin:0 0 4px; font-size:21px; }
+  .dlg .sub { margin:0 0 16px; font-size:14px; color:var(--muted); line-height:1.5; }
+  .field { display:block; font-size:14px; font-weight:700; margin-bottom:12px; }
+  .field input { display:block; width:100%; height:46px; margin-top:6px; padding:0 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:16px; font-weight:500; }
+  .field input:focus { outline:0; border-color:var(--point); }
+  .err { min-height:20px; margin:0 0 10px; font-size:14px; font-weight:600; color:#C0341A; }
+  .btns { display:flex; justify-content:flex-end; gap:8px; }
+  .btn { height:44px; padding:0 18px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:16px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .btn.primary { border-color:var(--point); background:var(--point); color:#fff; }
+  .btn:disabled { opacity:.55; cursor:default; }
+
+  /* 탭과 기자재 관리 */
+  .tabs { display:flex; gap:6px; margin-top:14px; border-bottom:1px solid var(--line); }
+  .tab { border:0; background:none; padding:10px 14px; font-size:16px; font-weight:700; color:var(--muted); border-bottom:3px solid transparent; margin-bottom:-1px; cursor:pointer; }
+  .tab.on { color:var(--ink); border-bottom-color:var(--point); }
+  /* 위쪽에 배치도와 고른 장의 정면 모습, 아래쪽에 목록 */
+  .mgrid { display:grid; gap:14px; grid-template-areas:"map" "front" "list"; margin-top:4px; }
+  #mmap { grid-area:map; min-width:0; } #mfront { grid-area:front; min-width:0; } .mlist { grid-area:list; min-width:0; }
+  @media (min-width:900px) {
+    .mgrid { grid-template-columns:minmax(0,440px) minmax(0,1fr); grid-template-areas:"map front" "list list"; gap:16px 24px; }
+  }
+  #mfront > .hint { height:100%; display:flex; flex-direction:column; justify-content:center; }
+  .mfcard { border:1px solid var(--line); border-radius:16px; padding:14px; height:100%; }
+  .mfhead { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .mfhead h2 { font-size:19px; margin:0; }
+  .mfmsg { font-size:14px; color:var(--muted); margin:6px 0 12px; line-height:1.45; }
+  .mfmsg.on { color:var(--ink); font-weight:600; }
+  .mfmsg button { border:0; background:none; color:var(--point); font-weight:700; cursor:pointer; padding:0 0 0 6px; }
+  .mf .cellbox { cursor:pointer; position:relative; }
+  .mf .cellbox:hover { background:var(--card); }
+  .mf .cellbox.target { outline:1.5px dashed #F4AA8F; outline-offset:-4px; }
+  .mf .cellbox.target:hover { background:var(--tint); }
+  .mf .plus { align-self:center; color:#B6BCC6; font-size:18px; font-weight:700; }
+  .mf .it.me { color:var(--point); text-decoration:underline; text-underline-offset:3px; }
+  .mf .it.chg::after { content:" ●"; color:var(--point); font-size:10px; vertical-align:middle; }
+  .mrow.picked { box-shadow:0 0 0 2px var(--ink); }
+  .editbtn { width:100%; height:46px; margin-bottom:14px; border:1.5px solid var(--ink); border-radius:12px; background:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .editbtn:hover { border-color:var(--point); color:var(--point); }
+  .mbar { display:grid; grid-template-columns:minmax(0,1fr) 150px auto; gap:10px; margin-bottom:14px; }
+  .mbar input, .mbar select { height:46px; padding:0 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:16px; min-width:0; }
+  .mbar input:focus, .mbar select:focus { outline:0; border-color:var(--point); }
+  .mhead, .mrow { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.4fr) 76px 96px 64px; gap:8px; align-items:center; }
+  .mhead { padding:0 12px 6px; font-size:13px; font-weight:700; color:var(--muted); }
+  .mrow { padding:8px 12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; background:#fff; }
+  .mrow.dirty { border-color:var(--point); background:var(--tint); }
+  .mrow.del { opacity:.55; }
+  .mrow.del input { text-decoration:line-through; }
+  .mrow input, .mrow select { width:100%; height:40px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:15px; min-width:0; }
+  .mrow input[data-f=name] { font-weight:700; }
+  .mrow input:focus, .mrow select:focus { outline:0; border-color:var(--point); }
+  .mdel { height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:14px; font-weight:700; color:var(--muted); cursor:pointer; white-space:nowrap; }
+  .mdel:hover { border-color:#C0341A; color:#C0341A; }
+  .savebar { position:sticky; bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding:10px 12px 10px 16px; border-radius:14px; background:var(--ink); color:#fff; font-size:15px; font-weight:700; box-shadow:0 10px 30px rgba(17,19,24,.25); }
+  .savebar .btn { height:40px; border-color:#fff; }
+  .savebar .btn:not(.primary) { background:none; color:#fff; border-color:rgba(255,255,255,.5); }
+  .savebar .warn { color:#FFC9B8; }
+  @media (max-width:760px) {
+    .mbar { grid-template-columns:minmax(0,1fr) auto; }
+    .mbar input { grid-column:1 / -1; }
+    .mhead { display:none; }
+    .mrow { grid-template-columns:repeat(3, minmax(0,1fr)); grid-template-areas:"name name name" "qty cab cab" "shelf col del"; }
+    .mrow [data-f=name] { grid-area:name; } .mrow [data-f=qty] { grid-area:qty; } .mrow [data-f=cabinet] { grid-area:cab; }
+    .mrow [data-f=shelf] { grid-area:shelf; } .mrow [data-f=col] { grid-area:col; } .mrow .mdel { grid-area:del; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <span class="pill" id="labName"></span>
+  <div class="topbar">
+    <span class="pill" id="labName"></span>
+    <div class="acct" id="acct"></div>
+  </div>
+  <div class="notice" id="notice" hidden><span>초기 비밀번호를 쓰고 있습니다.</span><button type="button" data-pw>비밀번호 바꾸기</button></div>
+  <nav class="tabs" id="tabs" hidden>
+    <button class="tab on" type="button" data-tab="find">기자재 찾기</button>
+    <button class="tab" type="button" data-tab="manage">기자재 관리</button>
+  </nav>
   <h1 id="pageTitle">기자재 찾기</h1>
-  <div class="grid">
+  <div class="grid" id="findView">
     <section class="search-area">
       <label class="searchbox">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
@@ -144,7 +227,51 @@
 
     <section class="panel" id="panel" aria-live="polite"></section>
   </div>
+
+  <!-- 기자재 관리: 로그인한 선생님에게만 보입니다 -->
+  <section id="manageView" hidden>
+    <div class="mgrid">
+      <div id="mmap"></div>
+      <div id="mfront"></div>
+      <div class="mlist">
+        <div class="mbar">
+          <input id="mq" type="text" autocomplete="off" placeholder="이름으로 거르기" aria-label="이름으로 거르기">
+          <select id="mcab" aria-label="장으로 거르기"></select>
+          <button class="btn" type="button" id="madd">+ 기자재 추가</button>
+        </div>
+        <div class="mhead"><span>이름</span><span>수량</span><span>장</span><span>단</span><span>칸</span><span></span></div>
+        <div id="mrows"></div>
+        <p class="count" id="mcount" aria-live="polite"></p>
+        <div class="savebar" id="savebar" hidden>
+          <span id="saveMsg"></span>
+          <div class="btns"><button class="btn" type="button" id="mundo">되돌리기</button><button class="btn primary" type="button" id="msave">모두 저장</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
+
+<!-- 선생님 로그인 창 -->
+<dialog class="dlg" id="loginDlg" aria-labelledby="loginTitle">
+  <form id="loginForm">
+    <h2 id="loginTitle">선생님 로그인</h2>
+    <p class="sub">로그인하면 기자재 목록을 고칠 수 있습니다.</p>
+    <label class="field">아이디<input id="loginId" type="text" autocomplete="username" required></label>
+    <label class="field">비밀번호<input id="loginPw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <div class="btns"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="submit" id="loginGo">로그인</button></div>
+  </form>
+</dialog>
+<dialog class="dlg" id="pwDlg" aria-labelledby="pwTitle">
+  <form id="pwForm">
+    <h2 id="pwTitle">비밀번호 바꾸기</h2>
+    <p class="sub">새 비밀번호는 6자 이상으로 정합니다.</p>
+    <label class="field">현재 비밀번호<input id="pwOld" type="password" autocomplete="current-password" required></label>
+    <label class="field">새 비밀번호<input id="pwNew" type="password" autocomplete="new-password" required></label>
+    <p class="err" id="pwErr" role="alert"></p>
+    <div class="btns"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="submit" id="pwGo">바꾸기</button></div>
+  </form>
+</dialog>
 
 <!-- Supabase: 기자재 목록을 불러오는 데 씁니다 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -268,10 +395,10 @@ function search(q) {
 // 숫자와 단위(100 mL)는 줄이 바뀌어도 떨어지지 않게
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/(\d) (mL|L|g)\b/g, '$1&nbsp;$2');
 
-function paintMap(results) {
+function paintMapWith(sel, item, results) {
   // 강조할 칸: 고른 기자재가 있으면 그 칸 하나, 없으면 검색된 기자재의 칸 모두
-  const hotItems = state.item ? [state.item] : state.sel ? [] : results.filter(r => r.item).map(r => r.item);
-  const targets = state.sel ? new Set([state.sel]) : new Set(results.map(r => r.target));
+  const hotItems = item ? [item] : sel ? [] : results.filter(r => r.item).map(r => r.item);
+  const targets = sel ? new Set([sel]) : new Set(results.map(r => r.target));
   const hot = new Set(hotItems.map(it => `${it.cabinet}:${it.shelf}-${it.col}`));
   document.querySelectorAll('#map .cab, #map .safety').forEach(g => {
     const id = g.dataset.id, on = targets.has(id);
@@ -281,13 +408,15 @@ function paintMap(results) {
     g.querySelectorAll('.cell').forEach(c => { const h = hot.has(id + ':' + c.dataset.cell); c.classList.toggle('hot', h); any = any || h; });
     g.classList.toggle('whole', on && !any); // 칸을 특정하지 않고 장 전체를 고른 경우
   });
-  const ring = $('ring'), c = cabById[state.sel], s = D.safety.find(x => x.id === state.sel);
+  const ring = $('ring'), c = cabById[sel], s = D.safety.find(x => x.id === sel);
   let r = null;
-  if (c && state.item) r = { ...cellRect(c, state.item.shelf, state.item.col), rx: 3 };
+  if (c && item) r = { ...cellRect(c, item.shelf, item.col), rx: 3 };
   else if (c) r = { ...frontRect(c.x, R.depth - CAB_DEPTH, 0, c.w, c.h), rx: 4 };
   else if (s) { const [sx, sy] = P(s.x, s.d, 40); r = { x: sx - 15, y: sy - 15, width: 30, height: 30, rx: 15 }; }
   if (r) { ring.removeAttribute('hidden'); for (const k in r) ring.setAttribute(k, r[k]); } else ring.setAttribute('hidden', '');
 }
+
+const paintMap = results => paintMapWith(state.sel, state.item, results);
 
 // 장을 정면에서 본 모습: 단과 칸 그대로
 function frontHTML(c) {
@@ -312,8 +441,10 @@ function panelHTML(results) {
 
   if (c) {
     const found = state.item ? `<div class="found">${esc(state.item.name)} → ${esc(where(state.item))}</div>` : '';
+    // 로그인한 선생님에게는 관리 탭으로 가는 버튼을 보여 줍니다
+    const edit = auth.user && state.item && !c.locked ? `<button class="editbtn" type="button" data-manage>관리에서 고치기</button>` : '';
     const body = c.locked ? `<div class="hint"><b>시약 목록은 공개하지 않습니다.</b><br>선생님 로그인 기능을 넣은 뒤에 로그인한 선생님만 볼 수 있게 할 예정입니다.</div>` : frontHTML(c);
-    return back + `<div class="detail">${found}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '준비실 · 잠금' : esc(c.theme) + ' · 위에서부터 1단'}</p>${body}</div>`;
+    return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '준비실 · 잠금' : esc(c.theme) + ' · 위에서부터 1단'}</p>${body}</div>`;
   }
 
   if (loadState === 'loading') return `<p class="count">기자재 목록을 불러오는 중입니다</p>`;
@@ -332,6 +463,7 @@ function panelHTML(results) {
 
 let lastResults = [];
 function render() {
+  if (view === 'manage') return;   // 관리 탭에서는 관리 화면이 배치도를 칠합니다
   lastResults = search(state.q);
   paintMap(lastResults);
   $('panel').innerHTML = panelHTML(lastResults);
@@ -349,6 +481,7 @@ $('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q'
 $('panel').addEventListener('click', e => {
   const row = e.target.closest('[data-i]'), back = e.target.closest('[data-back]'), it = e.target.closest('[data-item]');
   if (e.target.closest('[data-retry]')) { loadItems(); return; }
+  if (e.target.closest('[data-manage]')) { gotoManage(state.item); return; }
   if (row) { const r = lastResults[+row.dataset.i]; select(r.target, r.item || null, 'list'); }
   else if (it) { const item = D.items[+it.dataset.item]; select(item.cabinet, item, null); }
   else if (back) { state.sel = null; state.item = null; render(); }
@@ -356,12 +489,222 @@ $('panel').addEventListener('click', e => {
 EXAMPLES.forEach(w => { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = w;
   b.addEventListener('click', () => { $('q').value = w; reset(w); }); $('chips').appendChild(b); });
 
+/* ── 선생님 로그인 ──
+   계정은 lab_accounts 표에 있고, 비밀번호 확인은 서버(lab_login 함수)에서만 합니다.
+   로그인하면 받은 로그인 표를 이 탭에만 보관합니다. 탭을 닫으면 로그아웃됩니다. */
+const auth = { token: null, user: null };
+const tokenStore = {
+  get() { try { return sessionStorage.getItem('lab_token'); } catch (e) { return null; } },
+  set(v) { try { v ? sessionStorage.setItem('lab_token', v) : sessionStorage.removeItem('lab_token'); } catch (e) {} }
+};
+const call = async (fn, args) => { if (!db) throw new Error('Supabase를 불러오지 못했습니다'); const { data, error } = await db.rpc(fn, args); if (error) throw error; return data; };
+
+function renderAcct() {
+  $('acct').innerHTML = auth.user
+    ? `<span><b>${esc(auth.user.name)}</b> 님</span><button class="acctbtn" type="button" data-logout>로그아웃</button>`
+    : `<button class="acctbtn" type="button" data-login>선생님 로그인</button>`;
+  $('notice').hidden = !(auth.user && auth.user.must_change);
+  $('tabs').hidden = !auth.user;               // 관리 탭은 로그인한 선생님에게만
+  if (!auth.user && view === 'manage') setView('find');
+}
+function setAuth(token, user) { auth.token = token; auth.user = user; tokenStore.set(token); renderAcct(); render(); }
+function openLogin(msg) { $('loginForm').reset(); $('loginErr').textContent = msg || ''; $('loginDlg').showModal(); $('loginId').focus(); }
+
+$('acct').addEventListener('click', async e => {
+  if (e.target.closest('[data-login]')) openLogin();
+  else if (e.target.closest('[data-logout]')) { const t = auth.token; setAuth(null, null); try { await call('lab_logout', { p_token: t }); } catch (err) {} }
+});
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('loginGo').disabled = true; $('loginErr').textContent = '';
+  try {
+    const r = await call('lab_login', { p_login_id: $('loginId').value, p_password: $('loginPw').value });
+    if (r.ok) { $('loginDlg').close(); setAuth(r.token, { name: r.name, must_change: r.must_change }); }
+    else $('loginErr').textContent = r.reason === 'locked'
+      ? `여러 번 틀려서 잠겼습니다. ${Math.max(1, Math.ceil(r.wait_seconds / 60))}분 뒤에 다시 해 주세요.`
+      : '아이디 또는 비밀번호가 맞지 않습니다.';
+  } catch (err) { console.error(err); $('loginErr').textContent = '연결하지 못했습니다. 잠시 뒤에 다시 해 주세요.'; }
+  $('loginGo').disabled = false; $('loginPw').value = '';
+});
+
+$('notice').addEventListener('click', e => { if (e.target.closest('[data-pw]')) { $('pwForm').reset(); $('pwErr').textContent = ''; $('pwDlg').showModal(); $('pwOld').focus(); } });
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('pwErr').textContent = '';
+  if ($('pwNew').value.length < 6) { $('pwErr').textContent = '새 비밀번호는 6자 이상이어야 합니다.'; return; }
+  $('pwGo').disabled = true;
+  try {
+    const r = await call('lab_change_password', { p_token: auth.token, p_old: $('pwOld').value, p_new: $('pwNew').value });
+    if (r.ok) { $('pwDlg').close(); auth.user.must_change = false; renderAcct(); }
+    else if (r.reason === 'login') { $('pwDlg').close(); setAuth(null, null); openLogin('로그인 시간이 끝났습니다. 다시 로그인해 주세요.'); }
+    else $('pwErr').textContent = r.reason === 'short' ? '새 비밀번호는 6자 이상이어야 합니다.' : '현재 비밀번호가 맞지 않습니다.';
+  } catch (err) { console.error(err); $('pwErr').textContent = '연결하지 못했습니다. 잠시 뒤에 다시 해 주세요.'; }
+  $('pwGo').disabled = false;
+});
+
+// 새로 고침해도 로그인이 이어지게: 보관한 로그인 표가 아직 맞는지 서버에 물어봅니다
+async function restoreLogin() {
+  const t = tokenStore.get(); if (!t) return;
+  try { const r = await call('lab_me', { p_token: t }); if (r.ok) { auth.token = t; auth.user = { name: r.name, must_change: r.must_change }; } else tokenStore.set(null); } catch (err) {}
+  renderAcct(); render();
+}
+
+/* ── 기자재 관리 탭 (로그인한 선생님만) ──
+   목록에서 고치거나, 배치도에서 장을 눌러 그 장의 칸에서 고칩니다.
+   바뀐 것은 모았다가 한꺼번에 저장합니다. 저장은 서버(lab_items_save 함수)가 합니다. */
+let view = 'find';
+const FIELDS = ['name', 'qty', 'cabinet', 'shelf', 'col'];
+const openCabs = D.cabinets.filter(c => !c.locked);
+// rows: 고치는 중인 목록, cab: 고른 장, pick: 고른 기자재(줄)
+const manage = { rows: [], q: '', cab: '', pick: null, msg: '' };
+const escAttr = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const opts = (n, cur, label) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === cur ? ' selected' : ''}>${label(i + 1)}</option>`).join('');
+const resetDraft = () => { manage.pick = null; manage.rows = D.items.map(it => ({ id: it.id, name: it.name, qty: it.qty || '', cabinet: it.cabinet, shelf: it.shelf, col: it.col, del: false })); };
+const isDirty = r => {
+  if (r.id == null) return true;          // 새로 추가한 줄
+  if (r.del) return true;                  // 삭제하기로 한 줄
+  const o = D.items.find(it => it.id === r.id);
+  return !o || FIELDS.some(f => String(r[f] ?? '') !== String(o[f] ?? ''));
+};
+function rowHTML(r, k) {
+  const c = cabById[r.cabinet] || openCabs[0], off = r.del ? ' disabled' : '';
+  return `<div class="mrow${isDirty(r) ? ' dirty' : ''}${r.del ? ' del' : ''}${r === manage.pick ? ' picked' : ''}" data-k="${k}">` +
+    `<input data-f="name" aria-label="이름" maxlength="60" placeholder="기자재 이름" value="${escAttr(r.name)}"${off}>` +
+    `<input data-f="qty" aria-label="수량" maxlength="20" placeholder="수량" value="${escAttr(r.qty)}"${off}>` +
+    `<select data-f="cabinet" aria-label="장"${off}>${openCabs.map(x => `<option value="${x.id}"${x.id === c.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` +
+    `<select data-f="shelf" aria-label="단"${off}>${opts(c.shelves, r.shelf, n => n + '단')}</select>` +
+    `<select data-f="col" aria-label="칸"${off}>${opts(c.cols, r.col, n => colName(c, n))}</select>` +
+    `<button type="button" class="mdel" data-del>${r.del ? '되살리기' : '삭제'}</button></div>`;
+}
+// 고른 장을 정면에서 본 모습: 칸마다 든 기자재. 눌러서 고르고, 다른 칸을 눌러 옮깁니다
+function mfrontHTML() {
+  const c = cabById[manage.cab], p = manage.pick;
+  if (!c) return `<div class="hint"><b>배치도에서 장을 누르세요.</b><br>그 장의 칸과 기자재가 나옵니다. 기자재를 누른 다음 다른 칸을 누르면 그 칸으로 옮겨집니다.</div>`;
+  let h = `<div class="mfcard"><div class="mfhead"><h2>${esc(c.name)}</h2><button class="acctbtn" type="button" data-all>전체 보기</button></div>` +
+    (p ? `<p class="mfmsg on"><b>${esc(p.name || '새 기자재')}</b> 옮길 칸을 누르세요<button type="button" data-unpick>고르기 취소</button></p>`
+       : `<p class="mfmsg">기자재를 누르면 고릅니다. 빈 곳을 누르면 그 칸에 새로 추가합니다.</p>`) +
+    `<div class="front mf" style="--cols:${c.cols}">`;
+  for (let s = 1; s <= c.shelves; s++) {
+    h += `<div class="shelf"><div class="no">${s}단</div>`;
+    for (let k = 1; k <= c.cols; k++) {
+      const its = manage.rows.map((r, i) => [r, i]).filter(([r]) => !r.del && r.cabinet === c.id && r.shelf === s && r.col === k);
+      h += `<div class="cellbox${p ? ' target' : ''}" data-cell="${s}-${k}">` +
+        its.map(([r, i]) => `<button type="button" class="it${r === p ? ' me' : ''}${isDirty(r) ? ' chg' : ''}" data-row="${i}">${esc(r.name || '새 기자재')}<small>${esc(r.qty)}</small></button>`).join('') +
+        (its.length ? '' : `<span class="plus" aria-hidden="true">+</span>`) + `</div>`;
+    }
+    h += `</div>`;
+  }
+  return h + `</div></div>`;
+}
+function renderSide() {
+  $('mfront').innerHTML = mfrontHTML();
+  const p = manage.pick;
+  paintMapWith(manage.cab || null, p && !p.del && p.cabinet === manage.cab ? p : null, []);
+}
+function updateBar() {
+  const n = manage.rows.filter(isDirty).length;
+  $('savebar').hidden = !n;
+  if (n && !$('saveMsg').classList.contains('warn')) $('saveMsg').textContent = `바뀐 것 ${n}건`;
+  $('mcount').textContent = (manage.cab ? `${cabById[manage.cab].name} · ` : '') + `기자재 ${D.items.length}종` + (manage.msg ? ' · ' + manage.msg : '');
+}
+function renderManage() {
+  const k = norm(manage.q);
+  const html = manage.rows.map((r, i) => (r.id == null || ((!k || norm(r.name).includes(k)) && (!manage.cab || r.cabinet === manage.cab))) ? rowHTML(r, i) : '').join('');
+  $('mrows').innerHTML = html || `<div class="hint"><b>${manage.cab && !k ? '이 장에는 기자재가 없습니다.' : '맞는 기자재가 없습니다.'}</b><br>${manage.cab && !k ? '정면 모습의 빈 칸을 누르면 그 칸에 추가할 수 있습니다.' : '거르는 말을 지우면 전체 목록이 보입니다.'}</div>`;
+  $('mcab').value = manage.cab;
+  $('saveMsg').classList.remove('warn'); updateBar(); renderSide();
+}
+const rowEl = r => $('mrows').querySelector(`.mrow[data-k="${manage.rows.indexOf(r)}"]`);
+const narrow = () => window.matchMedia('(max-width:899px)').matches;
+function setView(v) {
+  view = v;
+  $('findView').hidden = v !== 'find'; $('manageView').hidden = v !== 'manage';
+  document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === v));
+  $('pageTitle').textContent = v === 'manage' ? '기자재 관리' : '기자재 찾기';
+  // 배치도는 하나를 두 탭이 번갈아 씁니다
+  if (v === 'manage') { $('mmap').appendChild($('mapcard')); if (!manage.rows.some(isDirty)) resetDraft(); renderManage(); }
+  else { $('findView').insertBefore($('mapcard'), $('panel')); render(); }
+}
+// 배치도에서 장을 눌렀을 때
+function managePick(id) {
+  const c = cabById[id]; if (!c) return;
+  if (c.locked) { manage.msg = '시약장은 여기서 고칠 수 없습니다'; updateBar(); return; }
+  manage.cab = manage.cab === id && !manage.pick ? '' : id;   // 같은 장을 다시 누르면 전체 보기
+  manage.msg = ''; renderManage();
+  if (narrow() && manage.cab) $('mfront').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+// 찾기 탭에서 넘어올 때: 그 장과 그 줄을 열어 줍니다
+function gotoManage(it) {
+  setView('manage');
+  const r = manage.rows.find(x => x.id === it.id);
+  manage.q = ''; $('mq').value = ''; manage.cab = r ? r.cabinet : it.cabinet; manage.pick = r || null; renderManage();
+  const d = r && rowEl(r); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.querySelector('[data-f=qty]').focus({ preventScroll: true }); }
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setView(b.dataset.tab); });
+$('mcab').innerHTML = `<option value="">모든 장</option>` + openCabs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+$('mq').addEventListener('input', e => { manage.q = e.target.value.trim(); renderManage(); });
+$('mcab').addEventListener('change', e => { manage.cab = e.target.value; renderManage(); });
+function addRow(cabinet, shelf, col) {
+  const r = { id: null, name: '', qty: '', cabinet, shelf, col, del: false };
+  manage.rows.unshift(r); manage.pick = null; manage.msg = ''; renderManage();
+  const d = rowEl(r); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.querySelector('[data-f=name]').focus({ preventScroll: true }); }
+}
+$('madd').addEventListener('click', () => addRow(manage.cab || openCabs[0].id, 1, 1));
+$('mfront').addEventListener('click', e => {
+  if (e.target.closest('[data-all]')) { manage.cab = ''; manage.pick = null; renderManage(); return; }
+  if (e.target.closest('[data-unpick]')) { manage.pick = null; renderManage(); return; }
+  const itb = e.target.closest('[data-row]'), cell = e.target.closest('[data-cell]');
+  if (itb) {                                   // 기자재를 누르면 고르기 (다시 누르면 풀기)
+    const r = manage.rows[+itb.dataset.row]; manage.pick = manage.pick === r ? null : r; renderManage();
+    const d = manage.pick && rowEl(r); if (d && !narrow()) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+  if (!cell) return;
+  const [s, k] = cell.dataset.cell.split('-').map(Number);
+  if (manage.pick) { const r = manage.pick; r.cabinet = manage.cab; r.shelf = s; r.col = k; manage.pick = null; manage.msg = ''; renderManage(); }  // 고른 기자재를 이 칸으로
+  else addRow(manage.cab, s, k);               // 빈 곳을 누르면 이 칸에 추가
+});
+const rowOf = el => { const d = el.closest('.mrow'); return d ? { d, r: manage.rows[+d.dataset.k] } : {}; };
+// 글자를 넣는 동안에는 줄을 다시 그리지 않습니다 (커서가 튀지 않게)
+$('mrows').addEventListener('input', e => {
+  const { d, r } = rowOf(e.target); if (!r || e.target.tagName !== 'INPUT') return;
+  r[e.target.dataset.f] = e.target.value; d.classList.toggle('dirty', isDirty(r)); manage.msg = ''; $('saveMsg').classList.remove('warn'); updateBar(); renderSide();
+});
+$('mrows').addEventListener('change', e => {
+  const { d, r } = rowOf(e.target); if (!r || e.target.tagName !== 'SELECT') return;
+  const f = e.target.dataset.f; r[f] = f === 'cabinet' ? e.target.value : +e.target.value;
+  if (f === 'cabinet') { const c = cabById[r.cabinet]; r.shelf = Math.min(r.shelf, c.shelves); r.col = Math.min(r.col, c.cols); d.outerHTML = rowHTML(r, +d.dataset.k); }
+  else d.classList.toggle('dirty', isDirty(r));
+  manage.msg = ''; $('saveMsg').classList.remove('warn'); updateBar(); renderSide();
+});
+$('mrows').addEventListener('click', e => {
+  if (!e.target.closest('[data-del]')) return;
+  const { d, r } = rowOf(e.target); if (!r) return;
+  if (manage.pick === r) manage.pick = null;
+  if (r.id == null) manage.rows.splice(+d.dataset.k, 1); else r.del = !r.del;
+  manage.msg = ''; renderManage();
+});
+$('mundo').addEventListener('click', () => { resetDraft(); manage.msg = '되돌렸습니다'; renderManage(); });
+$('msave').addEventListener('click', async () => {
+  const dirty = manage.rows.filter(isDirty), warn = t => { $('saveMsg').textContent = t; $('saveMsg').classList.add('warn'); };
+  if (dirty.some(r => !r.del && !r.name.trim())) { warn('이름이 비어 있는 줄이 있습니다'); return; }
+  const changes = dirty.map(r => r.del ? { id: r.id, delete: true } : { id: r.id, name: r.name.trim(), qty: r.qty.trim(), cabinet: r.cabinet, shelf: r.shelf, col: r.col });
+  $('msave').disabled = true;
+  try {
+    const r = await call('lab_items_save', { p_token: auth.token, p_changes: changes });
+    if (r.ok) { await loadItems(); resetDraft(); manage.msg = `저장했습니다 (고침 ${r.updated} · 추가 ${r.added} · 삭제 ${r.deleted})`; renderManage(); }
+    else if (r.reason === 'login') { setAuth(null, null); openLogin('로그인 시간이 끝났습니다. 다시 로그인해 주세요.'); }
+    else warn('저장하지 못했습니다. 값을 확인해 주세요');
+  } catch (err) { console.error(err); warn('연결하지 못했습니다. 잠시 뒤에 다시 해 주세요'); }
+  $('msave').disabled = false;
+});
+
 /* ── 기자재 목록 불러오기 ── */
 async function loadItems() {
   loadState = 'loading'; render();
   try {
     if (!db) throw new Error('Supabase를 불러오지 못했습니다');
-    const { data, error } = await db.from('lab_items').select('name, cabinet, shelf, col, qty, aliases').order('id');
+    const { data, error } = await db.from('lab_items').select('id, name, cabinet, shelf, col, qty, aliases').order('id');
     if (error) throw error;
     // 배치도에 없는 장이나 칸을 가리키는 줄은 건너뜁니다
     D.items = data.filter(r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= c.cols; })
@@ -371,8 +714,10 @@ async function loadItems() {
   render();
 }
 
-drawMap(id => select(id, null, 'map'));
+drawMap(id => view === 'manage' ? managePick(id) : select(id, null, 'map'));
+renderAcct();
 loadItems();
+restoreLogin();
 </script>
 </body>
 </html>
