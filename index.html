@@ -228,6 +228,82 @@
     .acbtns { width:100%; }
     .acbtns .sbtn { flex:1; }
   }
+  .prow { display:grid; grid-template-columns:92px minmax(0,1fr) auto; gap:10px; align-items:center; margin-top:10px; }
+  .prow > b { font-size:15px; }
+  .prow select { height:44px; padding:0 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:16px; min-width:0; }
+  .prow select:focus { outline:0; border-color:var(--point); }
+  .prow .two { grid-column:2 / -1; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  @media (max-width:640px) {
+    .prow { grid-template-columns:minmax(0,1fr) auto; }
+    .prow > b { grid-column:1 / -1; margin-bottom:-4px; }
+    .prow .two { grid-column:1 / -1; }
+  }
+
+  /* ── 인쇄용 화면 ──
+     인쇄할 내용은 #printArea에 따로 만듭니다. 평소에는 화면 밖에 두고, 인쇄할 때는 이것만 보이게 합니다.
+     크기는 mm와 pt로 적습니다. A4에서 여백을 뺀 자리(가로 180mm, 세로 270mm)에 맞춥니다. */
+  @page { size:A4; margin:14mm 15mm 12mm; }
+  #printArea { position:absolute; left:-10000px; top:0; width:180mm; color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  @media print {
+    body.printing > *:not(#printArea) { display:none !important; }
+    body.printing #printArea { position:static; width:auto; }
+  }
+  .psheet { --k:1; width:180mm; height:270mm; display:flex; flex-direction:column; overflow:hidden; break-after:page; }
+  .phead { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6mm; }
+  .ppill { display:inline-block; background:var(--point); color:#fff; font-size:11pt; font-weight:700; padding:1.2mm 3.6mm; border-radius:99px; }
+  #printArea h1 { font-size:34pt; margin:3mm 0 1mm; letter-spacing:-0.01em; line-height:1.15; }
+  #printArea h1 small { font-size:15pt; color:var(--muted); font-weight:700; margin-left:3mm; }
+  .ptheme { margin:0; font-size:14pt; color:var(--muted); font-weight:600; }
+  .pcode { flex:none; width:24mm; height:24mm; border-radius:5mm; background:var(--ink); color:#fff; font-size:26pt; font-weight:800; display:grid; place-items:center; }
+  .pcols, .pshelf { display:grid; grid-template-columns:13mm repeat(var(--cols), minmax(0, 1fr)); gap:2.5mm; }
+  .pcols { font-size:10.5pt; font-weight:700; color:var(--muted); text-align:center; margin-bottom:1.5mm; }
+  .pfront { flex:1; min-height:0; display:grid; gap:2.5mm; }
+  .pshelf { min-height:0; }
+  .pno { display:grid; place-items:center; font-size:13pt; font-weight:800; background:var(--ink); color:#fff; border-radius:3mm; }
+  .pcell { min-height:0; overflow:hidden; border:0.5mm solid #F4AA8F; background:var(--tint); border-radius:3mm; padding:calc(2.6mm * var(--k)) 3mm; display:flex; flex-direction:column; justify-content:center; gap:calc(2.2mm * var(--k)); }
+  .pcell.empty { background:#fff; border:0.4mm dashed var(--line); }
+  .pit b { display:block; font-size:calc(15pt * var(--k)); line-height:1.22; }
+  .pit small { display:block; font-size:calc(10.5pt * var(--k)); color:var(--muted); font-weight:600; margin-top:0.6mm; line-height:1.25; }
+  /* 한 칸에 3종부터는 한 줄에 하나씩 */
+  .pcell.many { justify-content:flex-start; gap:0; padding-top:calc(1.6mm * var(--k)); padding-bottom:calc(1.6mm * var(--k)); }
+  .pcell.many .pit { padding:calc(1.05mm * var(--k)) 0; border-bottom:0.25mm solid #F4C9B8; }
+  .pcell.many .pit:last-child { border-bottom:0; }
+  .pcell.many .pit b { font-size:calc(12pt * var(--k)); line-height:1.2; }
+  .pcell.many .pit small { display:none; }
+  .pcnt { font-size:9pt; font-weight:700; color:var(--point); margin-bottom:calc(0.8mm * var(--k)); }
+  /* 촘촘한 모양: 한 장에 넣으려고 제목과 바닥을 줄이고 줄 사이를 좁힙니다 */
+  .psheet.dense .phead { margin-bottom:3mm; } #printArea .dense h1 { font-size:24pt; margin:1.5mm 0 0; } .dense .ptheme { font-size:11pt; }
+  .dense .ppill { font-size:9.5pt; } .dense .pcode { width:17mm; height:17mm; border-radius:4mm; font-size:19pt; }
+  .dense .pfront, .dense .pcols, .dense .pshelf { gap:2mm; } .dense .pcols { margin-bottom:1mm; font-size:9.5pt; }
+  .dense .pcnt { display:none; }
+  .dense .pcell.many { padding:1.2mm 2.4mm; } .dense .pcell.many .pit { padding:calc(0.3mm * var(--k)) 0; border-bottom:0; } .dense .pcell.many .pit b { line-height:1.16; }
+  .dense .pfoot { margin-top:3mm; padding-top:2.5mm; } .dense .pqr { width:14mm; height:14mm; } .dense .pfoot b { font-size:10.5pt; }
+  /* 위험도: 흑백으로 찍어도 구별되게 모양으로 나눕니다 (빈 동그라미, 반 동그라미, 찬 동그라미) */
+  .phz { display:inline-block; width:0.72em; height:0.72em; border-radius:50%; margin-right:0.4em; border:0.4mm solid var(--ink); background:#fff; vertical-align:-0.02em; }
+  .phz.h2 { background:linear-gradient(90deg, var(--ink) 50%, #fff 50%); } .phz.h3 { background:var(--point); border-color:var(--point); }
+  .plegend { display:flex; gap:6mm; font-size:10pt; color:var(--muted); font-weight:600; margin-top:3mm; }
+  .pfoot { display:flex; justify-content:space-between; align-items:flex-end; margin-top:5mm; padding-top:4mm; border-top:0.4mm solid var(--line); }
+  .pfoot > div { display:flex; align-items:center; gap:3.5mm; }
+  .pqr { flex:none; width:19mm; height:19mm; }
+  .pfoot b { display:block; font-size:12pt; } .pfoot span { font-size:9.5pt; color:var(--muted); }
+  .pwhen { font-size:10pt; color:var(--muted); font-weight:600; }
+  /* 목록 */
+  .plist { break-after:page; }
+  #printArea .plist h1 { font-size:26pt; } .plist .ptheme { font-size:12pt; } .plist .phead { margin-bottom:5mm; }
+  .plist table { width:100%; border-collapse:collapse; font-size:10.5pt; }
+  .plist thead { display:table-header-group; }
+  .plist th { text-align:left; font-size:9.5pt; color:var(--muted); padding:1.6mm 2mm; border-bottom:0.5mm solid var(--ink); white-space:nowrap; }
+  .plist td { padding:1.25mm 2mm; border-bottom:0.25mm solid var(--line); vertical-align:middle; white-space:nowrap; }
+  .plist td.nm { font-weight:700; white-space:normal; } .plist td.nm small { display:block; font-weight:500; color:var(--muted); font-size:9pt; }
+  .plist .n { width:11mm; color:var(--muted); } .plist .chk { width:13mm; text-align:center; }
+  .plist td.chk i { display:inline-block; width:4mm; height:4mm; border:0.35mm solid var(--ink); border-radius:0.8mm; vertical-align:middle; }
+  .plist tr { break-inside:avoid; }
+  .plist tbody { break-inside:avoid; }                 /* 장 묶음이 쪽 사이에서 갈라지지 않게 */
+  .plist tr.pgrp { break-after:avoid; }
+  .plist tr.pgrp td { background:var(--tint); font-weight:800; font-size:11pt; padding:1.5mm 2mm; border-bottom:0; }
+  .plist tr.pgrp span { font-weight:600; color:var(--muted); font-size:9.5pt; margin-left:2mm; }
+  .plist.rg td { padding:0.95mm 2mm; }
+  .plfoot { font-size:9.5pt; color:var(--muted); font-weight:600; margin:3mm 0 0; line-height:1.5; break-inside:avoid; }
   /* 시약 */
   .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
   .cat { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:var(--card); font-size:12px; font-weight:700; color:var(--muted); vertical-align:2px; }
@@ -383,6 +459,23 @@
   <!-- 설정: 로그인한 선생님에게만 보입니다. 선생님 계정은 관리자에게만 보입니다 -->
   <section id="setupView" hidden>
     <div class="sgrid">
+      <section class="scard">
+        <h2>출력물</h2>
+        <p class="sdesc">장 문에 붙이는 안내판과 점검용 목록을 A4로 인쇄합니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.</p>
+        <div class="prow">
+          <b>장 안내판</b>
+          <select id="prCab" aria-label="인쇄할 장"></select>
+          <button class="btn primary" type="button" data-print="sheet">인쇄</button>
+        </div>
+        <div class="prow">
+          <b>목록</b>
+          <div class="two">
+            <button class="btn" type="button" data-print="item">기자재 목록</button>
+            <button class="btn" type="button" data-print="reagent">시약 목록</button>
+          </div>
+        </div>
+        <p class="count" id="prMsg" aria-live="polite"></p>
+      </section>
       <section class="scard" id="scAcct" hidden>
         <h2>선생님 계정</h2>
         <p class="sdesc">계정은 관리자만 추가합니다. 새 계정의 처음 비밀번호는 <b>123456</b>이고, 로그인한 뒤에 바꿀 수 있습니다.</p>
@@ -413,6 +506,8 @@
   </section>
 </div>
 
+<!-- 인쇄할 내용을 만드는 자리. 평소에는 화면 밖에 있습니다 -->
+<div id="printArea" aria-hidden="true"></div>
 <!-- 확인 창: 지우기처럼 되돌릴 수 없는 일을 하기 전에 묻습니다 -->
 <dialog class="dlg" id="askDlg" aria-labelledby="askTitle">
   <form method="dialog">
@@ -1162,7 +1257,8 @@ function openSetup() {
   closeReserve(); ST.on = true;
   $('findView').hidden = true; $('manageView').hidden = true; $('setupView').hidden = false; $('modes').hidden = true;
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'setup'));
-  $('pageTitle').textContent = '설정'; $('acErr').textContent = ''; $('dlMsg').textContent = '';
+  $('pageTitle').textContent = '설정'; $('acErr').textContent = ''; $('dlMsg').textContent = ''; $('prMsg').textContent = '';
+  if (!$('prCab').options.length) $('prCab').innerHTML = `<option value="">모든 장 (${D.cabinets.length}장)</option>` + D.cabinets.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   renderSetup();
   if (auth.user.is_admin) loadAccounts();
 }
@@ -1250,6 +1346,125 @@ document.querySelector('.dlbtns').addEventListener('click', async e => {
     msg.innerHTML = `<b>${d.label} ${rows.length}줄</b>을 받았습니다 · ${esc(name)}`;
   } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; }
   b.disabled = false;
+});
+
+/* ── 설정: 출력물 ──
+   장 안내판: 장마다 A4 한 장. 실제 장처럼 단과 칸을 그리고 칸에 든 것의 이름을 적습니다 (수량은 목록에만).
+   목록: 기자재 목록과 시약 목록. 장별로 묶고, 묶음이 쪽 사이에서 갈라지지 않게 합니다.
+   자료는 인쇄할 때 표에서 새로 읽습니다. */
+const P_MAX = 1.3, P_MIN = 0.75;   // 비어 있는 장은 글자를 키워서(1.3배) 시작하고, 줄여도 가장 작은 글씨가 9pt 아래로 내려가지 않게
+const pHz = h => `<i class="phz h${HAZ.indexOf(h) + 1}"></i>`;
+const pageUrl = () => (location.origin + location.pathname).replace(/index\.html$/, '');
+const dayLabel = () => { const d = new Date(); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 기준`; };
+
+// 주소를 QR 그림으로. 그리는 도구는 인쇄할 때만 불러오고, 못 불러오면 QR 없이 주소만 찍습니다
+let qrLib = null;
+function qrSvg(text) {
+  qrLib = qrLib || new Promise(done => {
+    if (window.qrcode) return done(true);
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js';
+    sc.onload = () => done(true); sc.onerror = () => { qrLib = null; done(false); };
+    document.head.appendChild(sc);
+  });
+  return qrLib.then(ok => {
+    if (!ok || !window.qrcode) return '';
+    const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    return `<svg class="pqr" viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges"><path d="${d}" fill="#111318"/></svg>`;
+  }).catch(() => '');
+}
+
+// 장 안내판 한 장. from~to단만 그립니다 (한 장에 다 안 들어갈 때 나눠 찍으려고)
+function sheetHTML(c, list, from, to, part, qr) {
+  let rows = '', weights = [];
+  for (let sh = from; sh <= to; sh++) {
+    let most = 1;
+    rows += `<div class="pshelf" style="--cols:${c.cols}"><div class="pno">${sh}단</div>`;
+    for (let k = 1; k <= c.cols; k++) {
+      const its = list.filter(it => it.cabinet === c.id && it.shelf === sh && it.col === k);
+      most = Math.max(most, its.length);
+      rows += `<div class="pcell${its.length ? '' : ' empty'}${its.length >= 3 ? ' many' : ''}">` + (its.length >= 3 ? `<div class="pcnt">${its.length}종</div>` : '') +
+        its.map(it => `<div class="pit"><b>${c.locked ? pHz(it.hazard) : ''}${esc(it.name)}</b>${it.en ? `<small>${esc(it.en)}</small>` : ''}</div>`).join('') + `</div>`;
+    }
+    rows += `</div>`;
+    weights.push(Math.max(2.2, most + 0.8));   // 많이 든 단은 더 높게
+  }
+  const cols = Array.from({ length: c.cols }, (_, i) => `<span>${colName(c, i + 1)}</span>`).join('');
+  return `<section class="psheet"><div class="phead"><div><span class="ppill">${esc(D.name)}</span><h1>${esc(c.name)}${part ? `<small>${part}</small>` : ''}</h1>` +
+    `<p class="ptheme">${c.locked ? '잠겨 있습니다 · 필요한 시약은 선생님께 요청하세요' : esc(c.theme)}</p></div><div class="pcode">${esc(c.id)}</div></div>` +
+    `<div class="pcols" style="--cols:${c.cols}"><span></span>${cols}</div>` +
+    `<div class="pfront" style="grid-template-rows:${weights.map(w => `minmax(0, ${w}fr)`).join(' ')}">${rows}</div>` +
+    (c.locked ? `<div class="plegend"><span>${pHz('낮음')}위험도 낮음</span><span>${pHz('보통')}보통</span><span>${pHz('높음')}높음</span></div>` : '') +
+    `<div class="pfoot"><div>${qr}<p style="margin:0"><b>휴대폰으로 찾기</b><span>${esc(pageUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span></p></div><div class="pwhen">${dayLabel()}</div></div></section>`;
+}
+const pOver = el => [...el.querySelectorAll('.pcell')].some(c => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1);
+function pShrink(el) {
+  let k = P_MAX; el.style.setProperty('--k', k);
+  while (pOver(el) && k > P_MIN) { k = Math.max(P_MIN, k - 0.03); el.style.setProperty('--k', k); }
+  return !pOver(el);
+}
+// 한 장에 맞추기: 글자를 줄여 보고, 안 되면 촘촘한 모양으로 다시 줄여 봅니다
+const pFit = el => pShrink(el) || (el.classList.add('dense'), pShrink(el));
+function addSheets(area, c, list, from, to, qr) {
+  const whole = from === 1 && to === c.shelves;
+  area.insertAdjacentHTML('beforeend', sheetHTML(c, list, from, to, whole ? '' : from === to ? `${from}단` : `${from}~${to}단`, qr));
+  const el = area.lastElementChild;
+  if (pFit(el) || from === to) return;
+  el.remove();                                    // 그래도 안 들어가면 위아래로 나눠 두 장
+  const mid = Math.floor((from + to) / 2);
+  addSheets(area, c, list, from, mid, qr); addSheets(area, c, list, mid + 1, to, qr);
+}
+
+function listHTML(which, list) {
+  const rg = which === 'reagent', cabs = D.cabinets.filter(c => !!c.locked === rg), span = rg ? 7 : 5;
+  let body = '', n = 0;
+  for (const c of cabs) {
+    const its = list.filter(it => it.cabinet === c.id).sort((a, b) => a.shelf - b.shelf || a.col - b.col);
+    if (!its.length) continue;
+    body += `<tbody><tr class="pgrp"><td colspan="${span}">${esc(c.name)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
+      const loc = `${it.shelf}단 ${colName(c, it.col)} 칸`;
+      return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${esc(it.category)}</td><td>${pHz(it.hazard)}${esc(it.hazard)}</td>` +
+                  `<td>${esc(it.qty || '-')}${it.total ? ' / ' + (+it.total) + ' ' + esc(it.unit) : ''}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`
+                : `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}</td><td>${esc(it.qty || '')}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`;
+    }).join('') + `</tbody>`;
+  }
+  const head = rg ? '<th class="n">번호</th><th>이름</th><th>분류</th><th>위험도</th><th>남은 양</th><th>위치</th><th class="chk">확인</th>'
+                  : '<th class="n">번호</th><th>이름</th><th>수량</th><th>위치</th><th class="chk">확인</th>';
+  return `<section class="plist${rg ? ' rg' : ''}"><div class="phead"><div><span class="ppill">${esc(D.name)}</span><h1>${rg ? '시약' : '기자재'} 목록</h1>` +
+    `<p class="ptheme">${rg ? '시약장' : '장'} ${cabs.length}개 · ${rg ? '시약' : '기자재'} ${n}종</p></div></div>` +
+    `<table><thead><tr>${head}</tr></thead>${body}</table>` +
+    `<p class="plfoot">${dayLabel()} · ${esc(pageUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''))}` +
+    (rg ? '<br>이 목록은 찾기와 점검을 돕는 자료입니다. 법정 관리대장을 대신하지 않습니다.' : '') + `</p></section>`;
+}
+
+const printDone = () => { document.body.classList.remove('printing'); $('printArea').innerHTML = ''; };
+window.addEventListener('afterprint', printDone);
+document.querySelector('#setupView').addEventListener('click', async e => {
+  const b = e.target.closest('[data-print]'); if (!b) return;
+  const what = b.dataset.print, msg = $('prMsg'), area = $('printArea');
+  const btns = [...document.querySelectorAll('[data-print]')]; btns.forEach(x => { x.disabled = true; });
+  msg.textContent = '인쇄할 자료를 읽는 중입니다';
+  try {
+    const placed = r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= c.cols; };
+    const pick = what === 'sheet' ? (cabById[$('prCab').value] ? [cabById[$('prCab').value]] : D.cabinets) : [];
+    const needItems = what === 'item' || pick.some(c => !c.locked), needReagents = what === 'reagent' || pick.some(c => c.locked);
+    const [a, r, qr] = await Promise.all([
+      needItems ? readAll('lab_items', 'id, name, cabinet, shelf, col, qty') : [],
+      needReagents ? readAll('lab_reagents', 'id, name_ko, name_en, category, hazard, amount, total, unit, cabinet, shelf, col') : [],
+      what === 'sheet' ? qrSvg(pageUrl()) : '']);
+    const items = a.filter(placed), reagents = r.filter(placed).map(x => ({ ...x, name: x.name_ko, en: x.name_en || '', qty: amountText(x) }));
+    area.innerHTML = '';
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;   // 글꼴이 준비된 뒤에 크기를 재야 맞습니다
+    if (what === 'sheet') pick.forEach(c => addSheets(area, c, c.locked ? reagents : items, 1, c.shelves, qr));
+    else area.innerHTML = listHTML(what, what === 'reagent' ? reagents : items);
+    const pages = what === 'sheet' ? `${area.children.length}장` : `${what === 'reagent' ? reagents.length : items.length}종`;
+    msg.innerHTML = `<b>${what === 'sheet' ? '장 안내판' : what === 'reagent' ? '시약 목록' : '기자재 목록'} ${pages}</b>을 인쇄 창으로 보냈습니다`;
+    document.body.classList.add('printing');
+    window.print();
+  } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; printDone(); }
+  btns.forEach(x => { x.disabled = false; });
 });
 
 /* ── 기자재 목록 불러오기 ── */
