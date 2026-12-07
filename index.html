@@ -61,6 +61,11 @@
   #clear[hidden] { display:none; }
   .chips { display:flex; gap:8px; margin-top:10px; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
+  .idxrow { display:flex; gap:8px; margin-top:8px; align-items:flex-start; }
+  .idxrow[hidden] { display:none; }
+  .idxrow > span { flex:none; padding-top:8px; font-size:14px; color:var(--muted); }
+  .idxgrid { flex:1; min-width:0; display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:6px; }
+  .idxgrid .chip { padding:7px 0; text-align:center; font-size:13.5px; white-space:nowrap; }
   .chips span { flex:none; align-self:center; font-size:14px; color:var(--muted); }
   .chip { flex:none; border:1px solid var(--line); background:#fff; font-size:14px; font-weight:600; padding:7px 12px; border-radius:999px; cursor:pointer; }
   .chip:hover { border-color:var(--point); color:var(--point); }
@@ -394,8 +399,13 @@
   .mrow.rg { padding:5px 8px; margin-bottom:4px; border-radius:9px; }
   .mrow.rg input, .mrow.rg select { height:36px; padding:0 8px; font-size:14px; }
   /* 성상 묶음의 제목: 누르면 접고 폅니다. 성상마다 색이 다릅니다 (엑셀의 색을 따름) */
-  .rgsec { display:flex; align-items:center; gap:8px; width:100%; margin:12px 0 6px; padding:8px 12px; border:0; border-left:5px solid var(--line); background:var(--card); border-radius:8px; font:inherit; font-size:15px; font-weight:800; color:var(--ink); text-align:left; cursor:pointer; }
-  .rgsec::before { content:"▾"; font-size:13px; color:var(--muted); } .rgsec[aria-expanded=false]::before { content:"▸"; }
+  .rgsec { display:flex; align-items:center; gap:8px; margin:12px 0 6px; padding:4px 8px 4px 12px; border-left:5px solid var(--line); background:var(--card); border-radius:8px; }
+  .rgtoggle { flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:6px 0; border:0; background:none; font:inherit; font-size:15px; font-weight:800; color:var(--ink); text-align:left; cursor:pointer; }
+  .rgtoggle::before { content:"▾"; font-size:13px; color:var(--muted); } .rgtoggle[aria-expanded=false]::before { content:"▸"; }
+  .rgadd { flex:none; height:32px; padding:0 12px; border:1.5px solid var(--ink); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+  .rgadd:hover { background:var(--ink); color:#fff; }
+  .rgmode #madd { display:none; }
+  @media (min-width:900px) { .mrow.rg input::placeholder { color:transparent; } }   /* 넓은 화면에서는 칸 이름이 위에 있어서 칸 안의 회색 안내 글을 숨깁니다 (입력된 값처럼 보여 헷갈림) */
   .rgsec.c-0 { background:#FFF4BF; } .rgsec.c-1 { background:#DDEFFC; } .rgsec.c-2 { background:#E4E6EA; } .rgsec.c-3 { background:#DFF3E7; } .rgsec.c-4 { background:#FDE6DC; } .rgsec.c-5 { background:#EFE3F6; }
   .rgtabs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px; } .rgtabs::-webkit-scrollbar { display:none; }
   .rgtab { flex:none; display:inline-flex; align-items:center; gap:7px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font:inherit; font-size:14.5px; font-weight:700; white-space:nowrap; cursor:pointer; }
@@ -403,7 +413,7 @@
   .rgtab i.c-0 { border-left-color:#F2C200; } .rgtab i.c-1 { border-left-color:#2F9BE0; } .rgtab i.c-2 { border-left-color:#111318; } .rgtab i.c-3 { border-left-color:#2E9E62; } .rgtab i.c-4 { border-left-color:#E8551F; } .rgtab i.c-5 { border-left-color:#8E44AD; }
   .rgtab.on i.c-2 { border-left-color:#fff; } .rgtab small { font-size:12.5px; font-weight:600; color:var(--muted); }
   .rgtab:hover { border-color:var(--ink); } .rgtab.on { background:var(--ink); border-color:var(--ink); color:#fff; } .rgtab.on small { color:#C9CED6; }
-  .rgmode #mcab { display:none; } .rgmode .mbar { grid-template-columns:minmax(0,1fr) auto; }
+  .rgmode #mcab { display:none; } .rgmode .mbar { grid-template-columns:minmax(0,1fr); }
   /* 시약 탭의 배치도: 시약장만 누를 수 있고, 다른 장은 옅게 */
   .rgmap .cab:not(.locked), .rgmap .safety { pointer-events:none; }
   .rgmap .cab:not(.locked) .bt, .rgmap .cab:not(.locked) .bf { fill:#FAFAFB; stroke:#E3E6EA; } .rgmap .cab:not(.locked) text { fill:#C9CED6; }
@@ -513,6 +523,7 @@
         <button id="clear" type="button" hidden>지우기</button>
       </label>
       <div class="chips" id="chips"><span>예시</span></div>
+      <div class="idxrow" id="idxrow" hidden></div>
     </section>
 
     <section class="mapcard" id="mapcard">
@@ -742,7 +753,7 @@ let loadState = 'loading'; // loading(불러오는 중) | ok | error
 const cabById = Object.fromEntries(D.cabinets.map(c => [c.id, c]));
 const EXAMPLES = ['비이커', '전자저울', '현미경', '안전 장비'];
 // 상태: 검색어, 고른 대상(장 또는 안전 장비), 고른 기자재
-const state = { q: '', sel: null, item: null, cat: '' };   // cat: 시약 분류
+const state = { q: '', sel: null, item: null, cat: '', idx: '' };   // cat: 시약 분류, idx: 기자재 목록에서 고른 첫 글자
 let kind = 'item';   // 지금 보는 탭: item(기자재) | reagent(시약)
 D.reagents = [];     // 시약 목록: lab_reagents 표에서 불러와 채웁니다
 const CATS = ['산', '염기', '무기', '유기', '인화물', '유독'], HAZ = ['낮음', '보통', '높음'], UNITS = ['mL', 'L', 'g', 'kg', '개'];
@@ -762,6 +773,11 @@ const spot = (c, s, k) => [shelfName(c, s), partOf(c, s) && `(${partOf(c, s)})`,
 const where = it => { const c = cabById[it.cabinet]; return [c.name, spot(c, it.shelf, it.col)].filter(Boolean).join(' · '); };
 
 const norm = s => s.toLowerCase().replace(/\s+/g, '');
+// 이름이 기억나지 않을 때: 첫 글자(초성)로 목록을 봅니다. 쌍자음은 홑자음에 넣습니다 (ㄲ → ㄱ)
+const IDX = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ', 'A-Z', '0-9'], CHO = 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ';
+const initialOf = s => { for (const ch of s) { const c = ch.charCodeAt(0);
+  if (c >= 0xAC00 && c <= 0xD7A3) return CHO[Math.floor((c - 0xAC00) / 588)];
+  if (/[a-z]/i.test(ch)) return 'A-Z'; if (/[0-9]/.test(ch)) return '0-9'; } return ''; };
 function search(q) {
   const k = norm(q);
   if (kind === 'reagent') {                 // 시약: 한글 이름과 영문 이름 모두에서 찾고, 분류로 거릅니다
@@ -769,7 +785,11 @@ function search(q) {
       .map(r => ({ name: rgFull(r), sub: [r.en, r.qty, r.maker].filter(Boolean).join(' · '), target: r.cabinet, loc: cabById[r.cabinet].label, item: r }))
       .sort((a, b) => k ? norm(b.name).startsWith(k) - norm(a.name).startsWith(k) : CATS.indexOf(a.item.category) - CATS.indexOf(b.item.category));   // 검색어가 없으면 성상 순서로
   }
-  if (!k) return [];
+  if (!k) {   // 검색어 없이 첫 글자를 골랐으면 그 글자로 시작하는 기자재를 가나다순으로
+    if (!state.idx) return [];
+    return D.items.filter(it => initialOf(it.name) === state.idx).sort((a, b) => a.name.localeCompare(b.name, 'ko') || a.id - b.id)
+      .map(it => ({ name: it.name, sub: [it.qty, it.note].filter(Boolean).join(' · '), target: it.cabinet, loc: where(it).replace(' 칸', ''), item: it }));
+  }
   const hit = (name, aliases = []) => [name, ...aliases].some(t => norm(t).includes(k));
   const out = [];
   D.items.forEach(it => { if (hit(it.name, it.aliases)) out.push({ name: it.name, sub: [it.qty, it.note].filter(Boolean).join(' · '), target: it.cabinet, loc: where(it).replace(' 칸', ''), item: it }); });
@@ -835,7 +855,7 @@ function frontHTML(c) {
 }
 
 function panelHTML(results) {
-  const back = `<button class="back" type="button" data-back>${state.q || state.cat ? '← 검색 결과로' : '← 처음으로'}</button>`;
+  const back = `<button class="back" type="button" data-back>${state.q || state.cat ? '← 검색 결과로' : state.idx ? '← 목록으로' : '← 처음으로'}</button>`;
   const c = cabById[state.sel], s = D.safety.find(x => x.id === state.sel);
 
   if (s) return back + `<div class="detail"><div class="found">${esc(s.name)} · ${esc(s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 테두리로 표시된 곳에 있습니다</p></div>`;
@@ -871,13 +891,14 @@ function panelHTML(results) {
   if (kind === 'reagent') return `<p class="count">${state.q || state.cat ? `<b>${label}</b> 검색 결과 <b>${results.length}건</b>` : `시약 전체 <b>${results.length}종</b>`} · 누르면 내용과 시약장을 봅니다</p><ul class="results">` +
     results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${r.item.harm ? '<i class="hz h3"></i>' : ''}${esc(r.name)}<span class="cat">${CAT_NAME[r.item.category]}</span><span class="qty">${esc(r.sub)}</span></span><span class="loc">${esc(r.loc)}</span></button></li>`).join('') + `</ul>`;
 
-  if (!state.q) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
-    `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>어느 실험실 어느 장 몇 단에 있는지 배치도에 주황색으로 표시됩니다. 배치도에서 장을 누르면 안에 든 기자재를 볼 수 있습니다.</div>`;
+  if (!state.q && !state.idx) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
+    `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>이름이 기억나지 않으면 '목록'에서 첫 글자를 누르거나, 배치도에서 장을 눌러 안에 든 것을 보세요. 어디 있는지 배치도에 주황색으로 표시됩니다.</div>`;
 
-  if (!results.length) return `<p class="count"><b>'${esc(state.q)}'</b> 검색 결과 없음</p>` +
-    `<div class="hint"><b>맞는 기자재가 없습니다.</b><br>이름의 일부만 입력하거나 다른 이름으로 찾아 보세요. (예: 메스실린더, 눈금실린더)</div>`;
+  if (!results.length) return state.q ? `<p class="count"><b>'${esc(state.q)}'</b> 검색 결과 없음</p>` +
+    `<div class="hint"><b>맞는 기자재가 없습니다.</b><br>이름의 일부만 입력하거나 다른 이름으로 찾아 보세요. '목록'에서 첫 글자를 눌러 찾을 수도 있습니다.</div>`
+    : `<p class="count"><b>${state.idx}</b>(으)로 시작하는 기자재가 없습니다</p>`;
 
-  return `<p class="count"><b>'${esc(state.q)}'</b> 검색 결과 <b>${results.length}건</b> · 누르면 장 안의 자리를 봅니다</p><ul class="results">` +
+  return `<p class="count">${state.q ? `<b>'${esc(state.q)}'</b> 검색 결과` : `<b>${state.idx}</b>(으)로 시작하는 기자재`} <b>${results.length}건</b> · 누르면 어디 있는지 봅니다</p><ul class="results">` +
     results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${esc(r.name)}<span class="qty">${esc(r.sub)}</span></span><span class="loc">${esc(r.loc)}</span></button></li>`).join('') + `</ul>`;
 }
 
@@ -920,7 +941,7 @@ function select(id, item, from) {
   if (window.matchMedia('(max-width:899px)').matches) $('q').blur();   // 탭과 휴대폰: 화면 자판을 내립니다
   seeMap(true);
 }
-const reset = q => { state.q = q; state.sel = null; state.item = null; jump = true; render(); if (q) seeMap(false); };
+const reset = q => { state.q = q; state.sel = null; state.item = null; jump = true; if (q && state.idx) { state.idx = ''; renderChips(); } render(); if (q) seeMap(false); };   // 글자를 넣으면 첫 글자 목록은 풉니다
 
 $('q').addEventListener('input', e => reset(e.target.value.trim()));
 $('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q').focus(); });
@@ -937,7 +958,16 @@ function renderChips() {
   $('chips').innerHTML = kind === 'reagent'
     ? `<span>분류</span><button class="chip${state.cat ? '' : ' on'}" type="button" data-cat="">전체</button>` + CATS.map(c => `<button class="chip${state.cat === c ? ' on' : ''}" type="button" data-cat="${c}">${c}</button>`).join('')
     : `<span>예시</span>` + EXAMPLES.map(w => `<button class="chip" type="button" data-ex="${w}">${w}</button>`).join('');
+  // 기자재: 첫 글자 목록
+  $('idxrow').hidden = kind === 'reagent';
+  $('idxrow').innerHTML = kind === 'reagent' ? '' : `<span>목록</span><div class="idxgrid" role="group" aria-label="첫 글자로 찾기">` +
+    IDX.map(c => `<button class="chip${state.idx === c ? ' on' : ''}" type="button" data-idx="${c}" aria-pressed="${state.idx === c}">${c}</button>`).join('') + `</div>`;
 }
+$('idxrow').addEventListener('click', e => {
+  const b = e.target.closest('[data-idx]'); if (!b) return;
+  state.idx = state.idx === b.dataset.idx ? '' : b.dataset.idx;   // 다시 누르면 풀립니다
+  state.q = ''; $('q').value = ''; state.sel = null; state.item = null; jump = true; renderChips(); render(); if (state.idx) seeMap(false);
+});
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   if (b.dataset.ex) { $('q').value = b.dataset.ex; reset(b.dataset.ex); }
@@ -1096,9 +1126,11 @@ function renderManage() {
       CATS.map((c, i) => `<button type="button" class="rgtab${manage.cat === c ? ' on' : ''}" data-rtab="${c}"><i class="c-${i}"></i>${CAT_NAME[c]}<small>${cnt(c)}</small></button>`).join('') + `</div>`;
     const body = CATS.filter(cat => !manage.cat || cat === manage.cat).map(cat => { const g = manage.rows.map((r, i) => [r, i]).filter(([r]) => r.category === cat && show(r));
       const open = !!k || manage.cat === cat || !manage.closed.has(cat);   // 거르는 중이거나 탭으로 고른 성상은 늘 펼칩니다
-      return g.length ? `<button type="button" class="rgsec c-${CATS.indexOf(cat)}" data-sec="${cat}" aria-expanded="${open}">${CAT_NAME[cat]}<span>${g.length}종</span></button>` + (open ? g.map(([r, i]) => rowHTML(r, i)).join('') : '') : ''; }).join('');
+      // 성상 제목 줄: 왼쪽을 누르면 접고 펴고, 오른쪽의 '+ 추가'를 누르면 그 성상에 새 줄이 생깁니다
+      return g.length || !k ? `<div class="rgsec c-${CATS.indexOf(cat)}"><button type="button" class="rgtoggle" data-sec="${cat}" aria-expanded="${open}">${CAT_NAME[cat]}<span>${g.length}종</span></button>` +
+        `<button type="button" class="rgadd" data-addcat="${cat}" aria-label="${CAT_NAME[cat]} 시약 추가">+ 추가</button></div>` + (open ? g.map(([r, i]) => rowHTML(r, i)).join('') : '') : ''; }).join('');
     const cols = `<div class="rgcols" aria-hidden="true"><span>성상</span><span>시약명</span><span>영문명</span><span>용량</span><span>수량</span><span>제조회사</span><span>보유함량(%)</span><span>유해기준(%)</span><span>유해</span><span>비고</span><span>시약장</span><span></span></div>`;
-    html = tabs + (body ? cols + body : `<div class="hint"><b>맞는 시약이 없습니다.</b><br>'+ 시약 추가'를 누르면 새 줄이 생깁니다.</div>`);
+    html = tabs + (body ? cols + body : `<div class="hint"><b>맞는 시약이 없습니다.</b><br>거르는 말을 지우면 성상별 목록이 보입니다.</div>`);
   } else html = manage.rows.map((r, i) => show(r) ? rowHTML(r, i) : '').join('');
   $('mrows').innerHTML = html || `<div class="hint"><b>${manage.cab && !k ? '이 장은 비어 있습니다.' : '맞는 것이 없습니다.'}</b><br>${manage.cab && !k ? '정면 모습의 빈 칸을 누르면 그 칸에 추가할 수 있습니다.' : '거르는 말을 지우면 전체 목록이 보입니다.'}</div>`;
   $('mcab').value = manage.cab;
@@ -1108,7 +1140,7 @@ const rowEl = r => $('mrows').querySelector(`.mrow[data-k="${manage.rows.indexOf
 const narrow = () => window.matchMedia('(max-width:899px)').matches;
 // 탭(기자재/시약)과 보기(찾기/관리)를 바꿉니다
 function setView(v, k) {
-  if (k && k !== kind) { kind = k; state.q = ''; state.cat = ''; state.sel = null; state.item = null; $('q').value = ''; }
+  if (k && k !== kind) { kind = k; state.q = ''; state.cat = ''; state.idx = ''; state.sel = null; state.item = null; $('q').value = ''; }
   view = auth.user ? v : 'find'; manage = M[kind];
   if (!mapRooms().some(r => r.id === curRoom)) showRoom(mapRooms()[0].id);
   $('findView').classList.toggle('rgfind', kind === 'reagent'); $('map').classList.toggle('rgmap', kind === 'reagent');
@@ -1165,13 +1197,15 @@ $('mrows').addEventListener('keydown', e => {
 });
 // 시약 관리: 성상 탭을 누르면 그 성상만, 묶음 제목을 누르면 접고 폅니다
 $('mrows').addEventListener('click', e => {
-  const tab = e.target.closest('[data-rtab]'), sec = e.target.closest('[data-sec]');
-  if (tab) { manage.cat = tab.dataset.rtab; renderManage(); }
+  const tab = e.target.closest('[data-rtab]'), sec = e.target.closest('[data-sec]'), add = e.target.closest('[data-addcat]');
+  if (add) addRow('', 1, 1, add.dataset.addcat);
+  else if (tab) { manage.cat = tab.dataset.rtab; renderManage(); }
   else if (sec && manage.cat !== sec.dataset.sec) { const c = sec.dataset.sec; manage.closed.has(c) ? manage.closed.delete(c) : manage.closed.add(c); renderManage(); }
 });
 $('mcab').addEventListener('change', e => { manage.cab = e.target.value; renderManage(); });
-function addRow(cabinet, shelf, col) {
+function addRow(cabinet, shelf, col, cat) {
   const r = newRow(cabinet, shelf, col);
+  if (cat) { r.category = cat; r.cabinet = (D.reagentHome || {})[cat] || K().cabs[0].id; }   // 성상 제목의 '+ 추가'로 넣을 때
   if (kind === 'reagent') manage.closed.delete(r.category);   // 새 줄이 들어갈 묶음은 펼쳐 둡니다
   manage.rows.unshift(r); manage.pick = null; manage.msg = ''; renderManage();
   const d = rowEl(r); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.querySelector('[data-f=name]').focus({ preventScroll: true }); }
@@ -1794,7 +1828,7 @@ drawMap(id => {
 // 로고를 누르면 처음 화면으로: 기자재 찾기, 검색어 없음, 첫 번째 방
 $('brand').addEventListener('click', () => {
   closeSetup(); closeReserve();
-  state.cat = ''; $('q').value = ''; state.q = ''; state.sel = null; state.item = null;
+  state.cat = ''; state.idx = ''; $('q').value = ''; state.q = ''; state.sel = null; state.item = null;
   setView('find', 'item'); showRoom(D.rooms[0].id); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
@@ -1803,7 +1837,7 @@ let idleTimer = null;
 function idleReset() {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
-    const used = state.q || state.sel || state.cat || RV.on || kind !== 'item' || curRoom !== D.rooms[0].id;
+    const used = state.q || state.sel || state.cat || state.idx || RV.on || kind !== 'item' || curRoom !== D.rooms[0].id;
     if (!auth.user && used && !document.querySelector('dialog[open]')) $('brand').click();
   }, 120000);
 }
