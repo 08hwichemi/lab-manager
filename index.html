@@ -67,6 +67,8 @@
   .front { border:3px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; }
   .shelf { display:grid; grid-template-columns:40px repeat(var(--cols), 1fr); min-height:68px; }
   .shelf + .shelf { border-top:3px solid var(--ink); }
+  .parthead { background:var(--ink); color:#fff; font-size:12.5px; font-weight:700; padding:4px 12px; letter-spacing:.02em; }   /* 유리문, 아래 문 같은 부분 이름 */
+  .shelf + .parthead { border-top:3px solid var(--ink); }
   .shelf .no { display:flex; align-items:center; justify-content:center; background:var(--card); font-size:13px; font-weight:700; color:var(--muted); }
   .cellbox { border-left:1px solid var(--line); padding:8px; display:flex; flex-direction:column; justify-content:center; gap:6px; min-width:0; }
   .it { border:0; background:none; padding:0; text-align:left; cursor:pointer; font-size:14px; font-weight:600; line-height:1.3; }
@@ -245,7 +247,8 @@
   .pcols { font-size:10.5pt; font-weight:700; color:var(--muted); text-align:center; margin-bottom:1.5mm; }
   .pfront { flex:1; min-height:0; display:grid; gap:2.5mm; }
   .pshelf { min-height:0; }
-  .pno { display:grid; place-items:center; font-size:13pt; font-weight:800; background:var(--ink); color:#fff; border-radius:3mm; }
+  .pno { display:grid; place-items:center; font-size:13pt; font-weight:800; background:var(--ink); color:#fff; border-radius:3mm; text-align:center; }
+  .pno small { display:block; font-size:7.5pt; font-weight:600; margin-top:0.6mm; white-space:nowrap; }
   .pcell { min-height:0; overflow:hidden; border:0.5mm solid #F4AA8F; background:var(--tint); border-radius:3mm; padding:calc(2.6mm * var(--k)) 3mm; display:flex; flex-direction:column; justify-content:center; gap:calc(2.2mm * var(--k)); }
   .pcell.empty { background:#fff; border:0.4mm dashed var(--line); }
   .pit b { display:block; font-size:calc(15pt * var(--k)); line-height:1.22; }
@@ -614,7 +617,11 @@ const amountText = r => r.amount == null || r.amount === '' ? '' : `${+r.amount}
 // 자리를 말로: 단 이름(장 위, 1단 …)과 칸 이름(왼쪽, 오른쪽 …). 단이 하나뿐이거나 칸이 하나뿐이면 그 말은 뺍니다
 const shelfName = (c, s) => c.top ? (s === 1 ? '장 위' : (s - 1) + '단') : c.shelves === 1 ? '' : s + '단';
 const colName = (c, col, s) => { const n = nCols(c, s); return n === 1 ? '' : n === 3 ? ['왼쪽', '가운데', '오른쪽'][col - 1] : n === 2 ? ['왼쪽', '오른쪽'][col - 1] : col + '번째'; };
-const spot = (c, s, k) => [shelfName(c, s), colName(c, k, s) && colName(c, k, s) + ' 칸'].filter(Boolean).join(' ');
+// 장의 부분: 몇 단이 유리문 안이고 몇 단이 아래 문 안인지 (lab-data.js의 parts). partStart는 그 부분의 첫 단인지
+const partOf = (c, s) => { let n = c.top ? 1 : 0; for (const [name, k] of c.parts || []) { if (s > n && s <= n + k) return name; n += k; } return ''; };
+const partStart = (c, s) => !!partOf(c, s) && partOf(c, s) !== partOf(c, s - 1);
+const partHead = (c, s) => partStart(c, s) ? `<div class="parthead">${partOf(c, s)}</div>` : '';
+const spot = (c, s, k) => [shelfName(c, s), partOf(c, s) && `(${partOf(c, s)})`, colName(c, k, s) && colName(c, k, s) + ' 칸'].filter(Boolean).join(' ');
 const where = it => { const c = cabById[it.cabinet]; return [c.name, spot(c, it.shelf, it.col)].filter(Boolean).join(' · '); };
 
 const norm = s => s.toLowerCase().replace(/\s+/g, '');
@@ -669,7 +676,7 @@ const paintMap = results => paintMapWith(state.sel, state.item, results);
 function frontHTML(c) {
   let h = `<div class="front">`;
   for (let s = 1; s <= c.shelves; s++) {
-    h += `<div class="shelf" style="--cols:${nCols(c, s)}"><div class="no">${shelfName(c, s)}</div>`;
+    h += partHead(c, s) + `<div class="shelf" style="--cols:${nCols(c, s)}"><div class="no">${shelfName(c, s)}</div>`;
     for (let k = 1; k <= nCols(c, s); k++) {
       const its = things().filter(it => it.cabinet === c.id && it.shelf === s && it.col === k);
       const on = state.item && state.item.shelf === s && state.item.col === k;
@@ -696,7 +703,7 @@ function panelHTML(results) {
       `<div><dt>위험도</dt><dd><i class="hz h${HAZ.indexOf(it.hazard) + 1}"></i>${esc(it.hazard)}</dd></div><div><dt>남은 양</dt><dd>${esc(it.qty || '-')}${it.total ? ' / ' + (+it.total) + ' ' + esc(it.unit) : ''}</dd></div>` +
       (pct == null ? '' : `<div class="wide"><span class="bar" role="img" aria-label="남은 양 ${pct}%"><i style="width:${pct}%"></i></span></div>`) + `</dl>`;
     const body = info + frontHTML(c);
-    return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '')}</p>${body}</div>`;
+    return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '') + (c.parts ? ' · ' + c.parts.map(([n, k]) => `${n} ${k}단`).join(', ') : '')}</p>${body}</div>`;
   }
 
   if (loadState === 'loading') return `<p class="count">기자재 목록을 불러오는 중입니다</p>`;
@@ -891,7 +898,7 @@ function mfrontHTML() {
        : `<p class="mfmsg">${what}를 누르면 고릅니다. 빈 곳을 누르면 그 칸에 새로 추가합니다.</p>`) +
     `<div class="front mf">`;
   for (let s = 1; s <= c.shelves; s++) {
-    h += `<div class="shelf" style="--cols:${nCols(c, s)}"><div class="no">${shelfName(c, s)}</div>`;
+    h += partHead(c, s) + `<div class="shelf" style="--cols:${nCols(c, s)}"><div class="no">${shelfName(c, s)}</div>`;
     for (let k = 1; k <= nCols(c, s); k++) {
       const its = manage.rows.map((r, i) => [r, i]).filter(([r]) => !r.del && r.cabinet === c.id && r.shelf === s && r.col === k);
       h += `<div class="cellbox${p ? ' target' : ''}" data-cell="${s}-${k}">` +
@@ -1339,7 +1346,7 @@ function sheetHTML(c, list, from, to, part, qr) {
   let rows = '', weights = [];
   for (let sh = from; sh <= to; sh++) {
     let most = 1;
-    rows += `<div class="pshelf" style="--cols:${nCols(c, sh)}"><div class="pno">${shelfName(c, sh)}</div>`;
+    rows += `<div class="pshelf" style="--cols:${nCols(c, sh)}"><div class="pno"><span>${shelfName(c, sh)}${partOf(c, sh) ? `<small>${partOf(c, sh)}</small>` : ''}</span></div>`;
     for (let k = 1; k <= nCols(c, sh); k++) {
       const its = list.filter(it => it.cabinet === c.id && it.shelf === sh && it.col === k);
       most = Math.max(most, its.length);
