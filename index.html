@@ -250,6 +250,12 @@
   .pfront { flex:1; min-height:0; display:grid; gap:2.5mm; }
   .pshelf { min-height:0; }
   .pno { display:grid; place-items:center; font-size:13pt; font-weight:800; background:var(--ink); color:#fff; border-radius:3mm; text-align:center; }
+  /* 시약장 안내판: 성상마다 두 줄 목록. 이름은 왼쪽, 용량은 오른쪽 */
+  .pcell.prgc { justify-content:flex-start; gap:0; padding:calc(1.6mm * var(--k)) 3.5mm; }
+  .prg { display:grid; grid-auto-flow:column; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:7mm; align-content:start; }
+  .prg .pit { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; column-gap:1.6mm; align-items:baseline; padding:calc(1.15mm * var(--k)) 0; border-bottom:0.25mm solid #F4C9B8; }
+  .prg .pit b { font-size:calc(11.5pt * var(--k)); line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
+  .prg .pit em { font-style:normal; font-size:calc(10.5pt * var(--k)); font-weight:700; color:var(--muted); white-space:nowrap; }
   .pno.rg { font-size:9.5pt; } .pno.c-0 { background:#F2C200; color:var(--ink); } .pno.c-1 { background:#2F9BE0; } .pno.c-3 { background:#2E9E62; } .pno.c-4 { background:#E8551F; } .pno.c-5 { background:#8E44AD; }
   .pno small { display:block; font-size:7.5pt; font-weight:600; margin-top:0.6mm; white-space:nowrap; }
   .pcell { min-height:0; overflow:hidden; border:0.5mm solid #F4AA8F; background:var(--tint); border-radius:3mm; padding:calc(2.6mm * var(--k)) 3mm; display:flex; flex-direction:column; justify-content:center; gap:calc(2.2mm * var(--k)); }
@@ -1459,11 +1465,12 @@ function qrSvg(text) {
 function sheetHTML(c, list, from, to, part, qr) {
   let rows = '', weights = [];
   if (c.locked) CATS.forEach((k, i) => {   // 시약장은 단 대신 성상별로 묶습니다
-    const its = list.filter(it => it.cabinet === c.id && it.category === k), lots = its.length > 6;
+    const its = list.filter(it => it.cabinet === c.id && it.category === k), half = Math.ceil(its.length / 2);
     if (!its.length) return;
-    rows += `<div class="pshelf" style="--cols:1"><div class="pno rg c-${i}"><span>${['산성', '염기성', '무기', '유기', '인화성', '유독'][i]}</span></div><div class="pcell many${lots ? ' lots' : ''}"><div class="pcnt">${its.length}종</div>` +
-      its.map(it => `<div class="pit"><b>${pHz(it.hazard)}${esc(rgFull(it))}</b></div>`).join('') + `</div></div>`;
-    weights.push(Math.max(2.2, Math.ceil(its.length / (lots ? 3 : 1)) + 0.8));
+    // 두 줄로 나눠 위에서 아래로 적습니다. 줄 높이가 양쪽이 같게 맞고, 이름은 왼쪽에 용량은 오른쪽에 둡니다
+    rows += `<div class="pshelf" style="--cols:1"><div class="pno rg c-${i}"><span>${['산성', '염기성', '무기', '유기', '인화성', '유독'][i]}</span></div><div class="pcell prgc"><div class="pcnt">${its.length}종</div><div class="prg" style="grid-template-rows:repeat(${half}, auto)">` +
+      its.map(it => `<div class="pit">${pHz(it.hazard)}<b>${esc(it.name)}</b><em>${esc(it.volume || '')}</em></div>`).join('') + `</div></div></div>`;
+    weights.push(Math.max(2.2, half + 1.2));
   });
   else for (let sh = from; sh <= to; sh++) {
     let most = 1;
@@ -1489,7 +1496,7 @@ function sheetHTML(c, list, from, to, part, qr) {
 }
 const pOver = el => [...el.querySelectorAll('.pcell')].some(c => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1);
 function pShrink(el) {
-  let k = P_MAX; el.style.setProperty('--k', k);
+  let k = el.querySelector('.prg') ? 1 : P_MAX; el.style.setProperty('--k', k);   // 시약장 안내판은 글자를 키우지 않습니다 (이름이 길어 줄이 늘어납니다)
   while (pOver(el) && k > P_MIN) { k = Math.max(P_MIN, k - 0.03); el.style.setProperty('--k', k); }
   return !pOver(el);
 }
