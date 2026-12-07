@@ -32,7 +32,7 @@
   .pill { display:inline-block; background:var(--point); color:#fff; font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px; }
   h1 { font-size:26px; margin:10px 0 16px; letter-spacing:-0.01em; }
 
-  .grid { display:grid; gap:14px; grid-template-areas:"search" "map" "panel"; }
+  .grid { display:grid; gap:14px; grid-template-areas:"search" "panel" "map"; }   /* 좁은 화면: 검색 바로 아래에 결과, 그 아래에 배치도 */
   .search-area { grid-area:search; min-width:0; }
   .mapcard { grid-area:map; border:1px solid var(--line); border-radius:16px; padding:12px; align-self:start; min-width:0; }
   .panel { grid-area:panel; min-width:0; }
@@ -92,7 +92,10 @@
 
   /* 배치도 */
   /* 배치도 자리는 방이 달라도 같은 크기로 둡니다 (방을 바꿀 때 화면이 위아래로 움직이지 않게). 그림은 그 안에 맞춰 가운데에 놓입니다 */
-  #map { aspect-ratio:900 / 1116; }
+  #map { aspect-ratio:900 / 1116; max-height:calc(100vh - 150px); margin:0 auto; }   /* 화면 높이를 넘지 않게 */
+  @media (max-width:899px) { #map { max-height:64vh; } }
+  .tomap { display:none; }
+  @media (max-width:899px) { .tomap { display:block; width:100%; margin:-4px 0 14px; padding:11px; border:1.5px solid var(--ink); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:700; cursor:pointer; } }
   #map svg { display:block; width:100%; height:100%; }
   #map svg > text { pointer-events:none; }
   .roomtabs { margin-bottom:10px; }
@@ -839,7 +842,7 @@ function panelHTML(results) {
       dd('제조회사', it.maker) + dd('보유함량(%)', it.content) + dd('유해기준(%)', it.limit_pct) + `<div><dt>유해</dt><dd>${it.harm ? '<i class="hz h3"></i>' + esc(it.harm) : '-'}</dd></div>` + (it.note ? `<div class="wide"><dt>비고</dt><dd>${esc(it.note)}</dd></div>` : '') + `</dl>`;
     const others = D.reagents.filter(r => r.cabinet === c.id).length;
     const body = it && it.kind === 'reagent' ? info + `<button class="editbtn" type="button" data-allcab>이 시약장의 시약 모두 보기 (${others}종)</button>` : info + frontHTML(c);
-    return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '') + (c.parts ? ' · ' + c.parts.map(([n, k]) => `${n} ${k}단`).join(', ') : '')}</p>${body}</div>`;
+    return back + `<div class="detail">${found}${state.item ? `<button class="tomap" type="button" data-tomap>배치도에서 위치 보기 ↓</button>` : ''}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '') + (c.parts ? ' · ' + c.parts.map(([n, k]) => `${n} ${k}단`).join(', ') : '')}</p>${body}</div>`;
   }
 
   if (loadState === 'loading') return `<p class="count">기자재 목록을 불러오는 중입니다</p>`;
@@ -886,7 +889,7 @@ function pickRoom(id) {
 function select(id, item, from) {
   state.sel = id; state.item = item; render();
   // 좁은 화면에서는 방금 바뀐 쪽이 보이게 이동
-  if (window.matchMedia('(max-width:899px)').matches && from) (from === 'map' ? $('panel') : $('mapcard')).scrollIntoView({ behavior: 'smooth', block: from === 'map' ? 'nearest' : 'start' });
+  if (window.matchMedia('(max-width:899px)').matches && from) { $('q').blur(); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // 화면 자판을 내리고, 찾은 내용이 맨 위에 오게
 }
 const reset = q => { state.q = q; state.sel = null; state.item = null; jump = true; render(); };
 
@@ -895,6 +898,7 @@ $('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q'
 $('panel').addEventListener('click', e => {
   const row = e.target.closest('[data-i]'), back = e.target.closest('[data-back]'), it = e.target.closest('[data-item]');
   if (e.target.closest('[data-retry]')) { loadItems(); return; }
+  if (e.target.closest('[data-tomap]')) { $('mapcard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (e.target.closest('[data-manage]')) { gotoManage(state.item); return; }
   if (e.target.closest('[data-allcab]')) { state.item = null; render(); return; }   // 시약장 전체 보기
   if (row) { const r = lastResults[+row.dataset.i]; select(r.target, r.item || null, 'list'); }
@@ -1765,6 +1769,17 @@ $('brand').addEventListener('click', () => {
   setView('find', 'item'); showRoom(D.rooms[0].id); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+// 과학실에 두고 여럿이 쓰는 탭을 생각해서: 로그인하지 않은 채 2분 동안 아무것도 누르지 않으면 처음 화면으로 돌아갑니다
+let idleTimer = null;
+function idleReset() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    const used = state.q || state.sel || state.cat || RV.on || kind !== 'item' || curRoom !== D.rooms[0].id;
+    if (!auth.user && used && !document.querySelector('dialog[open]')) $('brand').click();
+  }, 120000);
+}
+['pointerdown', 'keydown', 'input', 'scroll'].forEach(ev => window.addEventListener(ev, idleReset, { passive: true, capture: true }));
+idleReset();
 renderChips();
 renderAcct();
 loadItems();
