@@ -1803,9 +1803,8 @@ function listSection(which, groups, title, theme) {
 // pick: 고른 실험실(기자재)이나 성상(시약). 비어 있으면 전부
 function listHTML(which, list, pick) {
   if (which === 'reagent') {
-    const order = it => D.cabinets.indexOf(cabById[it.cabinet]);
     const groups = CATS.filter(cat => !pick || cat === pick).map(cat => {
-      const its = list.filter(it => it.category === cat).sort((a, b) => order(a) - order(b) || a.shelf - b.shelf || a.col - b.col || a.name.localeCompare(b.name, 'ko'));
+      const its = list.filter(it => it.category === cat);   // 시약 관리에 입력된 순서 그대로 (가나다순으로 바꾸지 않습니다)
       return { name: CAT_NAME[cat], sub: [...new Set(its.map(it => cabById[it.cabinet].label))].join(', '), its };
     });
     return listSection(which, groups, pick ? `시약 목록 · ${CAT_NAME[pick]}` : '시약 목록', n => `${pick ? '' : `성상 ${groups.filter(g => g.its.length).length}개 · `}시약 ${n}종`);
