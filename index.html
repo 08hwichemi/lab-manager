@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>예시 과학실 기자재 찾기</title>
+<title>부광고 과학실 기자재 찾기</title>
 <!-- 홈 화면에 앱처럼 설치하기 위한 설정 -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#E8551F">
@@ -79,40 +79,25 @@
   .frontnote { font-size:13px; color:var(--muted); margin:10px 2px 0; }
 
   /* 배치도 */
-  #map { display:block; width:100%; height:auto; }
-  .legend { display:flex; gap:14px; flex-wrap:nowrap; margin-top:8px; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; }
+  #map svg { display:block; width:100%; height:auto; }
+  #map svg > text { pointer-events:none; }
+  .roomtabs { margin-bottom:10px; }
+  .roomtabs .room { font-size:14px; padding:7px 13px; }
+  .roomtabs .cnt { display:inline-block; min-width:20px; margin-left:6px; padding:0 6px; border-radius:99px; background:var(--point); color:#fff; font-size:12px; line-height:20px; text-align:center; }
+  .roomtabs .room.on .cnt { background:#fff; color:var(--ink); }
+  .legend { display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:8px; font-size:13px; color:var(--muted); }
+  .legend .wide { flex-basis:100%; }
   .legend i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px; }
-  .floor { fill:#EEF0F3; }
-  .wall { fill:#FAFBFC; stroke:var(--line); stroke-width:2; stroke-linejoin:round; }
-  .zone { fill:#E4E8EE; stroke:var(--muted); stroke-width:2; stroke-dasharray:8 8; }
-  .door { fill:#fff; stroke:var(--point); stroke-width:3; stroke-linejoin:round; }
-  .lbl { fill:var(--muted); font-weight:600; }
-  .fx polygon { stroke:#C3C9D2; stroke-width:1.5; stroke-linejoin:round; }
-  .fx .top { fill:#fff; } .fx .front { fill:#E7EAEE; } .fx .side { fill:#D9DDE3; }
-  .fx .glass { fill:#C9D0DA; stroke:none; }
-  .sign { fill:var(--ink); }
-  .signtext { fill:#fff; font-weight:700; }
+  /* 배치도 그림(lab-data.js) 안의 장과 안전 장비. bt는 윗면, bf는 앞면, dot은 점 */
   .cab, .safety { cursor:pointer; transition:opacity .2s; outline:none; }
-  .cab polygon { stroke:#F4AA8F; stroke-width:1.5; stroke-linejoin:round; }
-  .cab .top { fill:#FBE2D9; } .cab .side { fill:#F9D3C5; } .cab .front { fill:#fff; }
-  .cab .cell { fill:var(--tint); stroke:#F6BEAA; stroke-width:1.2; }
-  .cab .plate { fill:#fff; stroke:var(--ink); stroke-width:2; }
-  .cab .num { fill:var(--ink); font-weight:800; }
-  .cab.locked polygon { stroke:#9AA1AC; }
-  .cab.locked .top { fill:#E7EAEE; } .cab.locked .side { fill:#D9DDE3; }
-  .cab.locked .doorline { stroke:#9AA1AC; stroke-width:2; }
-  .cab.locked .front { fill:#F1F3F6; }
-  .cab.locked .knob { fill:#9AA1AC; }
-  .cab:hover .front, .cab:focus-visible .front { stroke:var(--point); stroke-width:4; }
-  .safety circle { fill:var(--ink); stroke:#fff; stroke-width:3; transition:fill .2s; }
-  .safety path { stroke:#fff; stroke-width:3.5; stroke-linecap:round; }
+  .cab:hover .bt, .cab:focus-visible .bt, .safety:hover .bt, .safety:focus-visible .bt { stroke-width:3.5; }
+  .safety:hover .dot, .safety:focus-visible .dot { stroke:var(--ink); }
+  .cab.hit .bt { fill:var(--point); stroke:var(--point); }
+  .cab.hit .bf { fill:#B83A0B; stroke:#B83A0B; }
+  .cab.hit text { fill:#fff; }
+  .safety.hit .dot { stroke:var(--ink); stroke-width:3; }
+  .safety.hit .bt { stroke-width:3.5; }
   .dim { opacity:.3; }
-  .cab.hit .front { stroke:var(--point); stroke-width:4; }
-  .cab.hit .plate { fill:var(--point); stroke:var(--point); }
-  .cab.hit .num { fill:#fff; }
-  .cab .cell.hot { fill:var(--point); stroke:var(--point); }
-  .cab.hit.whole .cell { fill:#F8CABA; }
-  .safety.hit circle { fill:var(--point); }
   #ring { fill:none; stroke:var(--point); pointer-events:none; animation:pulse 1.4s ease-out infinite; }
   #ring[hidden] { display:none; }
   @keyframes pulse { from { stroke-opacity:.85; stroke-width:4; } to { stroke-opacity:0; stroke-width:34; } }
@@ -255,7 +240,7 @@
   #printArea h1 { font-size:34pt; margin:3mm 0 1mm; letter-spacing:-0.01em; line-height:1.15; }
   #printArea h1 small { font-size:15pt; color:var(--muted); font-weight:700; margin-left:3mm; }
   .ptheme { margin:0; font-size:14pt; color:var(--muted); font-weight:600; }
-  .pcode { flex:none; width:24mm; height:24mm; border-radius:5mm; background:var(--ink); color:#fff; font-size:26pt; font-weight:800; display:grid; place-items:center; }
+  .pcode { flex:none; width:24mm; height:24mm; border-radius:5mm; background:var(--ink); color:#fff; font-size:24pt; font-weight:800; display:grid; place-items:center; white-space:nowrap; }
   .pcols, .pshelf { display:grid; grid-template-columns:13mm repeat(var(--cols), minmax(0, 1fr)); gap:2.5mm; }
   .pcols { font-size:10.5pt; font-weight:700; color:var(--muted); text-align:center; margin-bottom:1.5mm; }
   .pfront { flex:1; min-height:0; display:grid; gap:2.5mm; }
@@ -271,6 +256,8 @@
   .pcell.many .pit:last-child { border-bottom:0; }
   .pcell.many .pit b { font-size:calc(12pt * var(--k)); line-height:1.2; }
   .pcell.many .pit small { display:none; }
+  .pcell.lots { display:block; column-count:3; column-gap:4mm; }   /* 한 칸에 아주 많이 든 경우: 세 줄로 나눠 적습니다 */
+  .pcell.lots .pit { break-inside:avoid; } .pcell.lots .pcnt { column-span:all; }
   .pcnt { font-size:9pt; font-weight:700; color:var(--point); margin-bottom:calc(0.8mm * var(--k)); }
   /* 촘촘한 모양: 한 장에 넣으려고 제목과 바닥을 줄이고 줄 사이를 좁힙니다 */
   .psheet.dense .phead { margin-bottom:3mm; } #printArea .dense h1 { font-size:24pt; margin:1.5mm 0 0; } .dense .ptheme { font-size:11pt; }
@@ -319,8 +306,6 @@
   .rinfo .wide { grid-column:1 / -1; }
   .bar { display:block; height:8px; margin-top:6px; border-radius:99px; background:#E1E4E9; overflow:hidden; }
   .bar i { display:block; height:100%; border-radius:99px; background:var(--point); }
-  .cab.locked .cell { fill:none; stroke:none; }
-  .cab.locked .cell.hot { fill:var(--point); stroke:var(--point); }
   .rgmode .mhead { display:none; }
   .mrow.rg { grid-template-columns:repeat(12, minmax(0,1fr)); gap:8px; align-items:end; }
   .lb { display:flex; flex-direction:column; gap:3px; min-width:0; font-size:11px; font-weight:700; color:var(--muted); }
@@ -412,11 +397,13 @@
     </section>
 
     <section class="mapcard" id="mapcard">
-      <svg id="map" role="group" aria-label="과학실 배치도"></svg>
+      <div class="rooms roomtabs" id="roomtabs" role="group" aria-label="실험실 고르기"></div>
+      <div id="map" role="group" aria-label="실험실 배치도"></div>
       <div class="legend">
-        <span>교사 실험대에서 뒤쪽을 본 모습</span>
-        <span><i style="background:#FDF1ED;border:1.5px solid #F4AA8F"></i>장</span>
-        <span><i style="background:#111318;border-radius:50%"></i>안전 장비</span>
+        <span class="wide">위에서 내려다본 모습 · 칠판 쪽이 위</span>
+        <span><i style="background:#FDF1ED;border:1.5px solid #E8551F"></i>장</span>
+        <span><i style="background:#FFF5CC;border:1.5px solid #C99700"></i>시약장</span>
+        <span><i style="background:#D0331A;border-radius:50%"></i>안전 장비</span>
       </div>
     </section>
 
@@ -570,85 +557,35 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lab-data.js"></script>
 <script>
-/* ── 배치도 그리기: 교사 실험대 위에서 뒤쪽 벽을 내려다본 입체 모습 ── */
-const D = window.LAB_DATA, NS = 'http://www.w3.org/2000/svg', R = D.room;
+/* ── 배치도: 방마다 위에서 내려다본 그림 ──
+   그림은 lab-data.js에 들어 있습니다. 여기서는 방을 바꾸고, 누른 장이나 안전 장비를 알려 줍니다. */
+const D = window.LAB_DATA, NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 
-// 원근: 멀수록(d가 클수록) 작게. F가 클수록 완만하고, CAM은 보는 눈의 높이
-const F = 4080, CAM = 3600, CX = R.width / 2;
-const P = (x, d, z = 0) => { const s = F / (F + d); return [CX + (x - CX) * s, (CAM - z) * s]; };
-const quad = (g, arr, cls) => el('polygon', { points: arr.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' '), class: cls }, g);
-// 앞면(정면을 보는 면) 위의 사각형을 화면 좌표로
-const frontRect = (x, d, z0, w, h) => { const [x1, yb] = P(x, d, z0), [x2, yt] = P(x + w, d, z0 + h); return { x: x1, y: yt, width: x2 - x1, height: yb - yt }; };
-const text = (g, s, x, y, fs, cls, anchor = 'middle') => { const t = el('text', { x, y: y + fs * 0.35, 'font-size': fs, 'text-anchor': anchor, class: cls }, g); t.textContent = s; return t; };
-// 상자 하나: 옆면(가운데를 향한 쪽), 윗면, 앞면
-function box(g, b) {
-  const { x, d, w, dd, h } = b, x2 = x + w, d2 = d + dd;
-  if (x > CX) quad(g, [[x, d, 0], [x, d2, 0], [x, d2, h], [x, d, h]], 'side');
-  else if (x2 < CX) quad(g, [[x2, d, 0], [x2, d2, 0], [x2, d2, h], [x2, d, h]], 'side');
-  quad(g, [[x, d, h], [x2, d, h], [x2, d2, h], [x, d2, h]], 'top');
-  quad(g, [[x, d, 0], [x2, d, 0], [x2, d, h], [x, d, h]], 'front');
-}
-function clickable(g, name, fn) {
-  if (!fn) return;
-  g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', name);
-  g.addEventListener('click', fn);
-  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
-}
-// 장의 놓인 자리와 칸 하나의 자리 계산
-const CAB_DEPTH = 50;
-const cabBox = c => ({ x: c.x, d: R.depth - CAB_DEPTH, w: c.w, dd: CAB_DEPTH, h: c.h });
-function cellRect(c, shelf, col) {
-  const m = 5, base = 14, head = 8, cw = (c.w - 2 * m) / c.cols, rh = (c.h - base - head) / c.shelves;
-  return frontRect(c.x + m + (col - 1) * cw, R.depth - CAB_DEPTH, c.h - head - shelf * rh, cw, rh);
-}
+const roomById = Object.fromEntries(D.rooms.map(r => [r.id, r]));
+// 장마다 단 수가 다르고, 단마다 칸 수가 다를 수 있습니다. rows: 위에서부터 단마다 칸 수
+D.cabinets.forEach(c => { c.shelves = c.rows.length; });
+const nCols = (c, shelf) => c.rows[shelf - 1] || 1;
+const roomOf = id => (D.cabinets.find(c => c.id === id) || D.safety.find(x => x.id === id) || {}).room || null;
 
+let curRoom = D.rooms[0].id;   // 지금 보는 방
+let jump = false;              // 검색어가 바뀌었을 때 한 번, 결과가 있는 방으로 옮깁니다
+function renderRoomTabs(counts = {}) {
+  $('roomtabs').innerHTML = D.rooms.map(r => `<button class="room${r.id === curRoom ? ' on' : ''}" type="button" data-mroom="${r.id}" aria-pressed="${r.id === curRoom}">${r.name}${counts[r.id] ? `<b class="cnt">${counts[r.id]}</b>` : ''}</button>`).join('');
+}
+function showRoom(id) {
+  curRoom = id;
+  $('map').innerHTML = roomById[id].svg;
+  el('rect', { id: 'ring', hidden: '' }, $('map').firstElementChild);   // 고른 곳을 알려 주는 테두리
+  renderRoomTabs();
+}
 function drawMap(onPick) {
-  const svg = $('map'), W = R.width, Dp = R.depth, H = R.height;
-  const top = P(0, Dp, H)[1] - 14;
-  svg.setAttribute('viewBox', `-10 ${top.toFixed(0)} ${W + 20} ${(CAM + 14 - top).toFixed(0)}`);
-
-  quad(svg, [[0, 0, 0], [W, 0, 0], [W, Dp, 0], [0, Dp, 0]], 'floor');
-  D.zones.forEach(z => { quad(svg, [[z.x, z.d, 0], [z.x + z.w, z.d, 0], [z.x + z.w, z.d + z.dd, 0], [z.x, z.d + z.dd, 0]], 'zone');
-    const [tx, ty] = P(z.x + z.w / 2, z.d + 45, 0); text(svg, z.name, tx, ty, 24, 'lbl'); });
-  quad(svg, [[0, 0, 0], [0, Dp, 0], [0, Dp, H], [0, 0, H]], 'wall');
-  quad(svg, [[W, 0, 0], [W, Dp, 0], [W, Dp, H], [W, 0, H]], 'wall');
-  quad(svg, [[0, Dp, 0], [W, Dp, 0], [W, Dp, H], [0, Dp, H]], 'wall');
-  D.doors.forEach(o => { quad(svg, [[W, o.d, 0], [W, o.d + o.dd, 0], [W, o.d + o.dd, 210], [W, o.d, 210]], 'door');
-    const [tx, ty] = P(W - 30, o.d + o.dd / 2, 0); text(svg, o.name, tx, ty, 24, 'lbl', 'end'); });
-
-  // 서점의 분류 팻말처럼, 같은 종류의 장 위에 팻말 하나
-  const groups = [];
-  D.cabinets.forEach(c => { const kind = c.name.replace(/\s*\d+$/, ''), g = groups[groups.length - 1];
-    if (g && g.kind === kind) g.x2 = c.x + c.w; else groups.push({ kind, x1: c.x, x2: c.x + c.w }); });
-  groups.forEach(g => { const r = frontRect(g.x1 + 6, Dp, 268, g.x2 - g.x1 - 12, 58);
-    el('rect', { ...r, rx: 8, class: 'sign' }, svg); text(svg, g.kind, r.x + r.width / 2, r.y + r.height / 2, 30, 'signtext'); });
-
-  // 먼 것부터 그려야 가까운 것이 위에 놓임
-  const things = [...D.cabinets.map(c => ({ kind: 'cab', far: Dp, c })), ...D.fixtures.map(f => ({ kind: 'fx', far: f.d + f.dd, f }))].sort((a, b) => b.far - a.far);
-  things.forEach(t => {
-    if (t.kind === 'fx') { const f = t.f, g = el('g', { class: 'fx' }, svg); box(g, f);
-      if (f.type === 'hood') el('rect', { ...frontRect(f.x + 10, f.d, 95, f.w - 20, f.h - 110), rx: 4, class: 'glass' }, g);
-      const [tx, ty] = P(f.x + f.w / 2, f.d, f.type === 'hood' ? 48 : f.h / 2); text(g, f.name, tx, ty, f.w < 120 ? 22 : 26, 'lbl');
-      return; }
-    const c = t.c, b = cabBox(c), g = el('g', { class: 'cab' + (c.locked ? ' locked' : ''), 'data-id': c.id }, svg);
-    box(g, b);
-    if (c.locked) { const r = frontRect(c.x, b.d, 0, c.w, c.h), mx = r.x + r.width / 2;
-      el('line', { x1: mx, y1: r.y + 6, x2: mx, y2: r.y + r.height - 6, class: 'doorline' }, g);
-      el('circle', { cx: mx - 9, cy: r.y + r.height / 2, r: 4, class: 'knob' }, g); el('circle', { cx: mx + 9, cy: r.y + r.height / 2, r: 4, class: 'knob' }, g); }
-    for (let s = 1; s <= c.shelves; s++) for (let k = 1; k <= c.cols; k++) el('rect', { ...cellRect(c, s, k), class: 'cell', 'data-cell': s + '-' + k }, g);
-    const pr = frontRect(c.x + c.w / 2 - 24, b.d, c.h + 5, 48, 40);
-    el('rect', { ...pr, rx: 8, class: 'plate' }, g); text(g, (c.name.match(/\d+$/) || [''])[0], pr.x + pr.width / 2, pr.y + pr.height / 2, 26, 'num');
-    clickable(g, c.name, onPick && (() => onPick(c.id)));
-  });
-
-  D.safety.forEach(s => { const g = el('g', { class: 'safety', 'data-id': s.id }, svg), [sx, sy] = P(s.x, s.d, 40);
-    el('title', {}, g).textContent = s.name;
-    el('circle', { cx: sx, cy: sy, r: 15 }, g); el('path', { d: `M${sx - 7} ${sy}H${sx + 7}M${sx} ${sy - 7}V${sy + 7}` }, g);
-    clickable(g, s.name, onPick && (() => onPick(s.id))); });
-
-  el('rect', { id: 'ring', hidden: '' }, svg); // 고른 곳을 알려 주는 테두리
+  showRoom(curRoom);
+  const picked = e => { const g = e.target.closest('[data-id]'); if (g) onPick(g.dataset.id); return g; };
+  $('map').addEventListener('click', picked);
+  $('map').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && picked(e)) e.preventDefault(); });
+  $('roomtabs').addEventListener('click', e => { const b = e.target.closest('[data-mroom]'); if (b && b.dataset.mroom !== curRoom) pickRoom(b.dataset.mroom); });
 }
 $('labName').textContent = D.name;
 </script>
@@ -665,17 +602,20 @@ const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 D.items = [];            // 기자재 목록: lab_items 표에서 불러와 채웁니다
 let loadState = 'loading'; // loading(불러오는 중) | ok | error
 const cabById = Object.fromEntries(D.cabinets.map(c => [c.id, c]));
-const EXAMPLES = ['비커', '전자저울', '보안경', '안전 장비'];
+const EXAMPLES = ['비이커', '전자저울', '현미경', '안전 장비'];
 // 상태: 검색어, 고른 대상(장 또는 안전 장비), 고른 기자재
 const state = { q: '', sel: null, item: null, cat: '' };   // cat: 시약 분류
 let kind = 'item';   // 지금 보는 탭: item(기자재) | reagent(시약)
 D.reagents = [];     // 시약 목록: lab_reagents 표에서 불러와 채웁니다
-const CATS = ['산', '염기', '무기', '유기', '인화물'], HAZ = ['낮음', '보통', '높음'], UNITS = ['mL', 'L', 'g', 'kg', '개'];
+const CATS = ['산', '염기', '무기', '유기', '인화물', '유독'], HAZ = ['낮음', '보통', '높음'], UNITS = ['mL', 'L', 'g', 'kg', '개'];
 const things = () => D.items.concat(D.reagents);   // 장 안에 든 것 전부
 const amountText = r => r.amount == null || r.amount === '' ? '' : `${+r.amount} ${r.unit}`;
 
-const colName = (c, col) => c.cols === 3 ? ['왼쪽', '가운데', '오른쪽'][col - 1] : c.cols === 2 ? ['왼쪽', '오른쪽'][col - 1] : col + '번째';
-const where = it => { const c = cabById[it.cabinet]; return `${c.name} · ${it.shelf}단 ${colName(c, it.col)} 칸`; };
+// 자리를 말로: 단 이름(장 위, 1단 …)과 칸 이름(왼쪽, 오른쪽 …). 단이 하나뿐이거나 칸이 하나뿐이면 그 말은 뺍니다
+const shelfName = (c, s) => c.top ? (s === 1 ? '장 위' : (s - 1) + '단') : c.shelves === 1 ? '' : s + '단';
+const colName = (c, col, s) => { const n = nCols(c, s); return n === 1 ? '' : n === 3 ? ['왼쪽', '가운데', '오른쪽'][col - 1] : n === 2 ? ['왼쪽', '오른쪽'][col - 1] : col + '번째'; };
+const spot = (c, s, k) => [shelfName(c, s), colName(c, k, s) && colName(c, k, s) + ' 칸'].filter(Boolean).join(' ');
+const where = it => { const c = cabById[it.cabinet]; return [c.name, spot(c, it.shelf, it.col)].filter(Boolean).join(' · '); };
 
 const norm = s => s.toLowerCase().replace(/\s+/g, '');
 function search(q) {
@@ -701,34 +641,36 @@ function search(q) {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/(\d) (mL|L|g)\b/g, '$1&nbsp;$2');
 
 function paintMapWith(sel, item, results) {
-  // 강조할 칸: 고른 기자재가 있으면 그 칸 하나, 없으면 검색된 기자재의 칸 모두
-  const hotItems = item ? [item] : sel ? [] : results.filter(r => r.item).map(r => r.item);
+  // 방마다 검색된 것이 몇 건인지 방 이름 옆에 적습니다
+  const counts = {};
+  if (!sel) results.forEach(r => { const rm = roomOf(r.target); if (rm) counts[rm] = (counts[rm] || 0) + 1; });
+  // 고른 것이 다른 방에 있으면 그 방으로. 검색어가 바뀌었는데 지금 방에 결과가 없으면 결과가 있는 방으로
+  const selRoom = sel && roomOf(sel);
+  if (selRoom && selRoom !== curRoom) showRoom(selRoom);
+  else if (jump && !counts[curRoom]) { const first = D.rooms.find(r => counts[r.id]); if (first) showRoom(first.id); }
+  jump = false;
+  renderRoomTabs(counts);
   const targets = sel ? new Set([sel]) : new Set(results.map(r => r.target));
-  const hot = new Set(hotItems.map(it => `${it.cabinet}:${it.shelf}-${it.col}`));
-  document.querySelectorAll('#map .cab, #map .safety').forEach(g => {
-    const id = g.dataset.id, on = targets.has(id);
+  document.querySelectorAll('#map [data-id]').forEach(g => {
+    const on = targets.has(g.dataset.id);
     g.classList.toggle('hit', on);
     g.classList.toggle('dim', targets.size > 0 && !on);
-    let any = false;
-    g.querySelectorAll('.cell').forEach(c => { const h = hot.has(id + ':' + c.dataset.cell); c.classList.toggle('hot', h); any = any || h; });
-    g.classList.toggle('whole', on && !any); // 칸을 특정하지 않고 장 전체를 고른 경우
   });
-  const ring = $('ring'), c = cabById[sel], s = D.safety.find(x => x.id === sel);
-  let r = null;
-  if (c && item) r = { ...cellRect(c, item.shelf, item.col), rx: 3 };
-  else if (c) r = { ...frontRect(c.x, R.depth - CAB_DEPTH, 0, c.w, c.h), rx: 4 };
-  else if (s) { const [sx, sy] = P(s.x, s.d, 40); r = { x: sx - 15, y: sy - 15, width: 30, height: 30, rx: 15 }; }
-  if (r) { ring.removeAttribute('hidden'); for (const k in r) ring.setAttribute(k, r[k]); } else ring.setAttribute('hidden', '');
+  const ring = $('ring'), g = sel && document.querySelector(`#map [data-id="${sel}"]`);
+  let b = null;
+  try { if (g) b = g.getBBox(); } catch (err) {}
+  if (b && b.width) { const m = 6, r = { x: b.x - m, y: b.y - m, width: b.width + 2 * m, height: b.height + 2 * m, rx: 8 }; ring.removeAttribute('hidden'); for (const k in r) ring.setAttribute(k, r[k]); }
+  else ring.setAttribute('hidden', '');
 }
 
 const paintMap = results => paintMapWith(state.sel, state.item, results);
 
 // 장을 정면에서 본 모습: 단과 칸 그대로
 function frontHTML(c) {
-  let h = `<div class="front" style="--cols:${c.cols}">`;
+  let h = `<div class="front">`;
   for (let s = 1; s <= c.shelves; s++) {
-    h += `<div class="shelf"><div class="no">${s}단</div>`;
-    for (let k = 1; k <= c.cols; k++) {
+    h += `<div class="shelf" style="--cols:${nCols(c, s)}"><div class="no">${shelfName(c, s)}</div>`;
+    for (let k = 1; k <= nCols(c, s); k++) {
       const its = things().filter(it => it.cabinet === c.id && it.shelf === s && it.col === k);
       const on = state.item && state.item.shelf === s && state.item.col === k;
       h += `<div class="cellbox${on ? ' on' : ''}">` + its.map(it => `<button type="button" class="it${it === state.item ? ' me' : ''}" data-item="${things().indexOf(it)}">${esc(it.name)}<small>${esc(it.qty)}</small></button>`).join('') + `</div>`;
@@ -742,7 +684,7 @@ function panelHTML(results) {
   const back = `<button class="back" type="button" data-back>${state.q || state.cat ? '← 검색 결과로' : '← 처음으로'}</button>`;
   const c = cabById[state.sel], s = D.safety.find(x => x.id === state.sel);
 
-  if (s) return back + `<div class="detail"><div class="found">${esc(s.name)} · ${esc(s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 주황색 점으로 표시됩니다</p></div>`;
+  if (s) return back + `<div class="detail"><div class="found">${esc(s.name)} · ${esc(s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 테두리로 표시된 곳에 있습니다</p></div>`;
 
   if (c) {
     const found = state.item ? `<div class="found">${esc(state.item.name)} → ${esc(where(state.item))}</div>` : '';
@@ -754,24 +696,28 @@ function panelHTML(results) {
       `<div><dt>위험도</dt><dd><i class="hz h${HAZ.indexOf(it.hazard) + 1}"></i>${esc(it.hazard)}</dd></div><div><dt>남은 양</dt><dd>${esc(it.qty || '-')}${it.total ? ' / ' + (+it.total) + ' ' + esc(it.unit) : ''}</dd></div>` +
       (pct == null ? '' : `<div class="wide"><span class="bar" role="img" aria-label="남은 양 ${pct}%"><i style="width:${pct}%"></i></span></div>`) + `</dl>`;
     const body = info + frontHTML(c);
-    return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '준비실 · 잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(c.theme) + ' · 위에서부터 1단'}</p>${body}</div>`;
+    return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '')}</p>${body}</div>`;
   }
 
   if (loadState === 'loading') return `<p class="count">기자재 목록을 불러오는 중입니다</p>`;
   if (loadState === 'error') return `<p class="count"><b>기자재 목록을 불러오지 못했습니다</b></p>` +
     `<div class="hint"><b>인터넷 연결을 확인해 주세요.</b><br>잠시 뒤에 다시 시도하면 됩니다.<br><button type="button" data-retry style="margin:14px 0 0;padding:9px 16px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer">다시 불러오기</button></div>`;
 
+  // 시약 목록은 로그인한 선생님에게만 보여 줍니다
+  if (kind === 'reagent' && !auth.user) return `<p class="count"><b>시약 목록은 로그인한 선생님만 볼 수 있습니다</b></p>` +
+    `<div class="hint"><b>선생님은 로그인한 뒤에 찾아 주세요.</b><br>시약장은 잠겨 있습니다. 실험에 필요한 시약은 담당 선생님께 요청하세요.</div>`;
+
   if (kind === 'reagent' && !state.q && !state.cat) return `<p class="count">시약장 <b>${D.cabinets.filter(c => c.locked).length}개</b> · 시약 <b>${D.reagents.length}종</b></p>` +
     `<div class="hint"><b>찾는 시약 이름을 한글이나 영문으로 입력하세요.</b><br>분류를 누르면 그 분류의 시약이 모두 나옵니다. 시약장은 잠겨 있으니 필요한 시약은 선생님께 요청하세요.</div>`;
 
   const label = state.q ? `'${esc(state.q)}'` + (state.cat ? ' · ' + esc(state.cat) : '') : esc(state.cat);
   if (kind === 'reagent' && !results.length) return `<p class="count"><b>${label}</b> 검색 결과 없음</p>` +
-    `<div class="hint"><b>맞는 시약이 없습니다.</b><br>이름의 일부만 입력하거나 영문 이름으로 찾아 보세요. (예: 염산, ethanol)</div>`;
+    `<div class="hint"><b>맞는 시약이 없습니다.</b><br>이름의 일부만 입력하거나 영문 이름으로 찾아 보세요. (예: 에탄올, sodium)</div>`;
   if (kind === 'reagent') return `<p class="count"><b>${label}</b> 검색 결과 <b>${results.length}건</b> · 누르면 시약장 안의 자리를 봅니다</p><ul class="results">` +
     results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm"><i class="hz h${HAZ.indexOf(r.item.hazard) + 1}"></i>${esc(r.name)}<span class="cat">${esc(r.item.category)}</span><span class="qty">${esc(r.sub)}</span></span><span class="loc">${esc(r.loc)}</span></button></li>`).join('') + `</ul>`;
 
   if (!state.q) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
-    `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>어느 장 몇 단 어느 칸에 있는지 배치도에 주황색으로 표시됩니다. 배치도에서 장을 누르면 안에 든 기자재를 볼 수 있습니다.</div>`;
+    `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>어느 실험실 어느 장 몇 단에 있는지 배치도에 주황색으로 표시됩니다. 배치도에서 장을 누르면 안에 든 기자재를 볼 수 있습니다.</div>`;
 
   if (!results.length) return `<p class="count"><b>'${esc(state.q)}'</b> 검색 결과 없음</p>` +
     `<div class="hint"><b>맞는 기자재가 없습니다.</b><br>이름의 일부만 입력하거나 다른 이름으로 찾아 보세요. (예: 메스실린더, 눈금실린더)</div>`;
@@ -788,12 +734,18 @@ function render() {
   $('panel').innerHTML = panelHTML(lastResults);
   $('clear').hidden = !state.q;
 }
+// 배치도를 다시 칠합니다 (방을 바꿨을 때)
+function pickRoom(id) {
+  showRoom(id);
+  if (view === 'manage') { if (manage.cab && cabById[manage.cab].room !== id) { manage.cab = ''; manage.pick = null; } renderManage(); }
+  else { if (state.sel && roomOf(state.sel) !== id) { state.sel = null; state.item = null; } render(); }
+}
 function select(id, item, from) {
   state.sel = id; state.item = item; render();
   // 좁은 화면에서는 방금 바뀐 쪽이 보이게 이동
   if (window.matchMedia('(max-width:899px)').matches && from) (from === 'map' ? $('panel') : $('mapcard')).scrollIntoView({ behavior: 'smooth', block: from === 'map' ? 'nearest' : 'start' });
 }
-const reset = q => { state.q = q; state.sel = null; state.item = null; render(); };
+const reset = q => { state.q = q; state.sel = null; state.item = null; jump = true; render(); };
 
 $('q').addEventListener('input', e => reset(e.target.value.trim()));
 $('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q').focus(); });
@@ -813,7 +765,7 @@ function renderChips() {
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   if (b.dataset.ex) { $('q').value = b.dataset.ex; reset(b.dataset.ex); }
-  else { state.cat = state.cat === b.dataset.cat ? '' : b.dataset.cat; state.sel = null; state.item = null; renderChips(); render(); }
+  else { state.cat = state.cat === b.dataset.cat ? '' : b.dataset.cat; state.sel = null; state.item = null; jump = true; renderChips(); render(); }
 });
 
 /* ── 선생님 로그인 ──
@@ -825,6 +777,8 @@ const tokenStore = {
   set(v) { try { v ? sessionStorage.setItem('lab_token', v) : sessionStorage.removeItem('lab_token'); } catch (e) {} }
 };
 const call = async (fn, args) => { if (!db) throw new Error('Supabase를 불러오지 못했습니다'); const { data, error } = await db.rpc(fn, args); if (error) throw error; return data; };
+// 시약 목록은 로그인한 선생님만 읽습니다. 서버의 lab_reagents_list 함수가 로그인 표를 확인하고, 로그인하지 않았으면 빈 목록입니다
+const fetchReagents = async () => { if (!auth.token) return []; const r = await call('lab_reagents_list', { p_token: auth.token }); return r && r.ok ? r.rows : []; };
 
 function renderAcct() {
   $('acct').innerHTML = auth.user
@@ -836,7 +790,7 @@ function renderAcct() {
   if (ST.on) { if (auth.user) renderSetup(); else { closeSetup(); setView('find'); } }
   if (!auth.user && view === 'manage') { if (RV.on) view = 'find'; else setView('find'); }
 }
-function setAuth(token, user) { auth.token = token; auth.user = user; tokenStore.set(token); renderAcct(); render(); }
+function setAuth(token, user) { auth.token = token; auth.user = user; tokenStore.set(token); renderAcct(); loadItems(); }   // 로그인하거나 로그아웃하면 목록을 다시 읽습니다 (시약 때문에)
 function openLogin(msg) { $('loginForm').reset(); $('loginErr').textContent = msg || ''; $('loginDlg').showModal(); $('loginId').focus(); }
 
 $('acct').addEventListener('click', async e => {
@@ -875,7 +829,7 @@ $('pwForm').addEventListener('submit', async e => {
 async function restoreLogin() {
   const t = tokenStore.get(); if (!t) return;
   try { const r = await call('lab_me', { p_token: t }); if (r.ok) { auth.token = t; auth.user = { login_id: r.login_id, name: r.name, must_change: r.must_change, is_admin: !!r.is_admin }; } else tokenStore.set(null); } catch (err) {}
-  renderAcct(); render();
+  renderAcct(); if (auth.token) loadItems(); else render();
 }
 
 /* ── 탭: 기자재 / 시약, 그리고 찾기 / 관리 ──
@@ -911,8 +865,8 @@ function rowHTML(r, k) {
   const cabs = K().cabs, c = cabById[r.cabinet] || cabs[0], off = r.del ? ' disabled' : '';
   const cls = `mrow${kind === 'reagent' ? ' rg' : ''}${isDirty(r) ? ' dirty' : ''}${r.del ? ' del' : ''}${r === manage.pick ? ' picked' : ''}`;
   const cabSel = sel('cabinet', '장', cabs.map(x => [x.id, x.name]), c.id, off);
-  const shelfSel = `<select data-f="shelf" aria-label="단"${off}>${opts(c.shelves, r.shelf, n => n + '단')}</select>`;
-  const colSel = `<select data-f="col" aria-label="칸"${off}>${opts(c.cols, r.col, n => colName(c, n))}</select>`;
+  const shelfSel = `<select data-f="shelf" aria-label="단"${off}>${opts(c.shelves, r.shelf, n => shelfName(c, n) || '한 단')}</select>`;
+  const colSel = `<select data-f="col" aria-label="칸"${off}>${opts(nCols(c, r.shelf), r.col, n => colName(c, n, r.shelf) || '한 칸')}</select>`;
   const del = `<button type="button" class="mdel" data-del>${r.del ? '되살리기' : '삭제'}</button>`;
   if (kind !== 'reagent') return `<div class="${cls}" data-k="${k}">` +
     `<input data-f="name" aria-label="이름" maxlength="60" placeholder="기자재 이름" value="${escAttr(r.name)}"${off}>` +
@@ -935,10 +889,10 @@ function mfrontHTML() {
   let h = `<div class="mfcard"><div class="mfhead"><h2>${esc(c.name)}</h2><button class="acctbtn" type="button" data-all>전체 보기</button></div>` +
     (p ? `<p class="mfmsg on"><b>${esc(p.name || '새 ' + what)}</b> 옮길 칸을 누르세요<button type="button" data-unpick>고르기 취소</button></p>`
        : `<p class="mfmsg">${what}를 누르면 고릅니다. 빈 곳을 누르면 그 칸에 새로 추가합니다.</p>`) +
-    `<div class="front mf" style="--cols:${c.cols}">`;
+    `<div class="front mf">`;
   for (let s = 1; s <= c.shelves; s++) {
-    h += `<div class="shelf"><div class="no">${s}단</div>`;
-    for (let k = 1; k <= c.cols; k++) {
+    h += `<div class="shelf" style="--cols:${nCols(c, s)}"><div class="no">${shelfName(c, s)}</div>`;
+    for (let k = 1; k <= nCols(c, s); k++) {
       const its = manage.rows.map((r, i) => [r, i]).filter(([r]) => !r.del && r.cabinet === c.id && r.shelf === s && r.col === k);
       h += `<div class="cellbox${p ? ' target' : ''}" data-cell="${s}-${k}">` +
         its.map(([r, i]) => `<button type="button" class="it${r === p ? ' me' : ''}${isDirty(r) ? ' chg' : ''}" data-row="${i}">${esc(r.name || '새 ' + what)}<small>${esc(rowQty(r))}</small></button>`).join('') +
@@ -977,7 +931,7 @@ function setView(v, k) {
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
   document.querySelectorAll('#modes .mode').forEach(b => b.classList.toggle('on', b.dataset.mode === view));
   $('pageTitle').textContent = `${K().label} ${view === 'manage' ? '관리' : '찾기'}`;
-  $('q').placeholder = kind === 'reagent' ? '시약 이름 (예: 염산, ethanol)' : '기자재 이름 (예: 비커)';
+  $('q').placeholder = kind === 'reagent' ? '시약 이름 (예: 에탄올, sodium)' : '기자재 이름 (예: 비커)';
   $('q').setAttribute('aria-label', `${K().label} 이름 검색`);
   renderChips();
   // 배치도는 하나를 여러 화면이 번갈아 씁니다
@@ -1042,7 +996,7 @@ $('mrows').addEventListener('input', e => {
 $('mrows').addEventListener('change', e => {
   const { d, r } = rowOf(e.target); if (!r || e.target.tagName !== 'SELECT') return;
   const f = e.target.dataset.f; r[f] = (f === 'shelf' || f === 'col') ? +e.target.value : e.target.value;
-  if (f === 'cabinet') { const c = cabById[r.cabinet]; r.shelf = Math.min(r.shelf, c.shelves); r.col = Math.min(r.col, c.cols); d.outerHTML = rowHTML(r, +d.dataset.k); }
+  if (f === 'cabinet' || f === 'shelf') { const c = cabById[r.cabinet]; r.shelf = Math.min(r.shelf, c.shelves); r.col = Math.min(r.col, nCols(c, r.shelf)); d.outerHTML = rowHTML(r, +d.dataset.k); }   // 단마다 칸 수가 달라서 칸 고르는 곳도 다시 그립니다
   else d.classList.toggle('dirty', isDirty(r));
   manage.msg = ''; $('saveMsg').classList.remove('warn'); updateBar(); renderSide();
 });
@@ -1339,7 +1293,7 @@ document.querySelector('.dlbtns').addEventListener('click', async e => {
   const d = DL[b.dataset.dl], msg = $('dlMsg');
   b.disabled = true; msg.textContent = `${d.label} 자료를 읽는 중입니다`;
   try {
-    let rows = await readAll(d.table, d.cols), row = d.row;
+    let rows = d.table === 'lab_reagents' ? await fetchReagents() : await readAll(d.table, d.cols), row = d.row;
     if (b.dataset.dl === 'reserve') {
       const rooms = await readAll('lab_rooms', 'id, name'), nm = {}; rooms.forEach(r => { nm[r.id] = r.name; });
       rows.sort((x, y) => x.day < y.day ? -1 : x.day > y.day ? 1 : SLOTS.indexOf(x.slot) - SLOTS.indexOf(y.slot));
@@ -1385,20 +1339,22 @@ function sheetHTML(c, list, from, to, part, qr) {
   let rows = '', weights = [];
   for (let sh = from; sh <= to; sh++) {
     let most = 1;
-    rows += `<div class="pshelf" style="--cols:${c.cols}"><div class="pno">${sh}단</div>`;
-    for (let k = 1; k <= c.cols; k++) {
+    rows += `<div class="pshelf" style="--cols:${nCols(c, sh)}"><div class="pno">${shelfName(c, sh)}</div>`;
+    for (let k = 1; k <= nCols(c, sh); k++) {
       const its = list.filter(it => it.cabinet === c.id && it.shelf === sh && it.col === k);
       most = Math.max(most, its.length);
-      rows += `<div class="pcell${its.length ? '' : ' empty'}${its.length >= 3 ? ' many' : ''}">` + (its.length >= 3 ? `<div class="pcnt">${its.length}종</div>` : '') +
+      rows += `<div class="pcell${its.length ? '' : ' empty'}${its.length >= 3 ? ' many' : ''}${its.length > 14 ? ' lots' : ''}">` + (its.length >= 3 ? `<div class="pcnt">${its.length}종</div>` : '') +
         its.map(it => `<div class="pit"><b>${c.locked ? pHz(it.hazard) : ''}${esc(it.name)}</b>${it.en ? `<small>${esc(it.en)}</small>` : ''}</div>`).join('') + `</div>`;
     }
     rows += `</div>`;
     weights.push(Math.max(2.2, most + 0.8));   // 많이 든 단은 더 높게
   }
-  const cols = Array.from({ length: c.cols }, (_, i) => `<span>${colName(c, i + 1)}</span>`).join('');
-  return `<section class="psheet"><div class="phead"><div><span class="ppill">${esc(D.name)}</span><h1>${esc(c.name)}${part ? `<small>${part}</small>` : ''}</h1>` +
-    `<p class="ptheme">${c.locked ? '잠겨 있습니다 · 필요한 시약은 선생님께 요청하세요' : esc(c.theme)}</p></div><div class="pcode">${esc(c.id)}</div></div>` +
-    `<div class="pcols" style="--cols:${c.cols}"><span></span>${cols}</div>` +
+  const even = c.rows[0] > 1 && c.rows.every(n => n === c.rows[0]);   // 모든 단의 칸 수가 같을 때만 위에 왼쪽, 오른쪽을 적습니다
+  const cols = even ? Array.from({ length: c.rows[0] }, (_, i) => `<span>${colName(c, i + 1, 1)}</span>`).join('') : '';
+  const num = (c.label.match(/\d+-\d+$/) || [''])[0];
+  return `<section class="psheet"><div class="phead"><div><span class="ppill">${esc(roomById[c.room].name)}</span><h1>${esc(c.label)}${part ? `<small>${part}</small>` : ''}</h1>` +
+    `<p class="ptheme">${c.locked ? '잠겨 있습니다 · 필요한 시약은 선생님께 요청하세요' : esc(c.theme)}</p></div>${num ? `<div class="pcode">${num}</div>` : ''}</div>` +
+    (even ? `<div class="pcols" style="--cols:${c.rows[0]}"><span></span>${cols}</div>` : '') +
     `<div class="pfront" style="grid-template-rows:${weights.map(w => `minmax(0, ${w}fr)`).join(' ')}">${rows}</div>` +
     (c.locked ? `<div class="plegend"><span>${pHz('낮음')}위험도 낮음</span><span>${pHz('보통')}보통</span><span>${pHz('높음')}높음</span></div>` : '') +
     `<div class="pfoot"><div>${qr}<p style="margin:0"><b>휴대폰으로 찾기</b><span>${esc(pageUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span></p></div><div class="pwhen">${dayLabel()}</div></div></section>`;
@@ -1413,7 +1369,7 @@ function pShrink(el) {
 const pFit = el => pShrink(el) || (el.classList.add('dense'), pShrink(el));
 function addSheets(area, c, list, from, to, qr) {
   const whole = from === 1 && to === c.shelves;
-  area.insertAdjacentHTML('beforeend', sheetHTML(c, list, from, to, whole ? '' : from === to ? `${from}단` : `${from}~${to}단`, qr));
+  area.insertAdjacentHTML('beforeend', sheetHTML(c, list, from, to, whole ? '' : from === to ? shelfName(c, from) : `${shelfName(c, from)}~${shelfName(c, to)}`, qr));
   const el = area.lastElementChild;
   if (pFit(el) || from === to) return;
   el.remove();                                    // 그래도 안 들어가면 위아래로 나눠 두 장
@@ -1428,7 +1384,7 @@ function listHTML(which, list) {
     const its = list.filter(it => it.cabinet === c.id).sort((a, b) => a.shelf - b.shelf || a.col - b.col);
     if (!its.length) continue;
     body += `<tbody${its.length <= 20 ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(c.name)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
-      const loc = `${it.shelf}단 ${colName(c, it.col)} 칸`;
+      const loc = spot(c, it.shelf, it.col) || '-';
       return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${esc(it.category)}</td><td>${pHz(it.hazard)}${esc(it.hazard)}</td>` +
                   `<td>${esc(it.qty || '-')}${it.total ? ' / ' + (+it.total) + ' ' + esc(it.unit) : ''}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`
                 : `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}</td><td>${esc(it.qty || '')}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`;
@@ -1452,12 +1408,12 @@ document.querySelector('#setupView').addEventListener('click', async e => {
   const btns = [...document.querySelectorAll('[data-print]')]; btns.forEach(x => { x.disabled = true; });
   msg.textContent = '인쇄할 자료를 읽는 중입니다';
   try {
-    const placed = r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= c.cols; };
+    const placed = r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= nCols(c, r.shelf); };
     const pick = what === 'sheet' ? (cabById[$('prCab').value] ? [cabById[$('prCab').value]] : D.cabinets) : [];
     const needItems = what === 'item' || pick.some(c => !c.locked), needReagents = what === 'reagent' || pick.some(c => c.locked);
     const [a, r, qr] = await Promise.all([
       needItems ? readAll('lab_items', 'id, name, cabinet, shelf, col, qty') : [],
-      needReagents ? readAll('lab_reagents', 'id, name_ko, name_en, category, hazard, amount, total, unit, cabinet, shelf, col') : [],
+      needReagents ? fetchReagents() : [],
       what === 'sheet' ? qrSvg(pageUrl()) : '']);
     const items = a.filter(placed), reagents = r.filter(placed).map(x => ({ ...x, name: x.name_ko, en: x.name_en || '', qty: amountText(x) }));
     area.innerHTML = '';
@@ -1474,20 +1430,21 @@ document.querySelector('#setupView').addEventListener('click', async e => {
 });
 
 /* ── 기자재 목록 불러오기 ── */
+let loadSeq = 0;   // 여러 번 불렀을 때 마지막에 부른 것만 씁니다
 async function loadItems() {
+  const seq = ++loadSeq;
   loadState = 'loading'; render();
   try {
     if (!db) throw new Error('Supabase를 불러오지 못했습니다');
-    const [a, b] = await Promise.all([
-      db.from('lab_items').select('id, name, cabinet, shelf, col, qty, aliases').order('id'),
-      db.from('lab_reagents').select('id, name_ko, name_en, category, hazard, amount, total, unit, cabinet, shelf, col').order('id')]);
-    if (a.error) throw a.error; if (b.error) throw b.error;
+    // 기자재는 누구나 읽습니다 (1000줄이 넘어도 끝까지 읽습니다). 시약은 로그인한 선생님만 읽습니다
+    const [a, b] = await Promise.all([readAll('lab_items', 'id, name, cabinet, shelf, col, qty, aliases'), fetchReagents()]);
+    if (seq !== loadSeq) return;
     // 배치도에 없는 장이나 칸을 가리키는 줄은 건너뜁니다
-    const placed = r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= c.cols; };
-    D.items = a.data.filter(placed).map(r => ({ ...r, kind: 'item', aliases: r.aliases || [] }));
-    D.reagents = b.data.filter(placed).map(r => ({ ...r, kind: 'reagent', name: r.name_ko, en: r.name_en || '', qty: amountText(r) }));
+    const placed = r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= nCols(c, r.shelf); };
+    D.items = a.filter(placed).map(r => ({ ...r, kind: 'item', qty: r.qty || '', aliases: r.aliases || [] }));
+    D.reagents = b.filter(placed).map(r => ({ ...r, kind: 'reagent', name: r.name_ko, en: r.name_en || '', qty: amountText(r) }));
     loadState = 'ok';
-  } catch (err) { console.error(err); loadState = 'error'; }
+  } catch (err) { console.error(err); if (seq !== loadSeq) return; loadState = 'error'; }
   render();
 }
 
