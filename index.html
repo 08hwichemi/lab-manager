@@ -32,7 +32,17 @@
   .pill { display:inline-block; background:var(--point); color:#fff; font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px; }
   h1 { font-size:26px; margin:10px 0 16px; letter-spacing:-0.01em; }
 
-  .grid { display:grid; gap:14px; grid-template-areas:"search" "panel" "map"; }   /* 좁은 화면: 검색 바로 아래에 결과, 그 아래에 배치도 */
+  /* 휴대폰: 검색, 결과, 배치도 순서. 하나를 고르면(picked) 배치도를 먼저 보여 줍니다 (어디 있는지 그림으로 찾는 것이 목적) */
+  .grid { display:grid; gap:14px; grid-template-areas:"search" "panel" "map"; }
+  @media (max-width:599px) { .grid.picked { grid-template-areas:"search" "map" "panel"; } }
+  .mapfound { display:none; }
+  @media (max-width:599px) { .mapfound:not([hidden]) { display:block; margin:0 0 10px; padding:10px 12px; border-radius:10px; background:var(--point); color:#fff; font-size:15.5px; font-weight:700; line-height:1.4; word-break:keep-all; } }
+  /* 탭(600px부터): 넓은 화면처럼 왼쪽에 결과와 장 정면, 오른쪽에 배치도를 나란히 둡니다. 고른 위치가 늘 한 화면에 보입니다 */
+  @media (min-width:600px) and (max-width:899px) {
+    .grid, .grid.picked { grid-template-columns:minmax(250px, 39%) minmax(0, 1fr); grid-template-rows:auto 1fr; grid-template-areas:"search map" "panel map"; gap:14px 16px; }
+    .mapcard { position:sticky; top:12px; }
+    .grid .row { flex-direction:column; align-items:flex-start; gap:6px; }
+  }
   .search-area { grid-area:search; min-width:0; }
   .mapcard { grid-area:map; border:1px solid var(--line); border-radius:16px; padding:12px; align-self:start; min-width:0; }
   .panel { grid-area:panel; min-width:0; }
@@ -93,9 +103,7 @@
   /* 배치도 */
   /* 배치도 자리는 방이 달라도 같은 크기로 둡니다 (방을 바꿀 때 화면이 위아래로 움직이지 않게). 그림은 그 안에 맞춰 가운데에 놓입니다 */
   #map { aspect-ratio:900 / 1116; max-height:calc(100vh - 150px); margin:0 auto; }   /* 화면 높이를 넘지 않게 */
-  @media (max-width:899px) { #map { max-height:64vh; } }
-  .tomap { display:none; }
-  @media (max-width:899px) { .tomap { display:block; width:100%; margin:-4px 0 14px; padding:11px; border:1.5px solid var(--ink); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:700; cursor:pointer; } }
+  @media (max-width:599px) { #map { max-height:64vh; } .picked #map { max-height:46vh; } }   /* 휴대폰에서 고른 뒤에는 배치도 아래로 장 정면이 이어 보이게 */
   #map svg { display:block; width:100%; height:100%; }
   #map svg > text { pointer-events:none; }
   .roomtabs { margin-bottom:10px; }
@@ -508,6 +516,7 @@
     </section>
 
     <section class="mapcard" id="mapcard">
+      <p class="mapfound" id="mapfound" hidden></p>
       <div class="rooms roomtabs" id="roomtabs" role="group" aria-label="실험실 고르기"></div>
       <div id="map" role="group" aria-label="실험실 배치도"></div>
       <div class="legend">
@@ -842,7 +851,7 @@ function panelHTML(results) {
       dd('제조회사', it.maker) + dd('보유함량(%)', it.content) + dd('유해기준(%)', it.limit_pct) + `<div><dt>유해</dt><dd>${it.harm ? '<i class="hz h3"></i>' + esc(it.harm) : '-'}</dd></div>` + (it.note ? `<div class="wide"><dt>비고</dt><dd>${esc(it.note)}</dd></div>` : '') + `</dl>`;
     const others = D.reagents.filter(r => r.cabinet === c.id).length;
     const body = it && it.kind === 'reagent' ? info + `<button class="editbtn" type="button" data-allcab>이 시약장의 시약 모두 보기 (${others}종)</button>` : info + frontHTML(c);
-    return back + `<div class="detail">${found}${state.item ? `<button class="tomap" type="button" data-tomap>배치도에서 위치 보기 ↓</button>` : ''}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '') + (c.parts ? ' · ' + c.parts.map(([n, k]) => `${n} ${k}단`).join(', ') : '')}</p>${body}</div>`;
+    return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '') + (c.parts ? ' · ' + c.parts.map(([n, k]) => `${n} ${k}단`).join(', ') : '')}</p>${body}</div>`;
   }
 
   if (loadState === 'loading') return `<p class="count">기자재 목록을 불러오는 중입니다</p>`;
@@ -879,6 +888,11 @@ function render() {
   paintMap(kind === 'reagent' && !state.q && !state.cat ? [] : lastResults);   // 시약 전체 목록일 때는 배치도를 칠하지 않습니다
   $('panel').innerHTML = panelHTML(lastResults);
   $('clear').hidden = !state.q;
+  // 고른 것이 있으면 휴대폰에서는 배치도를 위로 올리고, 배치도 위에 어디인지 글로도 적습니다
+  const c = cabById[state.sel], sf = D.safety.find(x => x.id === state.sel), it = state.item;
+  $('findView').classList.toggle('picked', !!(c || sf));
+  $('mapfound').hidden = !(c || sf);
+  $('mapfound').textContent = it ? `${it.kind === 'reagent' ? rgFull(it) : it.name} → ${where(it)}` : c ? c.name : sf ? `${sf.name} · ${sf.where}` : '';
 }
 // 배치도를 다시 칠합니다 (방을 바꿨을 때)
 function pickRoom(id) {
@@ -886,19 +900,33 @@ function pickRoom(id) {
   if (view === 'manage') { if (manage.cab && cabById[manage.cab].room !== id) { manage.cab = ''; manage.pick = null; } renderManage(); }
   else { if (state.sel && roomOf(state.sel) !== id) { state.sel = null; state.item = null; } render(); }
 }
+// 이 앱을 쓰는 목적은 그림에서 어디 있는지 찾는 것입니다. 배치도에서 강조된 곳이나 찾은 위치 글이 화면 밖에 있으면
+// 화면을 옮겨 보이게 합니다. 넓은 화면과 탭은 검색 칸이 맨 위에 오게(배치도가 다 보임), 휴대폰은 고른 뒤에 배치도가 맨 위에 오게
+let seeTimer = null;
+function seeMap(now) {
+  clearTimeout(seeTimer);
+  seeTimer = setTimeout(() => {
+    if (view !== 'find') return;
+    const phone = window.matchMedia('(max-width:599px)').matches;
+    const out = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && (r.top < 0 || r.bottom > window.innerHeight); };
+    if (phone) { if (state.sel) $('mapcard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (out(document.querySelector('#map .hit .bt, #map .hit .dot')) || (state.sel && out($('panel').querySelector('.found')))) $('findView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, now ? 0 : 700);   // 글자를 넣는 동안에는 기다렸다가 한 번만
+}
 function select(id, item, from) {
   state.sel = id; state.item = item; render();
   // 좁은 화면에서는 방금 바뀐 쪽이 보이게 이동
-  if (window.matchMedia('(max-width:899px)').matches && from) { $('q').blur(); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // 화면 자판을 내리고, 찾은 내용이 맨 위에 오게
+  if (!from) return;
+  if (window.matchMedia('(max-width:899px)').matches) $('q').blur();   // 탭과 휴대폰: 화면 자판을 내립니다
+  seeMap(true);
 }
-const reset = q => { state.q = q; state.sel = null; state.item = null; jump = true; render(); };
+const reset = q => { state.q = q; state.sel = null; state.item = null; jump = true; render(); if (q) seeMap(false); };
 
 $('q').addEventListener('input', e => reset(e.target.value.trim()));
 $('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q').focus(); });
 $('panel').addEventListener('click', e => {
   const row = e.target.closest('[data-i]'), back = e.target.closest('[data-back]'), it = e.target.closest('[data-item]');
   if (e.target.closest('[data-retry]')) { loadItems(); return; }
-  if (e.target.closest('[data-tomap]')) { $('mapcard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (e.target.closest('[data-manage]')) { gotoManage(state.item); return; }
   if (e.target.closest('[data-allcab]')) { state.item = null; render(); return; }   // 시약장 전체 보기
   if (row) { const r = lastResults[+row.dataset.i]; select(r.target, r.item || null, 'list'); }
@@ -1085,6 +1113,7 @@ function setView(v, k) {
   if (!mapRooms().some(r => r.id === curRoom)) showRoom(mapRooms()[0].id);
   $('findView').classList.toggle('rgfind', kind === 'reagent'); $('map').classList.toggle('rgmap', kind === 'reagent');
   $('findView').hidden = view !== 'find'; $('manageView').hidden = view !== 'manage';
+  if (view === 'manage') $('mapfound').hidden = true;
   $('manageView').classList.toggle('rgmode', kind === 'reagent');
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
   document.querySelectorAll('#modes .mode').forEach(b => b.classList.toggle('on', b.dataset.mode === view));
