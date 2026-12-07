@@ -9,7 +9,8 @@
 // 주의: 시약 목록은 이 파일에 넣지 않습니다. 이 파일은 누구나 볼 수 있습니다.
 
 window.LAB_DATA = {
-  name: "부광고 과학실",
+  name: "부광고 과학실",          // 출력물에 찍히는 이름
+  sub: "부광고등학교 실험실 관리",   // 로고 아래의 작은 글
 
   rooms: [
     { id: "CH", name: "화학생명실", floor: "1층", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1116">

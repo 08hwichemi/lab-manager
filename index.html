@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>부광고 과학실 기자재 찾기</title>
+<title>과학실ON · 부광고 실험실</title>
 <!-- 홈 화면에 앱처럼 설치하기 위한 설정 -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#E8551F">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="과학실">
+<meta name="apple-mobile-web-app-title" content="과학실ON">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root { --point:#E8551F; --tint:#FDF1ED; --ink:#111318; --muted:#6B7280; --card:#F5F6F8; --line:#D5DAE1; }
@@ -19,6 +19,16 @@
     font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
   button, input { font:inherit; color:inherit; }
   .wrap { max-width:1240px; margin:0 auto; padding:20px 16px 40px; }
+  /* 로고: 누르면 처음 화면으로 */
+  .brand { display:inline-flex; align-items:center; gap:11px; padding:2px 6px 2px 0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; border-radius:14px; }
+  .brand:focus-visible { outline:2px solid var(--point); outline-offset:4px; }
+  .bmark { flex:none; width:44px; height:44px; border-radius:13px; background:var(--point); display:grid; place-items:center; box-shadow:0 4px 12px rgba(232,85,31,.28); transition:transform .15s; }
+  .brand:hover .bmark { transform:translateY(-1px) rotate(-4deg); }
+  .bmark svg { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .btext b { display:block; font-size:23px; font-weight:800; letter-spacing:-.03em; line-height:1.1; white-space:nowrap; }
+  .btext b i { font-style:normal; color:var(--point); margin-left:1px; }
+  .btext small { display:block; margin-top:3px; font-size:12.5px; font-weight:600; color:var(--muted); white-space:nowrap; }
+  @media (max-width:420px) { .bmark { width:40px; height:40px; } .btext b { font-size:21px; } .btext small { font-size:12px; } }
   .pill { display:inline-block; background:var(--point); color:#fff; font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px; }
   h1 { font-size:26px; margin:10px 0 16px; letter-spacing:-0.01em; }
 
@@ -438,7 +448,10 @@
 <body>
 <div class="wrap">
   <div class="topbar">
-    <span class="pill" id="labName"></span>
+    <button class="brand" type="button" id="brand" aria-label="과학실ON 처음 화면으로">
+      <span class="bmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.3L4.9 18.2A1.9 1.9 0 0 0 6.6 21h10.8a1.9 1.9 0 0 0 1.7-2.8L14 9.3V3M7.6 14.5h8.8"/></svg></span>
+      <span class="btext"><b>과학실<i>ON</i></b><small id="labName"></small></span>
+    </button>
     <div class="acct" id="acct"></div>
   </div>
   <div class="notice" id="notice" hidden><span>초기 비밀번호를 쓰고 있습니다.</span><button type="button" data-pw>비밀번호 바꾸기</button></div>
@@ -664,7 +677,7 @@ function drawMap(onPick) {
   $('map').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && picked(e)) e.preventDefault(); });
   $('roomtabs').addEventListener('click', e => { const b = e.target.closest('[data-mroom]'); if (b && b.dataset.mroom !== curRoom) pickRoom(b.dataset.mroom); });
 }
-$('labName').textContent = D.name;
+$('labName').textContent = D.sub || D.name;
 </script>
 
 <script>
@@ -1624,6 +1637,13 @@ drawMap(id => {
   const c = cabById[id];
   if (kind === 'reagent' ? !(c && c.locked) : !!(c && c.locked)) return;   // 시약 탭에서는 시약장만, 기자재 탭에서는 시약장을 뺀 것만 고릅니다
   if (view === 'manage') managePick(id); else select(id, null, 'map');
+});
+// 로고를 누르면 처음 화면으로: 기자재 찾기, 검색어 없음, 첫 번째 방
+$('brand').addEventListener('click', () => {
+  closeSetup(); closeReserve();
+  state.cat = ''; $('q').value = ''; state.q = ''; state.sel = null; state.item = null;
+  setView('find', 'item'); showRoom(D.rooms[0].id); render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 renderChips();
 renderAcct();
