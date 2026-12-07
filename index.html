@@ -464,6 +464,29 @@
     .rooms:has(.room:nth-child(4)) .room { padding:9px 6px; text-align:center; }
     .rooms:has(.room:nth-child(4)) .room:last-child:nth-child(odd) { grid-column:span 2; }
   }
+  .rvleft { display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0; max-width:100%; }
+  #rvModes, #rvSpan { margin-left:0; flex:none; } #rvModes { margin-left:auto; }
+  .rooms[hidden], .days[hidden], .modes[hidden] { display:none; }
+  .days { display:flex; gap:6px; }
+  .day { border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:5px 12px; font-size:15px; font-weight:700; line-height:1.2; cursor:pointer; text-align:center; white-space:nowrap; }
+  .day small { display:block; font-size:12px; font-weight:600; color:var(--muted); }
+  .day:hover { border-color:var(--ink); }
+  .day.today { border-color:var(--point); }
+  .day.on { background:var(--ink); border-color:var(--ink); color:#fff; } .day.on small { color:#D5DAE1; }
+  @media (max-width:599px) { #rvSpan { display:none; } .rvleft, .days { width:100%; } .days { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); } .day { padding:5px 0; } }
+  /* 현황: 네 실험실을 한 번에. 하루 보기는 교시×실험실, 한 주 보기는 실험실마다 작은 주간표 */
+  .tt.st .dh { display:flex; align-items:center; justify-content:center; padding:7px 4px; line-height:1.25; }
+  .tt.wk { gap:4px; }
+  .tt.wk .dh { grid-column:span 5; }
+  .tt.wk .dd { text-align:center; font-size:13px; font-weight:700; color:var(--muted); padding:1px 0 2px; }
+  .tt.wk .dd.today { color:var(--point); }
+  .tt.wk .slot { min-height:34px; padding:2px 4px; border-radius:8px; border-width:1px; }
+  .tt.wk .slot.free { font-size:0; }
+  .tt.wk .slot.taken { background:#F9C3AE; border-color:#F4AA8F; }
+  .tt.wk .slot.taken.past { background:#E3E6EA; border-color:transparent; }
+  .tt.wk .slot.taken b { font-size:12.5px; text-align:center; } .tt.wk .slot.taken span { display:none; }
+  @media (max-width:1099px) { .tt.wk .slot.taken b { display:none; } }
+  @media (max-width:599px) { .tt.st { gap:4px; grid-template-columns:44px repeat(var(--n), minmax(0,1fr)) !important; } .tt.st .dh { font-size:12px; } .tt.st .slot { padding:5px 5px; } .tt.st .slot.taken b { font-size:13.5px; } .tt.st .slot.taken span { font-size:11.5px; } }
   .weeknav { display:flex; align-items:center; gap:6px; white-space:nowrap; }
   .weeknav b { min-width:132px; text-align:center; font-size:16px; }
   .weeknav .btn { height:40px; padding:0 14px; font-size:15px; }
@@ -525,6 +548,10 @@
       <button class="mode on" type="button" data-mode="find">찾기</button>
       <button class="mode" type="button" data-mode="manage">관리</button>
     </span>
+    <span class="modes" id="rvModes" hidden>
+      <button class="mode on" type="button" data-rv="status">현황</button>
+      <button class="mode" type="button" data-rv="book">예약하기</button>
+    </span>
   </nav>
   <h1 id="pageTitle">기자재 찾기</h1>
   <div class="grid" id="findView">
@@ -578,7 +605,14 @@
   <!-- 실험실 예약: 누구나 보고 예약합니다 -->
   <section id="reserveView" hidden>
     <div class="rvbar">
-      <div class="rooms" id="rooms" aria-label="실험실 고르기"></div>
+      <div class="rvleft">
+        <span class="modes" id="rvSpan" aria-label="현황 보는 범위">
+          <button class="mode on" type="button" data-span="day">하루</button>
+          <button class="mode" type="button" data-span="week">한 주</button>
+        </span>
+        <div class="days" id="rvDays" aria-label="요일 고르기"></div>
+        <div class="rooms" id="rooms" aria-label="실험실 고르기" hidden></div>
+      </div>
       <div class="weeknav">
         <button class="navbtn" type="button" id="wkPrev" aria-label="이전 주">&lsaquo;</button>
         <b id="wkLabel"></b>
@@ -604,11 +638,14 @@
           <button class="btn primary" type="button" data-print="sheet">미리보기</button>
         </div>
         <div class="prow">
-          <b>목록</b>
-          <div class="two">
-            <button class="btn" type="button" data-print="item">기자재 목록</button>
-            <button class="btn" type="button" data-print="reagent">시약 목록</button>
-          </div>
+          <b>기자재 목록</b>
+          <select id="prRoom" aria-label="인쇄할 실험실"></select>
+          <button class="btn" type="button" data-print="item">미리보기</button>
+        </div>
+        <div class="prow">
+          <b>시약 목록</b>
+          <select id="prCat" aria-label="인쇄할 성상"></select>
+          <button class="btn" type="button" data-print="reagent">미리보기</button>
         </div>
         <div class="prow">
           <b>예약 현황</b>
@@ -1302,14 +1339,20 @@ const mondayOf = d => { const w = d.getDay(); return addDays(d, w === 0 ? 1 : w 
 const dayText = d => `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`;
 const weekText = w => { const f = addDays(w, 4); return `${w.getMonth() + 1}월 ${w.getDate()}일 ~ ${f.getMonth() === w.getMonth() ? '' : (f.getMonth() + 1) + '월 '}${f.getDate()}일`; };   // 그 주의 월요일 ~ 금요일
 const fromYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-const RV = { on: false, rooms: [], room: null, week: mondayOf(today()), rows: [], state: 'loading', sig: '', timer: null, pick: null };
+const dayIdxOf = w => { const t = today(), i = Math.round((t - w) / 864e5); return i >= 0 && i <= 4 ? i : 0; };   // 그 주에 오늘이 있으면 오늘, 아니면 월요일
+// view: 'status'(현황, 네 실험실을 한 번에) 또는 'book'(예약하기, 실험실 하나의 한 주). span: 현황을 하루로 볼지 한 주로 볼지. day: 하루 보기의 요일(0=월)
+const RV = { on: false, rooms: [], room: null, week: mondayOf(today()), rows: [], state: 'loading', sig: '', timer: null, pick: null, view: 'status', span: 'day', day: dayIdxOf(mondayOf(today())) };
+const rvNarrow = () => window.matchMedia('(max-width:599px)').matches;   // 휴대폰에서는 한 주 보기가 너무 촘촘해서 하루 보기만
 const nameStore = {
   get() { try { return localStorage.getItem('lab_resv_name') || ''; } catch (e) { return ''; } },
   set(v) { try { localStorage.setItem('lab_resv_name', v); } catch (e) {} }
 };
-const roomName = () => (RV.rooms.find(r => r.id === RV.room) || {}).name || '';
+const roomNameOf = id => (RV.rooms.find(r => r.id === id) || {}).name || '';
+const roomName = () => roomNameOf(RV.room);
+// 좁은 칸에서 실험실 이름이 낱말 가운데에서 끊기지 않게, 끊어도 되는 자리를 알려 줍니다 (지능형|과학실, 사이언스|디자인랩)
+const roomLabel = n => esc(n).replace(/(.{2,})(과학실|화학실|지학실|디자인랩|실험실|준비실)$/, '$1<wbr>$2');
 
-// 고른 실험실의 그 주 예약을 읽습니다. quiet: 화면을 비우지 않고 조용히 새로 읽기
+// 그 주의 예약을 모든 실험실 것까지 한 번에 읽습니다 (현황에서 네 실험실을 같이 보여 주려고). quiet: 화면을 비우지 않고 조용히 새로 읽기
 async function loadReserve(quiet) {
   if (!quiet) { RV.state = 'loading'; renderReserve(); }
   try {
@@ -1319,14 +1362,13 @@ async function loadReserve(quiet) {
       if (r.error) throw r.error;
       RV.rooms = r.data; if (RV.room == null && r.data.length) RV.room = r.data[0].id;
     }
-    const room = RV.room, week = RV.week; let rows = [];
-    if (room != null) {
-      const q = await db.from('lab_reservations').select('id, room_id, day, slot, name, title')
-        .eq('room_id', room).gte('day', ymd(week)).lte('day', ymd(addDays(week, 4)));
+    const week = RV.week; let rows = [];
+    if (RV.rooms.length) {
+      const q = await db.from('lab_reservations').select('id, room_id, day, slot, name, title').gte('day', ymd(week)).lte('day', ymd(addDays(week, 4)));
       if (q.error) throw q.error; rows = q.data;
     }
-    if (room !== RV.room || week !== RV.week) return;   // 그사이 다른 실험실이나 다른 주로 바꿨으면 버립니다
-    const sig = room + '|' + ymd(week) + JSON.stringify(rows);
+    if (week !== RV.week) return;   // 그사이 다른 주로 바꿨으면 버립니다
+    const sig = ymd(week) + JSON.stringify(rows);
     if (quiet && RV.state === 'ok' && sig === RV.sig) return;
     RV.rows = rows; RV.sig = sig; RV.state = 'ok';
   } catch (err) { console.error(err); if (quiet && RV.state === 'ok') return; RV.state = 'error'; }
@@ -1334,29 +1376,46 @@ async function loadReserve(quiet) {
 }
 
 function renderReserve() {
-  const t = today(), fri = addDays(RV.week, 4), last = addDays(t, RV_MAX);
+  const t = today(), last = addDays(t, RV_MAX), book = RV.view === 'book', span = book ? '' : rvNarrow() ? 'day' : RV.span;
+  const days = DAYS.map((n, i) => addDays(RV.week, i));
+  document.querySelectorAll('#rvModes .mode').forEach(b => b.classList.toggle('on', b.dataset.rv === RV.view));
+  document.querySelectorAll('#rvSpan .mode').forEach(b => b.classList.toggle('on', b.dataset.span === span));
+  $('pageTitle').textContent = book ? '실험실 예약' : '실험실 예약 현황';
+  $('rvSpan').hidden = book; $('rooms').hidden = !book; $('rvDays').hidden = span !== 'day';
   $('rooms').innerHTML = RV.rooms.map(r => `<button class="room${r.id === RV.room ? ' on' : ''}" type="button" data-room="${r.id}" aria-pressed="${r.id === RV.room}">${esc(r.name)}</button>`).join('');
+  $('rvDays').innerHTML = days.map((d, i) => `<button class="day${i === RV.day ? ' on' : ''}${+d === +t ? ' today' : ''}" type="button" data-dayi="${i}" aria-pressed="${i === RV.day}">${DAYS[i]}<small>${d.getMonth() + 1}/${d.getDate()}</small></button>`).join('');
   $('wkLabel').textContent = weekText(RV.week);
   $('wkNext').disabled = addDays(RV.week, 7) > last;
-  $('wkNow').disabled = +RV.week === +mondayOf(t);
+  $('wkNow').disabled = +RV.week === +mondayOf(t) && (span !== 'day' || RV.day === dayIdxOf(RV.week));
   if (RV.state !== 'ok' || !RV.rooms.length) {
     $('tt').innerHTML = `<div class="hint rvwait">${RV.state === 'loading' ? '<b>예약을 불러오는 중입니다.</b>'
       : RV.state === 'error' ? '<b>예약을 불러오지 못했습니다.</b><br>인터넷 연결을 확인하고 새로 고침해 주세요.' : '<b>등록된 실험실이 없습니다.</b>'}</div>`;
     return;
   }
-  const by = {}; RV.rows.forEach(r => { by[r.day + '|' + r.slot] = r; });
-  const days = DAYS.map((n, i) => addDays(RV.week, i));
-  let h = '<div class="tt"><span></span>' + days.map((d, i) => `<div class="dh${+d === +t ? ' today' : ''}">${DAYS[i]}<small>${d.getMonth() + 1}/${d.getDate()}</small></div>`).join('');
-  SLOTS.forEach(s => {
-    h += `<div class="sh">${s}</div>`;
-    days.forEach(d => {
-      const k = ymd(d), r = by[k + '|' + s], label = `${dayText(d)} ${s}`;
-      h += r ? (d < t ? `<div class="slot taken past"><b>${esc(r.name)}</b><span>${esc(r.title)}</span></div>`
-               : `<button class="slot taken" type="button" data-rid="${r.id}" aria-label="${label} 예약됨. ${escAttr(r.name)}, ${escAttr(r.title)}"><b>${esc(r.name)}</b><span>${esc(r.title)}</span></button>`)
-        : d < t || d > last ? '<div class="slot off"></div>'
-        : `<button class="slot free" type="button" data-day="${k}" data-slot="${s}" aria-label="${label} 예약하기">+</button>`;
-    });
-  });
+  const by = {}; RV.rows.forEach(r => { by[r.room_id + '|' + r.day + '|' + r.slot] = r; });
+  // 한 칸: 예약이 있으면 누가 무엇을, 없으면 누르면 예약 (지난 날과 너무 먼 날은 막음)
+  const cell = (rm, d, s) => {
+    const k = ymd(d), r = by[rm.id + '|' + k + '|' + s], label = `${rm.name} ${dayText(d)} ${s}`;
+    return r ? (d < t ? `<div class="slot taken past" title="${escAttr(r.name)} · ${escAttr(r.title)}"><b>${esc(r.name)}</b><span>${esc(r.title)}</span></div>`
+               : `<button class="slot taken" type="button" data-rid="${r.id}" title="${escAttr(r.name)} · ${escAttr(r.title)}" aria-label="${escAttr(label)} 예약됨. ${escAttr(r.name)}, ${escAttr(r.title)}"><b>${esc(r.name)}</b><span>${esc(r.title)}</span></button>`)
+      : d < t || d > last ? '<div class="slot off"></div>'
+      : `<button class="slot free" type="button" data-room="${rm.id}" data-day="${k}" data-slot="${s}" aria-label="${escAttr(label)} 예약하기">+</button>`;
+  };
+  let h;
+  if (book) {                       // 예약하기: 고른 실험실의 한 주
+    const rm = RV.rooms.find(r => r.id === RV.room);
+    h = '<div class="tt"><span></span>' + days.map((d, i) => `<div class="dh${+d === +t ? ' today' : ''}">${DAYS[i]}<small>${d.getMonth() + 1}/${d.getDate()}</small></div>`).join('');
+    SLOTS.forEach(s => { h += `<div class="sh">${s}</div>` + days.map(d => cell(rm, d, s)).join(''); });
+  } else if (span === 'day') {      // 현황 · 하루: 교시마다 실험실이 나란히
+    const d = days[RV.day];
+    h = `<div class="tt st" style="--n:${RV.rooms.length}; grid-template-columns:60px repeat(${RV.rooms.length}, minmax(0, 1fr))"><span></span>` + RV.rooms.map(r => `<div class="dh">${roomLabel(r.name)}</div>`).join('');
+    SLOTS.forEach(s => { h += `<div class="sh">${s}</div>` + RV.rooms.map(r => cell(r, d, s)).join(''); });
+  } else {                          // 현황 · 한 주: 실험실마다 작은 주간표를 옆으로
+    const gap = '<span></span>';
+    h = `<div class="tt wk" style="grid-template-columns:60px ${RV.rooms.map(() => 'repeat(5, minmax(0, 1fr))').join(' 8px ')}"><span></span>` + RV.rooms.map(r => `<div class="dh">${esc(r.name)}</div>`).join(gap);
+    h += '<span></span>' + RV.rooms.map(() => days.map((d, i) => `<div class="dd${+d === +t ? ' today' : ''}">${DAYS[i]}</div>`).join('')).join(gap);
+    SLOTS.forEach(s => { h += `<div class="sh">${s}</div>` + RV.rooms.map(r => days.map(d => cell(r, d, s)).join('')).join(gap); });
+  }
   $('tt').innerHTML = h + '</div>';
 }
 
@@ -1364,27 +1423,32 @@ function openReserve() {
   closeSetup(); RV.on = true;
   $('findView').hidden = true; $('manageView').hidden = true; $('reserveView').hidden = false; $('modes').hidden = true;
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'reserve'));
-  $('pageTitle').textContent = '실험실 예약';
+  $('rvModes').hidden = false;
   if (RV.state === 'ok') { renderReserve(); loadReserve(true); } else loadReserve();
   clearInterval(RV.timer);
   RV.timer = setInterval(() => { if (RV.on && !document.hidden) loadReserve(true); }, RV_EVERY);   // 다른 사람의 예약이 곧 보이게
 }
 function closeReserve() {
   if (!RV.on) return;
-  RV.on = false; clearInterval(RV.timer); $('reserveView').hidden = true; $('modes').hidden = !auth.user;
+  RV.on = false; clearInterval(RV.timer); $('reserveView').hidden = true; $('rvModes').hidden = true; $('modes').hidden = !auth.user;
 }
 document.addEventListener('visibilitychange', () => { if (RV.on && !document.hidden) loadReserve(true); });
 
-$('rooms').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b && +b.dataset.room !== RV.room) { RV.room = +b.dataset.room; loadReserve(); } });
+$('rooms').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b && +b.dataset.room !== RV.room) { RV.room = +b.dataset.room; renderReserve(); loadReserve(true); } });
+$('rvModes').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (b && b.dataset.rv !== RV.view) { RV.view = b.dataset.rv; renderReserve(); } });
+$('rvSpan').addEventListener('click', e => { const b = e.target.closest('[data-span]'); if (b && b.dataset.span !== RV.span) { RV.span = b.dataset.span; renderReserve(); } });
+$('rvDays').addEventListener('click', e => { const b = e.target.closest('[data-dayi]'); if (b) { RV.day = +b.dataset.dayi; renderReserve(); } });
+window.matchMedia('(max-width:599px)').addEventListener('change', () => { if (RV.on) renderReserve(); });
 const gotoWeek = w => { RV.week = w; loadReserve(); };
 $('wkPrev').addEventListener('click', () => gotoWeek(addDays(RV.week, -7)));
 $('wkNext').addEventListener('click', () => gotoWeek(addDays(RV.week, 7)));
-$('wkNow').addEventListener('click', () => gotoWeek(mondayOf(today())));
-$('wkPrint').addEventListener('click', () => printWeek(RV.week, RV.room, $('wkMsg')));   // 지금 보는 실험실의 이 주를 인쇄
+$('wkNow').addEventListener('click', () => { RV.day = dayIdxOf(mondayOf(today())); gotoWeek(mondayOf(today())); });
+$('wkPrint').addEventListener('click', () => printWeek(RV.week, RV.view === 'book' ? RV.room : null, $('wkMsg')));   // 예약하기에서는 지금 보는 실험실, 현황에서는 모든 실험실의 이 주를 인쇄
 
 $('tt').addEventListener('click', e => {
   const f = e.target.closest('.slot.free'), t = e.target.closest('.slot.taken[data-rid]');
   if (f) {
+    RV.room = +f.dataset.room;   // 현황에서 누른 칸의 실험실로 예약합니다
     RV.pick = { day: f.dataset.day, slot: f.dataset.slot };
     $('rvForm').reset(); $('rvErr').textContent = ''; $('rvName').value = nameStore.get();
     $('rvWhen').textContent = `${roomName()} · ${dayText(fromYmd(RV.pick.day))} ${RV.pick.slot}`;
@@ -1392,7 +1456,7 @@ $('tt').addEventListener('click', e => {
   } else if (t) {
     const r = RV.rows.find(x => x.id === +t.dataset.rid); if (!r) return;
     RV.pick = r; $('rcForm').reset(); $('rcErr').textContent = '';
-    $('rcWhen').textContent = `${roomName()} · ${dayText(fromYmd(r.day))} ${r.slot}`;
+    $('rcWhen').textContent = `${roomNameOf(r.room_id)} · ${dayText(fromYmd(r.day))} ${r.slot}`;
     $('rcName').textContent = r.name; $('rcWhat').textContent = r.title;
     $('rcPinField').hidden = !!auth.user; $('rcTeacher').hidden = !auth.user;
     $('rcDlg').showModal(); if (!auth.user) $('rcPin').focus();
@@ -1483,6 +1547,10 @@ function openSetup() {
   $('findView').hidden = true; $('manageView').hidden = true; $('setupView').hidden = false; $('modes').hidden = true;
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'setup'));
   $('pageTitle').textContent = '설정'; $('acErr').textContent = ''; $('dlMsg').textContent = ''; $('prMsg').textContent = '';
+  if (!$('prRoom').options.length) {
+    $('prRoom').innerHTML = '<option value="">모든 실험실</option>' + D.rooms.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+    $('prCat').innerHTML = '<option value="">모든 성상 (성상별로 묶음)</option>' + CATS.map(c => `<option value="${c}">${CAT_NAME[c]}</option>`).join('');
+  }
   if (!$('prCab').options.length) $('prCab').innerHTML = `<option value="">모든 장 (${D.cabinets.length}장)</option>` + D.cabinets.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   const wk0 = mondayOf(today()), wkName = { '-1': '지난 주 · ', 0: '이번 주 · ', 1: '다음 주 · ' };
   $('prWeek').innerHTML = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const w = addDays(wk0, i * 7); return `<option value="${ymd(w)}"${i === 0 ? ' selected' : ''}>${wkName[i] || ''}${weekText(w)}</option>`; }).join('');
@@ -1688,35 +1756,45 @@ function addSheets(area, c, list, from, to, qr) {
   addSheets(area, c, list, from, mid, qr); addSheets(area, c, list, mid + 1, to, qr);
 }
 
-// 목록 한 묶음: 주어진 장들에 든 것을 장별로 적습니다
-const PCAT = { 산: '산성', 염기: '염기성', 무기: '무기', 유기: '유기', 인화물: '인화성', 유독: '유독' };   // 인쇄물의 좁은 칸에 맞춘 성상 이름
-function listSection(which, list, cabs, title) {
-  const rg = which === 'reagent', span = rg ? 10 : 5;
+// 목록 한 묶음. groups: [{ name, sub, its }] — 기자재는 장별, 시약은 성상별로 묶어 적습니다
+function listSection(which, groups, title, theme) {
+  const rg = which === 'reagent', span = rg ? 9 : 5;
   let body = '', n = 0;
-  for (const c of cabs) {
-    const its = list.filter(it => it.cabinet === c.id).sort((a, b) => a.shelf - b.shelf || a.col - b.col || CATS.indexOf(a.category) - CATS.indexOf(b.category));
-    if (!its.length) continue;
-    body += `<tbody${its.length <= (rg ? 6 : 20) ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(rg ? c.name : c.label)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
-      const loc = spot(c, it.shelf, it.col) || '-';
-      return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${PCAT[it.category] || ''}</td><td>${esc(it.volume || '-')}</td>` +
+  for (const g of groups) {
+    if (!g.its.length) continue;
+    body += `<tbody${g.its.length <= (rg ? 6 : 20) ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(g.name)}<span>${g.sub ? esc(g.sub) + ' · ' : ''}${g.its.length}종</span></td></tr>` + g.its.map(it => {
+      const c = cabById[it.cabinet], loc = spot(c, it.shelf, it.col) || '-';
+      return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${esc(it.volume || '-')}</td>` +
                   `<td>${esc(it.qty || '-')}</td><td>${esc(it.maker || '-')}</td><td>${esc(it.content || '-')}</td><td>${esc(it.limit_pct || '-')}</td><td>${it.harm ? pHz('높음') + esc(it.harm) : ''}</td><td class="chk"><i></i></td></tr>`
                 : `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</td><td>${esc(it.qty || '')}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`;
     }).join('') + `</tbody>`;
   }
-  const head = rg ? '<th class="n">번호</th><th>시약명</th><th>성상</th><th>용량</th><th>수량</th><th>제조회사</th><th>보유함량<br>(%)</th><th>유해기준<br>(%)</th><th>유해</th><th class="chk">확인</th>'
+  const head = rg ? '<th class="n">번호</th><th>시약명</th><th>용량</th><th>수량</th><th>제조회사</th><th>보유함량<br>(%)</th><th>유해기준<br>(%)</th><th>유해</th><th class="chk">확인</th>'
                   : '<th class="n">번호</th><th>이름</th><th>수량</th><th>위치</th><th class="chk">확인</th>';
   if (!n) return '';
+  // 시약 목록은 칸 너비를 정해 둡니다 (합이 종이 안쪽 너비 180mm를 넘지 않게. 시약명 칸이 나머지를 씁니다)
   return `<section class="plist${rg ? ' rg' : ''}"><div class="phead"><div><span class="ppill">${esc(D.name)}</span><h1>${esc(title)}</h1>` +
-    `<p class="ptheme">${rg ? '시약장' : '장'} ${cabs.length}개 · ${rg ? '시약' : '기자재'} ${n}종</p></div></div>` +
-    `<table>${rg ? '<colgroup>' + [9, 0, 14, 14, 10, 19, 16, 16, 15, 11].map(w => `<col${w ? ` style="width:${w}mm"` : ''}>`).join('') + '</colgroup>' : ''}<thead><tr class="pgap"><td colspan="${span}"></td></tr><tr>${head}</tr></thead>` +
+    `<p class="ptheme">${theme(n)}</p></div></div>` +
+    `<table>${rg ? '<colgroup>' + [9, 0, 15, 11, 20, 16, 16, 16, 11].map(w => `<col${w ? ` style="width:${w}mm"` : ''}>`).join('') + '</colgroup>' : ''}<thead><tr class="pgap"><td colspan="${span}"></td></tr><tr>${head}</tr></thead>` +
     `<tfoot><tr class="pgap"><td colspan="${span}"></td></tr></tfoot>${body}` +
     `<tbody><tr><td class="plfoot" colspan="${span}">${dayLabel()} · ${esc(pageUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''))}` +
     (rg ? '<br>이 목록은 찾기와 점검을 돕는 자료입니다. 법정 관리대장을 대신하지 않습니다.' : '') + `</td></tr></tbody></table></section>`;
 }
-// 기자재 목록은 실험실마다 따로 만들고(실험실마다 새 쪽에서 시작), 시약 목록은 한 묶음으로 만듭니다
-function listHTML(which, list) {
-  if (which === 'reagent') return listSection(which, list, D.cabinets.filter(c => c.locked), '시약 목록');
-  return D.rooms.map(r => listSection(which, list, D.cabinets.filter(c => !c.locked && c.room === r.id), `${r.name} 기자재 목록`)).join('');
+// 기자재 목록은 실험실마다 따로 만들고(실험실마다 새 쪽에서 시작) 그 안에서 장별로, 시약 목록은 성상별로 묶습니다.
+// pick: 고른 실험실(기자재)이나 성상(시약). 비어 있으면 전부
+function listHTML(which, list, pick) {
+  if (which === 'reagent') {
+    const order = it => D.cabinets.indexOf(cabById[it.cabinet]);
+    const groups = CATS.filter(cat => !pick || cat === pick).map(cat => {
+      const its = list.filter(it => it.category === cat).sort((a, b) => order(a) - order(b) || a.shelf - b.shelf || a.col - b.col || a.name.localeCompare(b.name, 'ko'));
+      return { name: CAT_NAME[cat], sub: [...new Set(its.map(it => cabById[it.cabinet].label))].join(', '), its };
+    });
+    return listSection(which, groups, pick ? `시약 목록 · ${CAT_NAME[pick]}` : '시약 목록', n => `${pick ? '' : `성상 ${groups.filter(g => g.its.length).length}개 · `}시약 ${n}종`);
+  }
+  return D.rooms.filter(r => !pick || r.id === pick).map(r => {
+    const cabs = D.cabinets.filter(c => !c.locked && c.room === r.id);
+    return listSection(which, cabs.map(c => ({ name: c.label, sub: c.theme, its: list.filter(it => it.cabinet === c.id).sort((a, b) => a.shelf - b.shelf || a.col - b.col) })), `${r.name} 기자재 목록`, n => `장 ${cabs.length}개 · 기자재 ${n}종`);
+  }).join('');
 }
 
 // 미리보기: 만든 종이를 화면에서 먼저 봅니다. '인쇄'를 누르면 인쇄 창이 열리고, 인쇄 창을 닫으면 미리보기로 돌아옵니다
@@ -1765,6 +1843,8 @@ window.addEventListener('resize', () => { if (document.body.classList.contains('
 // 옆에 띄우는 화면에서는 장이나 주를 고르면 바로 미리보기를 바꿉니다
 $('prCab').addEventListener('change', () => { if (sidePreview()) document.querySelector('[data-print="sheet"]').click(); });
 $('prWeek').addEventListener('change', () => { if (sidePreview()) document.querySelector('[data-print="reserve"]').click(); });
+$('prRoom').addEventListener('change', () => { if (sidePreview()) document.querySelector('[data-print="item"]').click(); });
+$('prCat').addEventListener('change', () => { if (sidePreview()) document.querySelector('[data-print="reagent"]').click(); });
 window.addEventListener('afterprint', printDone);
 
 // 예약 현황 한 장: 실험실 하나의 월~금, 교시마다 예약한 사람과 내용
@@ -1820,10 +1900,11 @@ document.querySelector('#setupView').addEventListener('click', async e => {
     area.innerHTML = '';
     if (document.fonts && document.fonts.ready) await document.fonts.ready;   // 글꼴이 준비된 뒤에 크기를 재야 맞습니다
     if (what === 'sheet') pick.forEach(c => addSheets(area, c, c.locked ? reagents : items, 1, c.shelves, qr));
-    else area.innerHTML = listHTML(what, what === 'reagent' ? reagents : items);
-    const pages = what === 'sheet' ? `${area.children.length}장` : `${what === 'reagent' ? reagents.length : items.length}종`;
+    else area.innerHTML = listHTML(what, what === 'reagent' ? reagents : items, what === 'reagent' ? $('prCat').value : $('prRoom').value);
+    const pages = what === 'sheet' ? `${area.children.length}장` : `${area.querySelectorAll('td.n').length}종`;
     msg.textContent = '';
-    openPreview(`${what === 'sheet' ? '장 안내판' : what === 'reagent' ? '시약 목록' : '기자재 목록'} ${pages}`);
+    const pickName = what === 'reagent' ? CAT_NAME[$('prCat').value] : what === 'item' ? (roomById[$('prRoom').value] || {}).name : '';
+    openPreview(`${what === 'sheet' ? '장 안내판' : what === 'reagent' ? '시약 목록' : '기자재 목록'}${pickName ? ' · ' + pickName : ''} ${pages}`);
   } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; closePreview(); }
   btns.forEach(x => { x.disabled = false; });
 });
@@ -1855,6 +1936,7 @@ drawMap(id => {
 // 로고를 누르면 처음 화면으로: 기자재 찾기, 검색어 없음, 첫 번째 방
 $('brand').addEventListener('click', () => {
   closeSetup(); closeReserve();
+  RV.view = 'status'; RV.span = 'day'; if (+RV.week !== +mondayOf(today())) { RV.week = mondayOf(today()); RV.state = 'loading'; } RV.day = dayIdxOf(RV.week);
   state.cat = ''; state.idx = ''; $('q').value = ''; state.q = ''; state.sel = null; state.item = null;
   setView('find', 'item'); showRoom(D.rooms[0].id); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
