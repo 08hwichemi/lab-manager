@@ -52,36 +52,30 @@ window.LAB_DATA = {
 <rect class="bt" x="126.4" y="350.0" width="48.0" height="62.4" fill="#E7F6EE" stroke="#2E9E62" stroke-width="1.6"/>
 <text x="150.4" y="371.8" font-size="15.4" font-weight="700" fill="#1C6540" text-anchor="middle" dominant-baseline="central">안전</text><text x="150.4" y="390.6" font-size="15.4" font-weight="700" fill="#1C6540" text-anchor="middle" dominant-baseline="central">용구함</text>
 </g>
-<rect class="bf" x="304.0" y="455.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="304.0" y="335.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="364.0" y="395.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="520.0" y="455.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="520.0" y="335.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="580.0" y="395.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="304.0" y="599.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="304.0" y="479.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="364.0" y="539.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="520.0" y="599.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="520.0" y="479.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="580.0" y="539.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="244.0" y="455.6" width="184.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="244.0" y="359.6" width="184.0" height="96.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="336.0" y="407.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="500.0" y="455.6" width="184.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="500.0" y="359.6" width="184.0" height="96.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="592.0" y="407.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="244.0" y="647.6" width="184.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="244.0" y="551.6" width="184.0" height="96.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="336.0" y="599.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="500.0" y="647.6" width="184.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="500.0" y="551.6" width="184.0" height="96.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="592.0" y="599.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
 <rect class="bf" x="126.4" y="726.8" width="48.0" height="13.6" fill="#C2DAEC" stroke="#5C9CCB" stroke-width="1.2"/>
 <rect class="bt" x="126.4" y="534.8" width="48.0" height="192.0" fill="#E8F3FB" stroke="#5C9CCB" stroke-width="1.6"/>
 <text x="150.4" y="609.4" font-size="17.5" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">싱</text><text x="150.4" y="630.8" font-size="17.5" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">크</text><text x="150.4" y="652.1" font-size="17.5" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">대</text>
-<rect class="bf" x="304.0" y="743.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="304.0" y="623.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="364.0" y="683.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="520.0" y="743.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="520.0" y="623.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="580.0" y="683.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
 <rect class="bf" x="126.4" y="828.4" width="40.0" height="12.0" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
 <rect class="bt" x="126.4" y="776.4" width="40.0" height="52.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
 <text x="146.4" y="802.4" font-size="14.7" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">정제수</text>
-<rect class="bf" x="304.0" y="887.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="304.0" y="767.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="364.0" y="827.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="520.0" y="887.6" width="120.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="520.0" y="767.6" width="120.0" height="120.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="580.0" y="827.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="244.0" y="839.6" width="184.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="244.0" y="743.6" width="184.0" height="96.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="336.0" y="791.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="500.0" y="839.6" width="184.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="500.0" y="743.6" width="184.0" height="96.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="592.0" y="791.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
 <g class="cab" data-id="CH2-2" tabindex="0" role="button" aria-label="2-2">
 <rect class="bf" x="126.4" y="906.0" width="40.0" height="30.4" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
 <rect class="bt" x="126.4" y="850.0" width="40.0" height="56.0" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
