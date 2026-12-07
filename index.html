@@ -77,6 +77,7 @@
   .cellbox.on { background:var(--tint); }
   .cellbox.on .it { background:#fff; }
   .it.me, .cellbox.on .it.me { background:var(--point); color:#fff; }
+  .inote { margin:-6px 0 14px; padding:9px 12px; background:var(--card); border-radius:10px; font-size:14.5px; line-height:1.45; } .inote b { margin-right:8px; font-size:12.5px; color:var(--muted); }
   .frontnote { font-size:13px; color:var(--muted); margin:10px 2px 0; }
 
   /* 배치도 */
@@ -154,7 +155,7 @@
   .mbar { display:grid; grid-template-columns:minmax(0,1fr) 150px auto; gap:10px; margin-bottom:14px; }
   .mbar input, .mbar select { height:46px; padding:0 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font-size:16px; min-width:0; }
   .mbar input:focus, .mbar select:focus { outline:0; border-color:var(--point); }
-  .mhead, .mrow { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.4fr) 76px 96px 64px; gap:8px; align-items:center; }
+  .mhead, .mrow { display:grid; grid-template-columns:minmax(0,2.1fr) minmax(0,.9fr) minmax(0,1.7fr) minmax(0,1.4fr) 76px 96px 64px; gap:8px; align-items:center; }
   .mhead { padding:0 12px 6px; font-size:13px; font-weight:700; color:var(--muted); }
   .mrow { padding:8px 12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; background:#fff; }
   .mrow.dirty { border-color:var(--point); background:var(--tint); }
@@ -173,7 +174,8 @@
     .mbar { grid-template-columns:minmax(0,1fr) auto; }
     .mbar input { grid-column:1 / -1; }
     .mhead { display:none; }
-    .mrow { grid-template-columns:repeat(3, minmax(0,1fr)); grid-template-areas:"name name name" "qty cab cab" "shelf col del"; }
+    .mrow { grid-template-columns:repeat(3, minmax(0,1fr)); grid-template-areas:"name name name" "qty note note" "cab cab cab" "shelf col del"; }
+    .mrow [data-f=note] { grid-area:note; }
     .mrow [data-f=name] { grid-area:name; } .mrow [data-f=qty] { grid-area:qty; } .mrow [data-f=cabinet] { grid-area:cab; }
     .mrow [data-f=shelf] { grid-area:shelf; } .mrow [data-f=col] { grid-area:col; } .mrow .mdel { grid-area:del; }
   }
@@ -246,6 +248,7 @@
   .pfront { flex:1; min-height:0; display:grid; gap:2.5mm; }
   .pshelf { min-height:0; }
   .pno { display:grid; place-items:center; font-size:13pt; font-weight:800; background:var(--ink); color:#fff; border-radius:3mm; text-align:center; }
+  .pno.rg { font-size:9.5pt; } .pno.c-0 { background:#F2C200; color:var(--ink); } .pno.c-1 { background:#2F9BE0; } .pno.c-3 { background:#2E9E62; } .pno.c-4 { background:#E8551F; } .pno.c-5 { background:#8E44AD; }
   .pno small { display:block; font-size:7.5pt; font-weight:600; margin-top:0.6mm; white-space:nowrap; }
   .pcell { min-height:0; overflow:hidden; border:0.5mm solid #F4AA8F; background:var(--tint); border-radius:3mm; padding:calc(2.6mm * var(--k)) 3mm; display:flex; flex-direction:column; justify-content:center; gap:calc(2.2mm * var(--k)); }
   .pcell.empty { background:#fff; border:0.4mm dashed var(--line); }
@@ -298,6 +301,7 @@
   .plist td.nm { font-weight:700; white-space:normal; } .plist td.nm small { display:block; font-weight:500; color:var(--muted); font-size:9pt; }
   .plist .n { width:11mm; color:var(--muted); } .plist .chk { width:13mm; text-align:center; }
   .plist td.chk i { display:inline-block; width:4mm; height:4mm; border:0.35mm solid var(--ink); border-radius:0.8mm; vertical-align:middle; }
+  .plist td.hm { white-space:normal; max-width:26mm; } .plist.rg td.nm { min-width:58mm; }
   .plist tr { break-inside:avoid; }
   .plist tbody.keep { break-inside:avoid; }            /* 장 묶음이 쪽 사이에서 갈라지지 않게 (20줄까지. 더 길면 종이가 많이 비어서 나눕니다) */
   .plist tr.pgrp { break-after:avoid; }
@@ -328,7 +332,7 @@
   .it.me.hzd::before { background:#fff; }
   .c-0 { border-left-color:#F2C200; } .c-1 { border-left-color:#2F9BE0; } .c-2 { border-left-color:#111318; } .c-3 { border-left-color:#2E9E62; } .c-4 { border-left-color:#E8551F; } .c-5 { border-left-color:#8E44AD; }
   /* 시약 관리 표: 엑셀 양식의 칸 순서 */
-  .rgcols, .mrow.rg { display:grid; grid-template-columns:112px minmax(0,2.2fr) minmax(0,1.7fr) 78px 64px minmax(0,1fr) 80px 80px 72px minmax(0,1.3fr) 58px; gap:6px; align-items:center; }
+  .rgcols, .mrow.rg { display:grid; grid-template-columns:104px minmax(0,2.1fr) minmax(0,1.5fr) 72px 58px minmax(0,.9fr) 74px 74px 62px minmax(0,1.5fr) minmax(0,1.1fr) 54px; gap:6px; align-items:center; }
   .rgcols { padding:0 9px 6px; font-size:12.5px; font-weight:700; color:var(--muted); }
   .mrow.rg { padding:5px 8px; margin-bottom:4px; border-radius:9px; }
   .mrow.rg input, .mrow.rg select { height:36px; padding:0 8px; font-size:14px; }
@@ -357,12 +361,12 @@
     .rgcols { display:none; }
     .mrow.rg { grid-template-columns:repeat(6, minmax(0,1fr)); }
     .mrow.rg > [data-f], .mrow.rg > .mdel { grid-area:auto; }
-    .mrow.rg > [data-f=name], .mrow.rg > [data-f=en], .mrow.rg > .mdel { grid-column:span 6; }
+    .mrow.rg > [data-f=name], .mrow.rg > [data-f=en], .mrow.rg > [data-f=note], .mrow.rg > .mdel { grid-column:span 6; }
     .mrow.rg > [data-f=category], .mrow.rg > [data-f=volume], .mrow.rg > [data-f=amount], .mrow.rg > [data-f=content], .mrow.rg > [data-f=limit_pct], .mrow.rg > [data-f=harm] { grid-column:span 2; }
     .mrow.rg > [data-f=maker], .mrow.rg > [data-f=cabinet] { grid-column:span 3; }
     /* 좁은 화면에서는 이름을 먼저, 그다음 성상·용량·수량, 제조회사·시약장, 함량·기준·유해 순서로 */
     .mrow.rg > [data-f=name] { order:1; } .mrow.rg > [data-f=en] { order:2; } .mrow.rg > [data-f=category] { order:3; } .mrow.rg > [data-f=volume] { order:4; } .mrow.rg > [data-f=amount] { order:5; }
-    .mrow.rg > [data-f=maker] { order:6; } .mrow.rg > [data-f=cabinet] { order:7; } .mrow.rg > [data-f=content] { order:8; } .mrow.rg > [data-f=limit_pct] { order:9; } .mrow.rg > [data-f=harm] { order:10; } .mrow.rg > .mdel { order:11; }
+    .mrow.rg > [data-f=maker] { order:6; } .mrow.rg > [data-f=cabinet] { order:7; } .mrow.rg > [data-f=content] { order:8; } .mrow.rg > [data-f=limit_pct] { order:9; } .mrow.rg > [data-f=harm] { order:10; } .mrow.rg > [data-f=note] { order:11; } .mrow.rg > .mdel { order:12; }
   }
   .lb { display:flex; flex-direction:column; gap:3px; min-width:0; font-size:11px; font-weight:700; color:var(--muted); }
   .l-name, .l-en { grid-column:span 4; } .l-cat, .l-hz, .l-amt, .l-tot, .l-col { grid-column:span 2; }
@@ -476,7 +480,7 @@
           <select id="mcab" aria-label="장으로 거르기"></select>
           <button class="btn" type="button" id="madd">+ 기자재 추가</button>
         </div>
-        <div class="mhead"><span>이름</span><span>수량</span><span>장</span><span>단</span><span>칸</span><span></span></div>
+        <div class="mhead"><span>이름</span><span>수량</span><span>비고</span><span>장</span><span>단</span><span>칸</span><span></span></div>
         <div id="mrows"></div>
         <p class="count" id="mcount" aria-live="polite"></p>
         <div class="savebar" id="savebar" hidden>
@@ -699,7 +703,7 @@ function search(q) {
   if (!k) return [];
   const hit = (name, aliases = []) => [name, ...aliases].some(t => norm(t).includes(k));
   const out = [];
-  D.items.forEach(it => { if (hit(it.name, it.aliases)) out.push({ name: it.name, sub: it.qty, target: it.cabinet, loc: where(it).replace(' 칸', ''), item: it }); });
+  D.items.forEach(it => { if (hit(it.name, it.aliases)) out.push({ name: it.name, sub: [it.qty, it.note].filter(Boolean).join(' · '), target: it.cabinet, loc: where(it).replace(' 칸', ''), item: it }); });
   // '안전'으로 검색하면 안전 장비가 모두 나오게
   D.safety.forEach(s => { if (hit(s.name, [...(s.aliases || []), '안전 장비'])) out.push({ name: s.name, sub: '안전 장비', target: s.id, loc: s.where }); });
   D.cabinets.forEach(c => { if (!c.locked && hit(c.name)) out.push({ name: c.name, sub: c.locked ? '잠금' : c.theme, target: c.id, loc: '위치 보기' }); });
@@ -768,14 +772,14 @@ function panelHTML(results) {
   if (s) return back + `<div class="detail"><div class="found">${esc(s.name)} · ${esc(s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 테두리로 표시된 곳에 있습니다</p></div>`;
 
   if (c) {
-    const found = state.item ? `<div class="found">${esc(state.item.kind === 'reagent' ? rgFull(state.item) : state.item.name)} → ${esc(where(state.item))}</div>` : '';
+    const found = state.item ? `<div class="found">${esc(state.item.kind === 'reagent' ? rgFull(state.item) : state.item.name)} → ${esc(where(state.item))}</div>` + (state.item.kind !== 'reagent' && state.item.note ? `<p class="inote"><b>비고</b>${esc(state.item.note)}</p>` : '') : '';
     // 로그인한 선생님에게는 관리 탭으로 가는 버튼을 보여 줍니다
     const edit = auth.user && state.item ? `<button class="editbtn" type="button" data-manage>관리에서 고치기</button>` : '';
     // 시약이면 영문 이름, 분류, 위험도, 남은 양을 함께 보여 줍니다
     // 시약이면 엑셀 양식의 내용을 그대로 보여 줍니다
     const it = state.item, dd = (t, v) => `<div><dt>${t}</dt><dd>${esc(v || '-')}</dd></div>`;
     const info = !(it && it.kind === 'reagent') ? '' : `<dl class="rinfo">` + dd('영문명', it.en) + dd('성상', CAT_NAME[it.category]) + dd('용량', it.volume) + dd('수량', it.qty) +
-      dd('제조회사', it.maker) + dd('보유함량(%)', it.content) + dd('유해기준(%)', it.limit_pct) + `<div><dt>유해</dt><dd>${it.harm ? '<i class="hz h3"></i>' + esc(it.harm) : '-'}</dd></div></dl>`;
+      dd('제조회사', it.maker) + dd('보유함량(%)', it.content) + dd('유해기준(%)', it.limit_pct) + `<div><dt>유해</dt><dd>${it.harm ? '<i class="hz h3"></i>' + esc(it.harm) : '-'}</dd></div>` + (it.note ? `<div class="wide"><dt>비고</dt><dd>${esc(it.note)}</dd></div>` : '') + `</dl>`;
     const others = D.reagents.filter(r => r.cabinet === c.id).length;
     const body = it && it.kind === 'reagent' ? info + `<button class="editbtn" type="button" data-allcab>이 시약장의 시약 모두 보기 (${others}종)</button>` : info + frontHTML(c);
     return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '') + (c.parts ? ' · ' + c.parts.map(([n, k]) => `${n} ${k}단`).join(', ') : '')}</p>${body}</div>`;
@@ -920,8 +924,8 @@ async function restoreLogin() {
    바뀐 것은 모았다가 한꺼번에 저장합니다. 저장은 서버(lab_items_save, lab_reagents_save 함수)가 합니다. */
 let view = 'find';        // find(찾기) | manage(관리)
 const KIND = {
-  item:    { label: '기자재', fields: ['name', 'qty', 'cabinet', 'shelf', 'col'], cabs: D.cabinets.filter(c => !c.locked), save: 'lab_items_save', list: () => D.items },
-  reagent: { label: '시약', fields: ['name', 'en', 'category', 'volume', 'amount', 'maker', 'content', 'limit_pct', 'harm', 'cabinet'], cabs: D.cabinets.filter(c => c.locked), save: 'lab_reagents_save', list: () => D.reagents }
+  item:    { label: '기자재', fields: ['name', 'qty', 'note', 'cabinet', 'shelf', 'col'], cabs: D.cabinets.filter(c => !c.locked), save: 'lab_items_save', list: () => D.items },
+  reagent: { label: '시약', fields: ['name', 'en', 'category', 'volume', 'amount', 'maker', 'content', 'limit_pct', 'harm', 'note', 'cabinet'], cabs: D.cabinets.filter(c => c.locked), save: 'lab_reagents_save', list: () => D.reagents }
 };
 const K = () => KIND[kind];
 // 고치는 중인 내용은 기자재와 시약을 따로 둡니다. rows: 목록, cab: 고른 장, pick: 고른 줄
@@ -931,11 +935,11 @@ const escAttr = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<
 const opts = (n, cur, label) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === cur ? ' selected' : ''}>${label(i + 1)}</option>`).join('');
 const sel = (f, label, options, cur, off) => `<select data-f="${f}" aria-label="${label}"${off}>` + options.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${escAttr(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`; }).join('') + `</select>`;
 const draftOf = it => kind === 'reagent'
-  ? { id: it.id, name: it.name, en: it.en, category: it.category, volume: it.volume || '', amount: it.amount ?? '', maker: it.maker || '', content: it.content || '', limit_pct: it.limit_pct || '', harm: it.harm || '', cabinet: it.cabinet, shelf: it.shelf, col: it.col, del: false }
-  : { id: it.id, name: it.name, qty: it.qty || '', cabinet: it.cabinet, shelf: it.shelf, col: it.col, del: false };
+  ? { id: it.id, name: it.name, en: it.en, category: it.category, volume: it.volume || '', amount: it.amount ?? '', maker: it.maker || '', content: it.content || '', limit_pct: it.limit_pct || '', harm: it.harm || '', note: it.note || '', cabinet: it.cabinet, shelf: it.shelf, col: it.col, del: false }
+  : { id: it.id, name: it.name, qty: it.qty || '', note: it.note || '', cabinet: it.cabinet, shelf: it.shelf, col: it.col, del: false };
 const newRow = (cabinet, shelf, col) => kind === 'reagent'
-  ? { id: null, name: '', en: '', category: manage.cat || '무기', volume: '', amount: '', maker: '', content: '', limit_pct: '', harm: '', cabinet: (D.reagentHome || {})[manage.cat || '무기'] || cabinet, shelf: 1, col: 1, del: false }
-  : { id: null, name: '', qty: '', cabinet, shelf, col, del: false };
+  ? { id: null, name: '', en: '', category: manage.cat || '무기', volume: '', amount: '', maker: '', content: '', limit_pct: '', harm: '', note: '', cabinet: (D.reagentHome || {})[manage.cat || '무기'] || cabinet, shelf: 1, col: 1, del: false }
+  : { id: null, name: '', qty: '', note: '', cabinet, shelf, col, del: false };
 const rowQty = r => kind === 'reagent' ? amountText(r) : r.qty;
 const resetDraft = () => { manage.pick = null; manage.rows = K().list().map(draftOf); };
 const isDirty = r => {
@@ -953,13 +957,14 @@ function rowHTML(r, k) {
   const del = `<button type="button" class="mdel" data-del>${r.del ? '되살리기' : '삭제'}</button>`;
   if (kind !== 'reagent') return `<div class="${cls}" data-k="${k}">` +
     `<input data-f="name" aria-label="이름" maxlength="60" placeholder="기자재 이름" value="${escAttr(r.name)}"${off}>` +
-    `<input data-f="qty" aria-label="수량" maxlength="20" placeholder="수량" value="${escAttr(r.qty)}"${off}>` + cabSel + shelfSel + colSel + del + `</div>`;
+    `<input data-f="qty" aria-label="수량" maxlength="20" placeholder="수량" value="${escAttr(r.qty)}"${off}>` +
+    `<input data-f="note" aria-label="비고" maxlength="200" placeholder="비고 (크기별 수량, 입고 기록 등)" value="${escAttr(r.note)}"${off}>` + cabSel + shelfSel + colSel + del + `</div>`;
   // 시약은 학교에서 쓰는 엑셀 양식의 칸 순서 그대로 한 줄에 하나씩
   const inp = (f, ph, v, max, extra = '') => `<input data-f="${f}" aria-label="${ph}" placeholder="${ph}" maxlength="${max}" value="${escAttr(v)}"${extra}${off}>`;
   return `<div class="${cls}" data-k="${k}">` + sel('category', '성상', CATS.map(x => [x, CAT_NAME[x]]), r.category, off) +
     inp('name', '시약명', r.name, 60) + inp('en', '영문명', r.en, 80) + inp('volume', '용량', r.volume, 20) +
     inp('amount', '수량', r.amount, 8, ' type="number" inputmode="decimal" min="0" step="any"') + inp('maker', '제조회사', r.maker, 30) +
-    inp('content', '보유함량', r.content, 20) + inp('limit_pct', '유해기준', r.limit_pct, 20) + inp('harm', '유해', r.harm, 30) + cabSel + del + `</div>`;
+    inp('content', '보유함량', r.content, 20) + inp('limit_pct', '유해기준', r.limit_pct, 20) + inp('harm', '유해', r.harm, 30) + inp('note', '비고', r.note, 200) + cabSel + del + `</div>`;
 }
 // 고른 장을 정면에서 본 모습: 칸마다 든 것. 눌러서 고르고, 다른 칸을 눌러 옮깁니다
 function mfrontHTML() {
@@ -1003,7 +1008,7 @@ function renderManage() {
     const body = CATS.filter(cat => !manage.cat || cat === manage.cat).map(cat => { const g = manage.rows.map((r, i) => [r, i]).filter(([r]) => r.category === cat && show(r));
       const open = !!k || manage.cat === cat || !manage.closed.has(cat);   // 거르는 중이거나 탭으로 고른 성상은 늘 펼칩니다
       return g.length ? `<button type="button" class="rgsec c-${CATS.indexOf(cat)}" data-sec="${cat}" aria-expanded="${open}">${CAT_NAME[cat]}<span>${g.length}종</span></button>` + (open ? g.map(([r, i]) => rowHTML(r, i)).join('') : '') : ''; }).join('');
-    const cols = `<div class="rgcols" aria-hidden="true"><span>성상</span><span>시약명</span><span>영문명</span><span>용량</span><span>수량</span><span>제조회사</span><span>보유함량(%)</span><span>유해기준(%)</span><span>유해</span><span>시약장</span><span></span></div>`;
+    const cols = `<div class="rgcols" aria-hidden="true"><span>성상</span><span>시약명</span><span>영문명</span><span>용량</span><span>수량</span><span>제조회사</span><span>보유함량(%)</span><span>유해기준(%)</span><span>유해</span><span>비고</span><span>시약장</span><span></span></div>`;
     html = tabs + (body ? cols + body : `<div class="hint"><b>맞는 시약이 없습니다.</b><br>'+ 시약 추가'를 누르면 새 줄이 생깁니다.</div>`);
   } else html = manage.rows.map((r, i) => show(r) ? rowHTML(r, i) : '').join('');
   $('mrows').innerHTML = html || `<div class="hint"><b>${manage.cab && !k ? '이 장은 비어 있습니다.' : '맞는 것이 없습니다.'}</b><br>${manage.cab && !k ? '정면 모습의 빈 칸을 누르면 그 칸에 추가할 수 있습니다.' : '거르는 말을 지우면 전체 목록이 보입니다.'}</div>`;
@@ -1060,6 +1065,14 @@ $('tabs').addEventListener('click', e => {
   else if (m) setView(m.dataset.mode);
 });
 $('mq').addEventListener('input', e => { manage.q = e.target.value.trim(); renderManage(); });
+// 시약 관리: 글 넣는 칸에서 ↑ ↓ Enter를 누르면 같은 칸의 윗줄, 아랫줄로 옮깁니다 (엑셀처럼)
+$('mrows').addEventListener('keydown', e => {
+  if (kind !== 'reagent' || e.target.tagName !== 'INPUT' || e.isComposing || !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+  const rows = [...$('mrows').querySelectorAll('.mrow')], at = rows.indexOf(e.target.closest('.mrow'));
+  const to = rows[at + (e.key === 'ArrowUp' ? -1 : 1)], cell = to && to.querySelector(`[data-f="${e.target.dataset.f}"]`);
+  e.preventDefault();   // 수량 칸에서 숫자가 바뀌지 않게
+  if (cell && !cell.disabled) { cell.focus(); cell.select(); }
+});
 // 시약 관리: 성상 탭을 누르면 그 성상만, 묶음 제목을 누르면 접고 폅니다
 $('mrows').addEventListener('click', e => {
   const tab = e.target.closest('[data-rtab]'), sec = e.target.closest('[data-sec]');
@@ -1114,8 +1127,8 @@ $('msave').addEventListener('click', async () => {
   const dirty = manage.rows.filter(isDirty), warn = t => { $('saveMsg').textContent = t; $('saveMsg').classList.add('warn'); };
   if (dirty.some(r => !r.del && !r.name.trim())) { warn('이름이 비어 있는 줄이 있습니다'); return; }
   const changes = dirty.map(r => r.del ? { id: r.id, delete: true } : kind === 'reagent'
-    ? { id: r.id, name_ko: r.name.trim(), name_en: (r.en || '').trim(), category: r.category, volume: r.volume, amount: String(r.amount ?? ''), maker: r.maker, content: r.content, limit_pct: r.limit_pct, harm: r.harm, cabinet: r.cabinet, shelf: r.shelf, col: r.col }
-    : { id: r.id, name: r.name.trim(), qty: r.qty.trim(), cabinet: r.cabinet, shelf: r.shelf, col: r.col });
+    ? { id: r.id, name_ko: r.name.trim(), name_en: (r.en || '').trim(), category: r.category, volume: r.volume, amount: String(r.amount ?? ''), maker: r.maker, content: r.content, limit_pct: r.limit_pct, harm: r.harm, note: (r.note || '').trim(), cabinet: r.cabinet, shelf: r.shelf, col: r.col }
+    : { id: r.id, name: r.name.trim(), qty: r.qty.trim(), note: (r.note || '').trim(), cabinet: r.cabinet, shelf: r.shelf, col: r.col });
   $('msave').disabled = true;
   try {
     const r = await call(K().save, { p_token: auth.token, p_changes: changes });
@@ -1385,12 +1398,12 @@ function saveCsv(name, head, rows) {
 }
 const cabName = id => (cabById[id] || {}).name || '';
 const DL = {
-  item: { label: '기자재', table: 'lab_items', cols: 'id, name, qty, cabinet, shelf, col, aliases',
-    head: ['번호', '이름', '수량', '장', '장 이름', '단', '칸', '다른 이름'],
-    row: r => [r.id, r.name, r.qty, r.cabinet, cabName(r.cabinet), r.shelf, r.col, (r.aliases || []).join(' / ')] },
+  item: { label: '기자재', table: 'lab_items', cols: 'id, name, qty, note, cabinet, shelf, col, aliases',
+    head: ['번호', '이름', '수량', '비고', '장', '장 이름', '단', '칸', '다른 이름'],
+    row: r => [r.id, r.name, r.qty, r.note, r.cabinet, cabName(r.cabinet), r.shelf, r.col, (r.aliases || []).join(' / ')] },
   reagent: { label: '시약', table: 'lab_reagents', cols: 'id, name_ko, name_en, category, hazard, amount, total, unit, cabinet, shelf, col',
-    head: ['번호', '성상', '시약명', '영문명', '용량', '수량', '제조회사', '보유함량(%)', '유해기준(%)', '유해', '장', '장 이름'],
-    row: r => [r.id, CAT_NAME[r.category] || r.category, r.name_ko, r.name_en, r.volume, r.amount, r.maker, r.content, r.limit_pct, r.harm, r.cabinet, cabName(r.cabinet)] },
+    head: ['번호', '성상', '시약명', '영문명', '용량', '수량', '제조회사', '보유함량(%)', '유해기준(%)', '유해', '비고', '장', '장 이름'],
+    row: r => [r.id, CAT_NAME[r.category] || r.category, r.name_ko, r.name_en, r.volume, r.amount, r.maker, r.content, r.limit_pct, r.harm, r.note, r.cabinet, cabName(r.cabinet)] },
   reserve: { label: '예약', table: 'lab_reservations', cols: 'id, room_id, day, slot, name, title',
     head: ['번호', '실험실 번호', '실험실', '날짜', '교시', '이름', '내용'] }
 };
@@ -1443,7 +1456,14 @@ function qrSvg(text) {
 // 장 안내판 한 장. from~to단만 그립니다 (한 장에 다 안 들어갈 때 나눠 찍으려고)
 function sheetHTML(c, list, from, to, part, qr) {
   let rows = '', weights = [];
-  for (let sh = from; sh <= to; sh++) {
+  if (c.locked) CATS.forEach((k, i) => {   // 시약장은 단 대신 성상별로 묶습니다
+    const its = list.filter(it => it.cabinet === c.id && it.category === k), lots = its.length > 6;
+    if (!its.length) return;
+    rows += `<div class="pshelf" style="--cols:1"><div class="pno rg c-${i}"><span>${['산성', '염기성', '무기', '유기', '인화성', '유독'][i]}</span></div><div class="pcell many${lots ? ' lots' : ''}"><div class="pcnt">${its.length}종</div>` +
+      its.map(it => `<div class="pit"><b>${pHz(it.hazard)}${esc(rgFull(it))}</b></div>`).join('') + `</div></div>`;
+    weights.push(Math.max(2.2, Math.ceil(its.length / (lots ? 3 : 1)) + 0.8));
+  });
+  else for (let sh = from; sh <= to; sh++) {
     let most = 1;
     rows += `<div class="pshelf" style="--cols:${nCols(c, sh)}"><div class="pno"><span>${shelfName(c, sh)}${partOf(c, sh) ? `<small>${partOf(c, sh)}</small>` : ''}</span></div>`;
     for (let k = 1; k <= nCols(c, sh); k++) {
@@ -1489,11 +1509,11 @@ function listHTML(which, list) {
   for (const c of cabs) {
     const its = list.filter(it => it.cabinet === c.id).sort((a, b) => a.shelf - b.shelf || a.col - b.col || CATS.indexOf(a.category) - CATS.indexOf(b.category));
     if (!its.length) continue;
-    body += `<tbody${its.length <= 20 ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(c.name)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
+    body += `<tbody${its.length <= (rg ? 6 : 20) ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(c.name)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
       const loc = spot(c, it.shelf, it.col) || '-';
       return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${CAT_NAME[it.category]}</td><td>${esc(it.volume || '-')}</td>` +
-                  `<td>${esc(it.qty || '-')}</td><td>${esc(it.maker || '-')}</td><td>${it.harm ? pHz('높음') + esc(it.harm) : ''}</td><td class="chk"><i></i></td></tr>`
-                : `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}</td><td>${esc(it.qty || '')}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`;
+                  `<td>${esc(it.qty || '-')}</td><td>${esc(it.maker || '-')}</td><td${(it.harm || '').length > 6 ? ' class="hm"' : ''}>${it.harm ? pHz('높음') + esc(it.harm) : ''}</td><td class="chk"><i></i></td></tr>`
+                : `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</td><td>${esc(it.qty || '')}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`;
     }).join('') + `</tbody>`;
   }
   const head = rg ? '<th class="n">번호</th><th>시약명</th><th>성상</th><th>용량</th><th>수량</th><th>제조회사</th><th>유해</th><th class="chk">확인</th>'
@@ -1555,7 +1575,7 @@ document.querySelector('#setupView').addEventListener('click', async e => {
     const pick = what === 'sheet' ? (cabById[$('prCab').value] ? [cabById[$('prCab').value]] : D.cabinets) : [];
     const needItems = what === 'item' || pick.some(c => !c.locked), needReagents = what === 'reagent' || pick.some(c => c.locked);
     const [a, r, qr] = await Promise.all([
-      needItems ? readAll('lab_items', 'id, name, cabinet, shelf, col, qty') : [],
+      needItems ? readAll('lab_items', 'id, name, cabinet, shelf, col, qty, note') : [],
       needReagents ? fetchReagents() : [],
       what === 'sheet' ? qrSvg(pageUrl()) : '']);
     const items = a.filter(placed), reagents = r.filter(placed).map(x => ({ ...x, name: x.name_ko, en: x.name_en || '', qty: amountText(x) }));
@@ -1580,11 +1600,11 @@ async function loadItems() {
   try {
     if (!db) throw new Error('Supabase를 불러오지 못했습니다');
     // 기자재는 누구나 읽습니다 (1000줄이 넘어도 끝까지 읽습니다). 시약은 로그인한 선생님만 읽습니다
-    const [a, b] = await Promise.all([readAll('lab_items', 'id, name, cabinet, shelf, col, qty, aliases'), fetchReagents()]);
+    const [a, b] = await Promise.all([readAll('lab_items', 'id, name, cabinet, shelf, col, qty, note, aliases'), fetchReagents()]);
     if (seq !== loadSeq) return;
     // 배치도에 없는 장이나 칸을 가리키는 줄은 건너뜁니다
     const placed = r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= nCols(c, r.shelf); };
-    D.items = a.filter(placed).map(r => ({ ...r, kind: 'item', qty: r.qty || '', aliases: r.aliases || [] }));
+    D.items = a.filter(placed).map(r => ({ ...r, kind: 'item', qty: r.qty || '', note: r.note || '', aliases: r.aliases || [] }));
     D.reagents = b.filter(placed).map(r => ({ ...r, kind: 'reagent', name: r.name_ko, en: r.name_en || '', qty: amountText(r) }));
     loadState = 'ok';
   } catch (err) { console.error(err); if (seq !== loadSeq) return; loadState = 'error'; }
