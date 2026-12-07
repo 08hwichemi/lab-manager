@@ -197,6 +197,21 @@
   .mode.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(17,19,24,.18); }
   /* 설정: 로그인한 선생님에게만 보입니다 */
   .sgrid { display:grid; gap:16px; max-width:760px; }
+  /* 넓은 화면의 설정: 왼쪽에 설정 칸, 오른쪽에 미리보기 자리 */
+  #pvSlot { display:none; }
+  @media (min-width:1000px) {
+    .slayout { display:grid; grid-template-columns:420px minmax(0,1fr); gap:20px; align-items:start; }
+    .slayout .sgrid { max-width:none; }
+    .slayout .acform { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .slayout .acform .btn { grid-column:1 / -1; }
+    #pvSlot { display:flex; flex-direction:column; position:sticky; top:16px; height:calc(100vh - 32px); min-height:420px; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#E9EBEE; }
+    .pvhead { flex:none; display:flex; align-items:center; gap:10px; padding:10px 12px 10px 16px; background:#fff; border-bottom:1px solid var(--line); }
+    .pvhead b { flex:1; min-width:0; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pvhead .btn { height:38px; padding:0 16px; }
+    #pvsBody { flex:1; min-height:0; overflow:auto; padding:14px 12px 30px; }
+    .pvempty { margin:18vh auto 0; max-width:300px; text-align:center; font-size:15px; line-height:1.6; color:var(--muted); } .pvempty b { display:block; margin-bottom:6px; font-size:17px; color:var(--ink); }
+    #pvsBody #printArea { position:static; width:auto; }
+    #pvsBody #printArea > * { zoom:var(--pz, 1); margin:0 auto 14px; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.16); }
+  }
   .scard { border:1px solid var(--line); border-radius:16px; padding:18px; min-width:0; }
   .scard h2 { margin:0 0 4px; font-size:19px; }
   .scard .sdesc { margin:0 0 14px; font-size:15px; line-height:1.55; color:var(--muted); }
@@ -542,10 +557,11 @@
 
   <!-- 설정: 로그인한 선생님에게만 보입니다. 선생님 계정은 관리자에게만 보입니다 -->
   <section id="setupView" hidden>
+    <div class="slayout">
     <div class="sgrid">
       <section class="scard">
         <h2>출력물</h2>
-        <p class="sdesc">장 문에 붙이는 안내판, 점검용 목록, 한 주 예약 현황을 A4로 인쇄합니다. 누르면 화면에서 먼저 보여 주고, '인쇄'를 누르면 인쇄 창이 열립니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.</p>
+        <p class="sdesc">장 문에 붙이는 안내판, 점검용 목록, 한 주 예약 현황을 A4로 인쇄합니다. 먼저 미리보기로 보여 주고, '인쇄'를 누르면 인쇄 창이 열립니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.</p>
         <div class="prow">
           <b>장 안내판</b>
           <select id="prCab" aria-label="인쇄할 장"></select>
@@ -591,6 +607,12 @@
         <p class="sdesc" id="myInfo"></p>
         <button class="btn" type="button" data-pw>비밀번호 바꾸기</button>
       </section>
+    </div>
+    <!-- 넓은 화면에서 미리보기가 뜨는 자리 -->
+    <aside id="pvSlot" aria-label="미리보기">
+      <div class="pvhead"><b id="pvsTitle">미리보기</b><button class="btn primary" type="button" id="pvsPrint" hidden>인쇄</button></div>
+      <div id="pvsBody"><p class="pvempty" id="pvEmpty"><b>여기에 미리보기가 뜹니다</b>왼쪽에서 장을 고르거나 목록, 예약 현황을 누르세요.</p></div>
+    </aside>
     </div>
   </section>
 </div>
@@ -1375,7 +1397,7 @@ function openSetup() {
 }
 function closeSetup() {
   if (!ST.on) return;
-  ST.on = false; $('setupView').hidden = true; $('modes').hidden = !auth.user;
+  ST.on = false; if (inSlot()) closePreview(); $('setupView').hidden = true; $('modes').hidden = !auth.user;
 }
 // 서버가 돌려준 결과를 처리합니다. 잘 됐으면 목록을 새로 읽습니다
 async function accountCall(fn, args, errEl) {
@@ -1596,23 +1618,51 @@ function listHTML(which, list) {
 }
 
 // 미리보기: 만든 종이를 화면에서 먼저 봅니다. '인쇄'를 누르면 인쇄 창이 열리고, 인쇄 창을 닫으면 미리보기로 돌아옵니다
-const fitPreview = () => $('printArea').style.setProperty('--pz', Math.min(1, (window.innerWidth - 24) / 794).toFixed(3));   // 좁은 화면에서는 종이를 줄여서
-function openPreview(title) {
-  $('printArea').removeAttribute('aria-hidden');
-  $('pvTitle').textContent = '미리보기 · ' + title; $('pvBar').hidden = false;
-  document.body.classList.add('previewing'); fitPreview();
-  $('printArea').scrollTop = 0; $('pvPrint').focus();
+// 넓은 화면의 설정에서는 옆의 미리보기 자리에, 그 밖(좁은 화면, 예약 화면)에서는 화면 가득 띄웁니다
+const sidePreview = () => !$('setupView').hidden && window.matchMedia('(min-width:1000px)').matches;
+const inSlot = () => $('printArea').parentNode === $('pvsBody');
+// 자리에 맞게 종이를 줄입니다. 옆 미리보기에서 안내판과 예약 현황은 한 장이 한눈에 들어오게 높이에도 맞춥니다 (길게 이어지는 목록은 너비에만)
+function fitPreview() {
+  const area = $('printArea'), slot = inSlot(), first = area.firstElementChild;
+  const byW = ((slot ? $('pvsBody').clientWidth : window.innerWidth) - 24) / 794;
+  const byH = slot && first && !first.classList.contains('plist') ? Math.max(0.45, ($('pvsBody').clientHeight - 30) / 1123) : 1;
+  area.style.setProperty('--pz', Math.min(1, byW, byH).toFixed(3));
 }
-const printDone = () => { document.body.classList.remove('printing'); const st = $('pPage'); if (st) st.remove(); };
-function closePreview() { printDone(); document.body.classList.remove('previewing'); $('pvBar').hidden = true; $('printArea').innerHTML = ''; $('printArea').setAttribute('aria-hidden', 'true'); }
-$('pvPrint').addEventListener('click', () => {
+function openPreview(title) {
+  const area = $('printArea'); area.removeAttribute('aria-hidden');
+  if (sidePreview()) {
+    $('pvEmpty').hidden = true; $('pvsBody').appendChild(area); $('pvsTitle').textContent = '미리보기 · ' + title; $('pvsPrint').hidden = false;
+    fitPreview(); $('pvsBody').scrollTop = 0;
+  } else {
+    $('pvTitle').textContent = '미리보기 · ' + title; $('pvBar').hidden = false;
+    document.body.classList.add('previewing'); fitPreview(); area.scrollTop = 0; $('pvPrint').focus();
+  }
+}
+// 인쇄할 때는 종이를 원래 자리(본문 바로 아래)로 꺼냈다가, 인쇄 창이 닫히면 미리보기 자리로 되돌립니다
+let backToSlot = false;
+function doPrint() {
+  backToSlot = inSlot(); if (backToSlot) document.body.appendChild($('printArea'));
   document.body.classList.add('printing');
   document.head.insertAdjacentHTML('beforeend', '<style id="pPage">@page { size:A4; margin:0; }</style>');   // 브라우저가 찍는 머리글과 바닥글을 없앱니다
   window.print();
-});
+}
+const printDone = () => {
+  document.body.classList.remove('printing'); const st = $('pPage'); if (st) st.remove();
+  if (backToSlot) { backToSlot = false; $('pvsBody').appendChild($('printArea')); fitPreview(); }
+};
+function closePreview() {
+  backToSlot = false; printDone(); document.body.classList.remove('previewing'); $('pvBar').hidden = true;
+  const area = $('printArea'); if (inSlot()) document.body.appendChild(area);
+  area.innerHTML = ''; area.setAttribute('aria-hidden', 'true');
+  $('pvEmpty').hidden = false; $('pvsTitle').textContent = '미리보기'; $('pvsPrint').hidden = true;
+}
+$('pvPrint').addEventListener('click', doPrint); $('pvsPrint').addEventListener('click', doPrint);
 $('pvClose').addEventListener('click', closePreview);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('previewing')) closePreview(); });
-window.addEventListener('resize', () => { if (document.body.classList.contains('previewing')) fitPreview(); });
+window.addEventListener('resize', () => { if (document.body.classList.contains('previewing') || inSlot()) fitPreview(); });
+// 옆에 띄우는 화면에서는 장이나 주를 고르면 바로 미리보기를 바꿉니다
+$('prCab').addEventListener('change', () => { if (sidePreview()) document.querySelector('[data-print="sheet"]').click(); });
+$('prWeek').addEventListener('change', () => { if (sidePreview()) document.querySelector('[data-print="reserve"]').click(); });
 window.addEventListener('afterprint', printDone);
 
 // 예약 현황 한 장: 실험실 하나의 월~금, 교시마다 예약한 사람과 내용
@@ -1641,6 +1691,7 @@ async function printWeek(week, roomId, msg) {
       db.from('lab_reservations').select('id, room_id, day, slot, name, title').gte('day', ymd(week)).lte('day', ymd(addDays(week, 4))),
       qrSvg(pageUrl())]);
     if (q.error) throw q.error;
+    if (inSlot()) document.body.appendChild($('printArea'));
     $('printArea').innerHTML = rooms.map(r => weekHTML(r, week, q.data.filter(x => x.room_id === r.id), qr)).join('');
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     msg.textContent = '';
@@ -1655,6 +1706,7 @@ document.querySelector('#setupView').addEventListener('click', async e => {
   const btns = [...document.querySelectorAll('[data-print]')]; btns.forEach(x => { x.disabled = true; });
   msg.textContent = '인쇄할 자료를 읽는 중입니다';
   try {
+    if (inSlot()) document.body.appendChild(area);   // 실제 크기에서 칸에 맞춘 뒤에 미리보기 자리로 옮깁니다
     const placed = r => { const c = cabById[r.cabinet]; return c && r.shelf <= c.shelves && r.col <= nCols(c, r.shelf); };
     const pick = what === 'sheet' ? (cabById[$('prCab').value] ? [cabById[$('prCab').value]] : D.cabinets) : [];
     const needItems = what === 'item' || pick.some(c => !c.locked), needReagents = what === 'reagent' || pick.some(c => c.locked);
