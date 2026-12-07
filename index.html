@@ -291,6 +291,7 @@
     body.printing #printArea > * { zoom:1 !important; margin:0 !important; box-shadow:none !important; }
     body.printing > *:not(#printArea) { display:none !important; }
     body.printing #printArea { position:static; width:auto; }
+    body.printing #printArea .plist { width:auto; max-width:210mm; }   /* 인쇄 창에서 여백을 따로 정해도 좌우가 같게 */
   }
   .psheet { --k:1; width:210mm; height:296mm; padding:14mm 15mm 12mm; display:flex; flex-direction:column; overflow:hidden; break-after:page; }
   .phead { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6mm; }
@@ -363,13 +364,16 @@
   .plist td.nm { font-weight:700; white-space:normal; } .plist td.nm small { display:block; font-weight:500; color:var(--muted); font-size:9pt; }
   .plist .n { width:11mm; color:var(--muted); } .plist .chk { width:13mm; text-align:center; }
   .plist td.chk i { display:inline-block; width:4mm; height:4mm; border:0.35mm solid var(--ink); border-radius:0.8mm; vertical-align:middle; }
-  .plist td.hm { white-space:normal; max-width:26mm; } .plist.rg td.nm { min-width:58mm; }
+  .plist.rg table { table-layout:fixed; font-size:10pt; }   /* 시약 목록: 칸 너비를 정해 두어 표가 종이 밖으로 나가지 않게 */
+  .plist.rg th, .plist.rg td { white-space:normal; overflow-wrap:anywhere; }
+  .plist.rg th { font-size:9pt; line-height:1.2; vertical-align:bottom; padding:1.4mm 1.5mm; }
+  .plist.rg td.nm small { font-size:8.5pt; }
   .plist tr { break-inside:avoid; }
   .plist tbody.keep { break-inside:avoid; }            /* 장 묶음이 쪽 사이에서 갈라지지 않게 (20줄까지. 더 길면 종이가 많이 비어서 나눕니다) */
   .plist tr.pgrp { break-after:avoid; }
   .plist tr.pgrp td { background:var(--tint); font-weight:800; font-size:11pt; padding:1.5mm 2mm; border-bottom:0; }
   .plist tr.pgrp span { font-weight:600; color:var(--muted); font-size:9.5pt; margin-left:2mm; }
-  .plist.rg td { padding:0.95mm 2mm; }
+  .plist.rg td { padding:0.95mm 1.5mm; }
   .plist td.plfoot { font-size:9.5pt; color:var(--muted); font-weight:600; padding:3mm 0 0; border:0; line-height:1.5; white-space:normal; }
   /* 시약 */
   .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
@@ -1685,25 +1689,26 @@ function addSheets(area, c, list, from, to, qr) {
 }
 
 // 목록 한 묶음: 주어진 장들에 든 것을 장별로 적습니다
+const PCAT = { 산: '산성', 염기: '염기성', 무기: '무기', 유기: '유기', 인화물: '인화성', 유독: '유독' };   // 인쇄물의 좁은 칸에 맞춘 성상 이름
 function listSection(which, list, cabs, title) {
-  const rg = which === 'reagent', span = rg ? 8 : 5;
+  const rg = which === 'reagent', span = rg ? 10 : 5;
   let body = '', n = 0;
   for (const c of cabs) {
     const its = list.filter(it => it.cabinet === c.id).sort((a, b) => a.shelf - b.shelf || a.col - b.col || CATS.indexOf(a.category) - CATS.indexOf(b.category));
     if (!its.length) continue;
     body += `<tbody${its.length <= (rg ? 6 : 20) ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(rg ? c.name : c.label)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
       const loc = spot(c, it.shelf, it.col) || '-';
-      return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${CAT_NAME[it.category]}</td><td>${esc(it.volume || '-')}</td>` +
-                  `<td>${esc(it.qty || '-')}</td><td>${esc(it.maker || '-')}</td><td${(it.harm || '').length > 6 ? ' class="hm"' : ''}>${it.harm ? pHz('높음') + esc(it.harm) : ''}</td><td class="chk"><i></i></td></tr>`
+      return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${PCAT[it.category] || ''}</td><td>${esc(it.volume || '-')}</td>` +
+                  `<td>${esc(it.qty || '-')}</td><td>${esc(it.maker || '-')}</td><td>${esc(it.content || '-')}</td><td>${esc(it.limit_pct || '-')}</td><td>${it.harm ? pHz('높음') + esc(it.harm) : ''}</td><td class="chk"><i></i></td></tr>`
                 : `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</td><td>${esc(it.qty || '')}</td><td>${loc}</td><td class="chk"><i></i></td></tr>`;
     }).join('') + `</tbody>`;
   }
-  const head = rg ? '<th class="n">번호</th><th>시약명</th><th>성상</th><th>용량</th><th>수량</th><th>제조회사</th><th>유해</th><th class="chk">확인</th>'
+  const head = rg ? '<th class="n">번호</th><th>시약명</th><th>성상</th><th>용량</th><th>수량</th><th>제조회사</th><th>보유함량<br>(%)</th><th>유해기준<br>(%)</th><th>유해</th><th class="chk">확인</th>'
                   : '<th class="n">번호</th><th>이름</th><th>수량</th><th>위치</th><th class="chk">확인</th>';
   if (!n) return '';
   return `<section class="plist${rg ? ' rg' : ''}"><div class="phead"><div><span class="ppill">${esc(D.name)}</span><h1>${esc(title)}</h1>` +
     `<p class="ptheme">${rg ? '시약장' : '장'} ${cabs.length}개 · ${rg ? '시약' : '기자재'} ${n}종</p></div></div>` +
-    `<table><thead><tr class="pgap"><td colspan="${span}"></td></tr><tr>${head}</tr></thead>` +
+    `<table>${rg ? '<colgroup>' + [9, 0, 14, 14, 10, 19, 16, 16, 15, 11].map(w => `<col${w ? ` style="width:${w}mm"` : ''}>`).join('') + '</colgroup>' : ''}<thead><tr class="pgap"><td colspan="${span}"></td></tr><tr>${head}</tr></thead>` +
     `<tfoot><tr class="pgap"><td colspan="${span}"></td></tr></tfoot>${body}` +
     `<tbody><tr><td class="plfoot" colspan="${span}">${dayLabel()} · ${esc(pageUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''))}` +
     (rg ? '<br>이 목록은 찾기와 점검을 돕는 자료입니다. 법정 관리대장을 대신하지 않습니다.' : '') + `</td></tr></tbody></table></section>`;
