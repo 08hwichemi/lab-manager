@@ -346,8 +346,11 @@
   /* 시약 탭의 배치도: 시약장만 누를 수 있고, 다른 장은 옅게 */
   .rgmap .cab:not(.locked), .rgmap .safety { pointer-events:none; }
   .rgmap .cab:not(.locked) .bt, .rgmap .cab:not(.locked) .bf { fill:#FAFAFB; stroke:#E3E6EA; } .rgmap .cab:not(.locked) text { fill:#C9CED6; }
+  /* 기자재 탭의 배치도: 반대로 시약장은 누를 수 없고 옅게 */
+  #map:not(.rgmap) .cab.locked { pointer-events:none; }
+  #map:not(.rgmap) .cab.locked .bt, #map:not(.rgmap) .cab.locked .bf { fill:#FAFAFB; stroke:#E3E6EA; } #map:not(.rgmap) .cab.locked text { fill:#C9CED6; }
   @media (min-width:900px) {
-    #findView.rgfind { grid-template-columns:minmax(0,1fr) 380px; }   /* 시약 찾기: 목록과 내용을 넓게, 배치도는 작게 */
+    #findView.rgfind { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }   /* 시약 찾기: 목록과 내용, 배치도를 반씩 */
     .rgfind .rinfo { grid-template-columns:repeat(4, minmax(0,1fr)); }
   }
   @media (max-width:899px) {
@@ -699,7 +702,7 @@ function search(q) {
   D.items.forEach(it => { if (hit(it.name, it.aliases)) out.push({ name: it.name, sub: it.qty, target: it.cabinet, loc: where(it).replace(' 칸', ''), item: it }); });
   // '안전'으로 검색하면 안전 장비가 모두 나오게
   D.safety.forEach(s => { if (hit(s.name, [...(s.aliases || []), '안전 장비'])) out.push({ name: s.name, sub: '안전 장비', target: s.id, loc: s.where }); });
-  D.cabinets.forEach(c => { if (hit(c.name)) out.push({ name: c.name, sub: c.locked ? '잠금' : c.theme, target: c.id, loc: '위치 보기' }); });
+  D.cabinets.forEach(c => { if (!c.locked && hit(c.name)) out.push({ name: c.name, sub: c.locked ? '잠금' : c.theme, target: c.id, loc: '위치 보기' }); });
   // 이름이 검색어로 시작하는 것을 먼저
   return out.sort((a, b) => norm(b.name).startsWith(k) - norm(a.name).startsWith(k));
 }
@@ -1589,7 +1592,8 @@ async function loadItems() {
 }
 
 drawMap(id => {
-  if (kind === 'reagent' && !(cabById[id] && cabById[id].locked)) return;   // 시약 탭에서는 시약장만 고릅니다
+  const c = cabById[id];
+  if (kind === 'reagent' ? !(c && c.locked) : !!(c && c.locked)) return;   // 시약 탭에서는 시약장만, 기자재 탭에서는 시약장을 뺀 것만 고릅니다
   if (view === 'manage') managePick(id); else select(id, null, 'map');
 });
 renderChips();
