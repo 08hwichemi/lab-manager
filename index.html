@@ -332,7 +332,20 @@
   .rgcols { padding:0 9px 6px; font-size:12.5px; font-weight:700; color:var(--muted); }
   .mrow.rg { padding:5px 8px; margin-bottom:4px; border-radius:9px; }
   .mrow.rg input, .mrow.rg select { height:36px; padding:0 8px; font-size:14px; }
-  .rgsec { margin:14px 0 6px; padding:5px 10px; border-left:5px solid var(--line); background:var(--card); border-radius:6px; font-size:14px; font-weight:800; }
+  /* 성상 묶음의 제목: 누르면 접고 폅니다. 성상마다 색이 다릅니다 (엑셀의 색을 따름) */
+  .rgsec { display:flex; align-items:center; gap:8px; width:100%; margin:12px 0 6px; padding:8px 12px; border:0; border-left:5px solid var(--line); background:var(--card); border-radius:8px; font:inherit; font-size:15px; font-weight:800; color:var(--ink); text-align:left; cursor:pointer; }
+  .rgsec::before { content:"▾"; font-size:13px; color:var(--muted); } .rgsec[aria-expanded=false]::before { content:"▸"; }
+  .rgsec.c-0 { background:#FFF4BF; } .rgsec.c-1 { background:#DDEFFC; } .rgsec.c-2 { background:#E4E6EA; } .rgsec.c-3 { background:#DFF3E7; } .rgsec.c-4 { background:#FDE6DC; } .rgsec.c-5 { background:#EFE3F6; }
+  .rgtabs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px; } .rgtabs::-webkit-scrollbar { display:none; }
+  .rgtab { flex:none; display:inline-flex; align-items:center; gap:7px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font:inherit; font-size:14.5px; font-weight:700; white-space:nowrap; cursor:pointer; }
+  .rgtab i { width:0; height:10px; border-left:10px solid var(--line); border-radius:5px; }
+  .rgtab i.c-0 { border-left-color:#F2C200; } .rgtab i.c-1 { border-left-color:#2F9BE0; } .rgtab i.c-2 { border-left-color:#111318; } .rgtab i.c-3 { border-left-color:#2E9E62; } .rgtab i.c-4 { border-left-color:#E8551F; } .rgtab i.c-5 { border-left-color:#8E44AD; }
+  .rgtab.on i.c-2 { border-left-color:#fff; } .rgtab small { font-size:12.5px; font-weight:600; color:var(--muted); }
+  .rgtab:hover { border-color:var(--ink); } .rgtab.on { background:var(--ink); border-color:var(--ink); color:#fff; } .rgtab.on small { color:#C9CED6; }
+  .rgmode #mcab { display:none; } .rgmode .mbar { grid-template-columns:minmax(0,1fr) auto; }
+  /* 시약 탭의 배치도: 시약장만 누를 수 있고, 다른 장은 옅게 */
+  .rgmap .cab:not(.locked), .rgmap .safety { pointer-events:none; }
+  .rgmap .cab:not(.locked) .bt, .rgmap .cab:not(.locked) .bf { fill:#FAFAFB; stroke:#E3E6EA; } .rgmap .cab:not(.locked) text { fill:#C9CED6; }
   @media (min-width:900px) {
     #findView.rgfind { grid-template-columns:minmax(0,1fr) 380px; }   /* 시약 찾기: 목록과 내용을 넓게, 배치도는 작게 */
     .rgfind .rinfo { grid-template-columns:repeat(4, minmax(0,1fr)); }
@@ -676,10 +689,9 @@ const norm = s => s.toLowerCase().replace(/\s+/g, '');
 function search(q) {
   const k = norm(q);
   if (kind === 'reagent') {                 // 시약: 한글 이름과 영문 이름 모두에서 찾고, 분류로 거릅니다
-    if (!k && !state.cat) return [];
     return D.reagents.filter(r => (!state.cat || r.category === state.cat) && (!k || [r.name, r.en].some(t => norm(t).includes(k))))
       .map(r => ({ name: rgFull(r), sub: [r.en, r.qty, r.maker].filter(Boolean).join(' · '), target: r.cabinet, loc: cabById[r.cabinet].label, item: r }))
-      .sort((a, b) => k ? norm(b.name).startsWith(k) - norm(a.name).startsWith(k) : 0);
+      .sort((a, b) => k ? norm(b.name).startsWith(k) - norm(a.name).startsWith(k) : CATS.indexOf(a.item.category) - CATS.indexOf(b.item.category));   // 검색어가 없으면 성상 순서로
   }
   if (!k) return [];
   const hit = (name, aliases = []) => [name, ...aliases].some(t => norm(t).includes(k));
@@ -774,13 +786,13 @@ function panelHTML(results) {
   if (kind === 'reagent' && !auth.user) return `<p class="count"><b>시약 목록은 로그인한 선생님만 볼 수 있습니다</b></p>` +
     `<div class="hint"><b>선생님은 로그인한 뒤에 찾아 주세요.</b><br>시약장은 잠겨 있습니다. 실험에 필요한 시약은 담당 선생님께 요청하세요.</div>`;
 
-  if (kind === 'reagent' && !state.q && !state.cat) return `<p class="count">시약장 <b>${D.cabinets.filter(c => c.locked).length}개</b> · 시약 <b>${D.reagents.length}종</b></p>` +
+  if (kind === 'reagent' && !state.q && !state.cat && !results.length) return `<p class="count">시약장 <b>${D.cabinets.filter(c => c.locked).length}개</b> · 시약 <b>${D.reagents.length}종</b></p>` +
     `<div class="hint"><b>찾는 시약 이름을 한글이나 영문으로 입력하세요.</b><br>분류를 누르면 그 분류의 시약이 모두 나옵니다. 시약장은 잠겨 있으니 필요한 시약은 선생님께 요청하세요.</div>`;
 
   const label = state.q ? `'${esc(state.q)}'` + (state.cat ? ' · ' + esc(state.cat) : '') : esc(state.cat);
   if (kind === 'reagent' && !results.length) return `<p class="count"><b>${label}</b> 검색 결과 없음</p>` +
     `<div class="hint"><b>맞는 시약이 없습니다.</b><br>이름의 일부만 입력하거나 영문 이름으로 찾아 보세요. (예: 에탄올, sodium)</div>`;
-  if (kind === 'reagent') return `<p class="count"><b>${label}</b> 검색 결과 <b>${results.length}건</b> · 누르면 시약장 안의 자리를 봅니다</p><ul class="results">` +
+  if (kind === 'reagent') return `<p class="count">${state.q || state.cat ? `<b>${label}</b> 검색 결과 <b>${results.length}건</b>` : `시약 전체 <b>${results.length}종</b>`} · 누르면 내용과 시약장을 봅니다</p><ul class="results">` +
     results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${r.item.harm ? '<i class="hz h3"></i>' : ''}${esc(r.name)}<span class="cat">${CAT_NAME[r.item.category]}</span><span class="qty">${esc(r.sub)}</span></span><span class="loc">${esc(r.loc)}</span></button></li>`).join('') + `</ul>`;
 
   if (!state.q) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
@@ -797,7 +809,7 @@ let lastResults = [];
 function render() {
   if (view === 'manage') return;   // 관리 탭에서는 관리 화면이 배치도를 칠합니다
   lastResults = search(state.q);
-  paintMap(lastResults);
+  paintMap(kind === 'reagent' && !state.q && !state.cat ? [] : lastResults);   // 시약 전체 목록일 때는 배치도를 칠하지 않습니다
   $('panel').innerHTML = panelHTML(lastResults);
   $('clear').hidden = !state.q;
 }
@@ -827,7 +839,7 @@ $('panel').addEventListener('click', e => {
 });
 function renderChips() {
   $('chips').innerHTML = kind === 'reagent'
-    ? `<span>분류</span>` + CATS.map(c => `<button class="chip${state.cat === c ? ' on' : ''}" type="button" data-cat="${c}">${c}</button>`).join('')
+    ? `<span>분류</span><button class="chip${state.cat ? '' : ' on'}" type="button" data-cat="">전체</button>` + CATS.map(c => `<button class="chip${state.cat === c ? ' on' : ''}" type="button" data-cat="${c}">${c}</button>`).join('')
     : `<span>예시</span>` + EXAMPLES.map(w => `<button class="chip" type="button" data-ex="${w}">${w}</button>`).join('');
 }
 $('chips').addEventListener('click', e => {
@@ -910,7 +922,7 @@ const KIND = {
 };
 const K = () => KIND[kind];
 // 고치는 중인 내용은 기자재와 시약을 따로 둡니다. rows: 목록, cab: 고른 장, pick: 고른 줄
-const M = { item: { rows: [], q: '', cab: '', pick: null, msg: '' }, reagent: { rows: [], q: '', cab: '', pick: null, msg: '' } };
+const M = { item: { rows: [], q: '', cab: '', pick: null, msg: '' }, reagent: { rows: [], q: '', cab: '', pick: null, msg: '', cat: '', closed: new Set() } };   // cat: 고른 성상 탭, closed: 접어 둔 성상
 let manage = M.item;
 const escAttr = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const opts = (n, cur, label) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === cur ? ' selected' : ''}>${label(i + 1)}</option>`).join('');
@@ -919,7 +931,7 @@ const draftOf = it => kind === 'reagent'
   ? { id: it.id, name: it.name, en: it.en, category: it.category, volume: it.volume || '', amount: it.amount ?? '', maker: it.maker || '', content: it.content || '', limit_pct: it.limit_pct || '', harm: it.harm || '', cabinet: it.cabinet, shelf: it.shelf, col: it.col, del: false }
   : { id: it.id, name: it.name, qty: it.qty || '', cabinet: it.cabinet, shelf: it.shelf, col: it.col, del: false };
 const newRow = (cabinet, shelf, col) => kind === 'reagent'
-  ? { id: null, name: '', en: '', category: '무기', volume: '', amount: '', maker: '', content: '', limit_pct: '', harm: '', cabinet: (D.reagentHome || {})['무기'] || cabinet, shelf: 1, col: 1, del: false }
+  ? { id: null, name: '', en: '', category: manage.cat || '무기', volume: '', amount: '', maker: '', content: '', limit_pct: '', harm: '', cabinet: (D.reagentHome || {})[manage.cat || '무기'] || cabinet, shelf: 1, col: 1, del: false }
   : { id: null, name: '', qty: '', cabinet, shelf, col, del: false };
 const rowQty = r => kind === 'reagent' ? amountText(r) : r.qty;
 const resetDraft = () => { manage.pick = null; manage.rows = K().list().map(draftOf); };
@@ -981,10 +993,15 @@ function renderManage() {
   const k = norm(manage.q);
   const show = r => r.id == null || ((!k || [r.name, r.en || ''].some(t => norm(t).includes(k))) && (!manage.cab || r.cabinet === manage.cab));
   let html;
-  if (kind === 'reagent') {   // 시약: 엑셀처럼 성상별로 묶고, 맨 위에 칸 이름
-    const body = CATS.map(cat => { const g = manage.rows.map((r, i) => [r, i]).filter(([r]) => r.category === cat && show(r));
-      return g.length ? `<div class="rgsec c-${CATS.indexOf(cat)}">${CAT_NAME[cat]}<span>${g.length}종</span></div>` + g.map(([r, i]) => rowHTML(r, i)).join('') : ''; }).join('');
-    html = body && `<div class="rgcols" aria-hidden="true"><span>성상</span><span>시약명</span><span>영문명</span><span>용량</span><span>수량</span><span>제조회사</span><span>보유함량(%)</span><span>유해기준(%)</span><span>유해</span><span>시약장</span><span></span></div>` + body;
+  if (kind === 'reagent') {   // 시약: 위에 성상 탭, 아래에 엑셀처럼 성상별 묶음. 묶음 제목을 누르면 접고 폅니다
+    const live = manage.rows.filter(r => !r.del), cnt = c => live.filter(r => r.category === c).length;
+    const tabs = `<div class="rgtabs" role="group" aria-label="성상 고르기"><button type="button" class="rgtab${manage.cat ? '' : ' on'}" data-rtab="">전체<small>${live.length}</small></button>` +
+      CATS.map((c, i) => `<button type="button" class="rgtab${manage.cat === c ? ' on' : ''}" data-rtab="${c}"><i class="c-${i}"></i>${CAT_NAME[c]}<small>${cnt(c)}</small></button>`).join('') + `</div>`;
+    const body = CATS.filter(cat => !manage.cat || cat === manage.cat).map(cat => { const g = manage.rows.map((r, i) => [r, i]).filter(([r]) => r.category === cat && show(r));
+      const open = !!k || manage.cat === cat || !manage.closed.has(cat);   // 거르는 중이거나 탭으로 고른 성상은 늘 펼칩니다
+      return g.length ? `<button type="button" class="rgsec c-${CATS.indexOf(cat)}" data-sec="${cat}" aria-expanded="${open}">${CAT_NAME[cat]}<span>${g.length}종</span></button>` + (open ? g.map(([r, i]) => rowHTML(r, i)).join('') : '') : ''; }).join('');
+    const cols = `<div class="rgcols" aria-hidden="true"><span>성상</span><span>시약명</span><span>영문명</span><span>용량</span><span>수량</span><span>제조회사</span><span>보유함량(%)</span><span>유해기준(%)</span><span>유해</span><span>시약장</span><span></span></div>`;
+    html = tabs + (body ? cols + body : `<div class="hint"><b>맞는 시약이 없습니다.</b><br>'+ 시약 추가'를 누르면 새 줄이 생깁니다.</div>`);
   } else html = manage.rows.map((r, i) => show(r) ? rowHTML(r, i) : '').join('');
   $('mrows').innerHTML = html || `<div class="hint"><b>${manage.cab && !k ? '이 장은 비어 있습니다.' : '맞는 것이 없습니다.'}</b><br>${manage.cab && !k ? '정면 모습의 빈 칸을 누르면 그 칸에 추가할 수 있습니다.' : '거르는 말을 지우면 전체 목록이 보입니다.'}</div>`;
   $('mcab').value = manage.cab;
@@ -997,7 +1014,7 @@ function setView(v, k) {
   if (k && k !== kind) { kind = k; state.q = ''; state.cat = ''; state.sel = null; state.item = null; $('q').value = ''; }
   view = auth.user ? v : 'find'; manage = M[kind];
   if (!mapRooms().some(r => r.id === curRoom)) showRoom(mapRooms()[0].id);
-  $('findView').classList.toggle('rgfind', kind === 'reagent');
+  $('findView').classList.toggle('rgfind', kind === 'reagent'); $('map').classList.toggle('rgmap', kind === 'reagent');
   $('findView').hidden = view !== 'find'; $('manageView').hidden = view !== 'manage';
   $('manageView').classList.toggle('rgmode', kind === 'reagent');
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
@@ -1027,7 +1044,9 @@ function managePick(id) {
 function gotoManage(it) {
   setView('manage', it.kind);
   const r = manage.rows.find(x => x.id === it.id);
-  manage.q = ''; $('mq').value = ''; manage.cab = r ? r.cabinet : it.cabinet; manage.pick = r || null; renderManage();
+  manage.q = ''; $('mq').value = ''; manage.cab = kind === 'reagent' ? '' : r ? r.cabinet : it.cabinet; manage.pick = r || null;
+  if (kind === 'reagent') { manage.cat = ''; manage.closed.delete(it.category); }
+  renderManage();
   const d = r && rowEl(r); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.querySelector(kind === 'reagent' ? '[data-f=amount]' : '[data-f=qty]').focus({ preventScroll: true }); }
 }
 $('tabs').addEventListener('click', e => {
@@ -1038,9 +1057,16 @@ $('tabs').addEventListener('click', e => {
   else if (m) setView(m.dataset.mode);
 });
 $('mq').addEventListener('input', e => { manage.q = e.target.value.trim(); renderManage(); });
+// 시약 관리: 성상 탭을 누르면 그 성상만, 묶음 제목을 누르면 접고 폅니다
+$('mrows').addEventListener('click', e => {
+  const tab = e.target.closest('[data-rtab]'), sec = e.target.closest('[data-sec]');
+  if (tab) { manage.cat = tab.dataset.rtab; renderManage(); }
+  else if (sec && manage.cat !== sec.dataset.sec) { const c = sec.dataset.sec; manage.closed.has(c) ? manage.closed.delete(c) : manage.closed.add(c); renderManage(); }
+});
 $('mcab').addEventListener('change', e => { manage.cab = e.target.value; renderManage(); });
 function addRow(cabinet, shelf, col) {
   const r = newRow(cabinet, shelf, col);
+  if (kind === 'reagent') manage.closed.delete(r.category);   // 새 줄이 들어갈 묶음은 펼쳐 둡니다
   manage.rows.unshift(r); manage.pick = null; manage.msg = ''; renderManage();
   const d = rowEl(r); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.querySelector('[data-f=name]').focus({ preventScroll: true }); }
 }
@@ -1562,7 +1588,10 @@ async function loadItems() {
   render();
 }
 
-drawMap(id => view === 'manage' ? managePick(id) : select(id, null, 'map'));
+drawMap(id => {
+  if (kind === 'reagent' && !(cabById[id] && cabById[id].locked)) return;   // 시약 탭에서는 시약장만 고릅니다
+  if (view === 'manage') managePick(id); else select(id, null, 'map');
+});
 renderChips();
 renderAcct();
 loadItems();
