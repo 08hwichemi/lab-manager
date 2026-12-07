@@ -65,19 +65,18 @@
   .detail .theme { font-size:15px; color:var(--muted); margin:4px 0 14px; }
   .found { background:var(--point); color:#fff; border-radius:12px; padding:12px 14px; font-size:17px; font-weight:700; margin-bottom:14px; }
   .front { border:3px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; }
-  .shelf { display:grid; grid-template-columns:40px repeat(var(--cols), 1fr); min-height:68px; }
+  .shelf { display:grid; grid-template-columns:40px repeat(var(--cols), 1fr); min-height:44px; }
   .shelf + .shelf { border-top:3px solid var(--ink); }
   .parthead { background:var(--ink); color:#fff; font-size:12.5px; font-weight:700; padding:4px 12px; letter-spacing:.02em; }   /* 유리문, 아래 문 같은 부분 이름 */
   .shelf + .parthead { border-top:3px solid var(--ink); }
   .shelf .no { display:flex; align-items:center; justify-content:center; background:var(--card); font-size:13px; font-weight:700; color:var(--muted); }
-  .cellbox { border-left:1px solid var(--line); padding:8px; display:flex; flex-direction:column; justify-content:center; gap:6px; min-width:0; }
-  .it { border:0; background:none; padding:0; text-align:left; cursor:pointer; font-size:14px; font-weight:600; line-height:1.3; }
-  .it small { display:block; font-size:12px; font-weight:500; color:var(--muted); margin-top:1px; }
-  .it:hover { color:var(--point); }
-  .cellbox.on { background:var(--point); }
-  .cellbox.on .it { color:#fff; font-weight:700; }
-  .cellbox.on .it small { color:#FBE2D9; }
-  .cellbox.on .it:not(.me) { opacity:.7; }
+  /* 한 칸에 든 것은 이름표처럼 옆으로 이어 적습니다 (수량은 검색 결과와 목록에서 봅니다) */
+  .cellbox { border-left:1px solid var(--line); padding:7px 8px; display:flex; flex-wrap:wrap; align-content:center; gap:5px 6px; min-width:0; }
+  .it { border:0; background:var(--card); color:var(--ink); padding:3px 8px; border-radius:7px; text-align:left; cursor:pointer; font:inherit; font-size:13.5px; font-weight:600; line-height:1.35; }
+  .it:hover { background:var(--tint); color:var(--point); }
+  .cellbox.on { background:var(--tint); }
+  .cellbox.on .it { background:#fff; }
+  .it.me, .cellbox.on .it.me { background:var(--point); color:#fff; }
   .frontnote { font-size:13px; color:var(--muted); margin:10px 2px 0; }
 
   /* 배치도 */
@@ -148,7 +147,6 @@
   .mf .cellbox.target { outline:1.5px dashed #F4AA8F; outline-offset:-4px; }
   .mf .cellbox.target:hover { background:var(--tint); }
   .mf .plus { align-self:center; color:#B6BCC6; font-size:18px; font-weight:700; }
-  .mf .it.me { color:var(--point); text-decoration:underline; text-underline-offset:3px; }
   .mf .it.chg::after { content:" ●"; color:var(--point); font-size:10px; vertical-align:middle; }
   .mrow.picked { box-shadow:0 0 0 2px var(--ink); }
   .editbtn { width:100%; height:46px; margin-bottom:14px; border:1.5px solid var(--ink); border-radius:12px; background:#fff; font-size:16px; font-weight:700; cursor:pointer; }
@@ -680,7 +678,7 @@ function frontHTML(c) {
     for (let k = 1; k <= nCols(c, s); k++) {
       const its = things().filter(it => it.cabinet === c.id && it.shelf === s && it.col === k);
       const on = state.item && state.item.shelf === s && state.item.col === k;
-      h += `<div class="cellbox${on ? ' on' : ''}">` + its.map(it => `<button type="button" class="it${it === state.item ? ' me' : ''}" data-item="${things().indexOf(it)}">${esc(it.name)}<small>${esc(it.qty)}</small></button>`).join('') + `</div>`;
+      h += `<div class="cellbox${on ? ' on' : ''}">` + its.map(it => `<button type="button" class="it${it === state.item ? ' me' : ''}" data-item="${things().indexOf(it)}">${esc(it.name)}</button>`).join('') + `</div>`;
     }
     h += `</div>`;
   }
@@ -902,7 +900,7 @@ function mfrontHTML() {
     for (let k = 1; k <= nCols(c, s); k++) {
       const its = manage.rows.map((r, i) => [r, i]).filter(([r]) => !r.del && r.cabinet === c.id && r.shelf === s && r.col === k);
       h += `<div class="cellbox${p ? ' target' : ''}" data-cell="${s}-${k}">` +
-        its.map(([r, i]) => `<button type="button" class="it${r === p ? ' me' : ''}${isDirty(r) ? ' chg' : ''}" data-row="${i}">${esc(r.name || '새 ' + what)}<small>${esc(rowQty(r))}</small></button>`).join('') +
+        its.map(([r, i]) => `<button type="button" class="it${r === p ? ' me' : ''}${isDirty(r) ? ' chg' : ''}" data-row="${i}">${esc(r.name || '새 ' + what)}</button>`).join('') +
         (its.length ? '' : `<span class="plus" aria-hidden="true">+</span>`) + `</div>`;
     }
     h += `</div>`;
