@@ -405,7 +405,10 @@
   .rgadd { flex:none; height:32px; padding:0 12px; border:1.5px solid var(--ink); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
   .rgadd:hover { background:var(--ink); color:#fff; }
   .rgmode #madd { display:none; }
-  @media (min-width:900px) { .mrow.rg input::placeholder { color:transparent; } }   /* 넓은 화면에서는 칸 이름이 위에 있어서 칸 안의 회색 안내 글을 숨깁니다 (입력된 값처럼 보여 헷갈림) */
+  .mrow.rg input.auto { background:#F4F5F7; border-color:transparent; text-align:center; font-weight:800; color:#B5179E; cursor:default; }   /* 유해: 함량과 기준으로 자동 표시되는 칸 */
+  .mrow.rg input.auto::placeholder { font-weight:500; color:#9AA1AC; }
+  .rgnote { margin:10px 2px 10px; font-size:13px; color:var(--muted); line-height:1.5; }
+  @media (min-width:900px) { .mrow.rg input::placeholder, .mrow.rg input.auto::placeholder { color:transparent; } }   /* 넓은 화면에서는 칸 이름이 위에 있어서 칸 안의 회색 안내 글을 숨깁니다 (입력된 값처럼 보여 헷갈림) */
   .rgsec.c-0 { background:#FFF4BF; } .rgsec.c-1 { background:#DDEFFC; } .rgsec.c-2 { background:#E4E6EA; } .rgsec.c-3 { background:#DFF3E7; } .rgsec.c-4 { background:#FDE6DC; } .rgsec.c-5 { background:#EFE3F6; }
   .rgtabs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px; } .rgtabs::-webkit-scrollbar { display:none; }
   .rgtab { flex:none; display:inline-flex; align-items:center; gap:7px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font:inherit; font-size:14.5px; font-weight:700; white-space:nowrap; cursor:pointer; }
@@ -989,7 +992,12 @@ const tokenStore = {
 };
 const call = async (fn, args) => { if (!db) throw new Error('Supabase를 불러오지 못했습니다'); const { data, error } = await db.rpc(fn, args); if (error) throw error; return data; };
 // 시약 목록은 로그인한 선생님만 읽습니다. 서버의 lab_reagents_list 함수가 로그인 표를 확인하고, 로그인하지 않았으면 빈 목록입니다
-const fetchReagents = async () => { if (!auth.token) return []; const r = await call('lab_reagents_list', { p_token: auth.token }); return r && r.ok ? r.rows : []; };
+// 유해 표시: 보유함량이 유해기준 이상(같거나 큼)이면 ○. 범위로 적힌 함량(25-29)은 큰 쪽으로 봅니다.
+// 함량이나 기준에 숫자가 없으면(빈 칸, '검색 ×') 판단하지 않고 null을 돌려주어, 적어 둔 글(폐기예정 등)을 그대로 둡니다
+const pctNums = v => (String(v ?? '').match(/\d+(?:\.\d+)?/g) || []).map(Number);
+const autoHarm = (content, limit) => { const c = pctNums(content), l = pctNums(limit); return c.length && l.length ? (Math.max(...c) >= Math.min(...l) ? '○' : '') : null; };
+const withHarm = r => { const h = autoHarm(r.content, r.limit_pct) ?? (r.harm || ''); return { ...r, harm: h, hazard: h ? '높음' : '낮음' }; };
+const fetchReagents = async () => { if (!auth.token) return []; const r = await call('lab_reagents_list', { p_token: auth.token }); return r && r.ok ? r.rows.map(withHarm) : []; };
 
 function renderAcct() {
   $('acct').innerHTML = auth.user
@@ -1064,6 +1072,7 @@ const draftOf = it => kind === 'reagent'
 const newRow = (cabinet, shelf, col) => kind === 'reagent'
   ? { id: null, name: '', en: '', category: manage.cat || '무기', volume: '', amount: '', maker: '', content: '', limit_pct: '', harm: '', note: '', cabinet: (D.reagentHome || {})[manage.cat || '무기'] || cabinet, shelf: 1, col: 1, del: false }
   : { id: null, name: '', qty: '', note: '', cabinet, shelf, col, del: false };
+const HARM_AUTO = ' readonly tabindex="-1" class="auto" title="보유함량이 유해기준 이상이면 자동으로 ○가 표시됩니다"';
 const rowQty = r => kind === 'reagent' ? amountText(r) : r.qty;
 const resetDraft = () => { manage.pick = null; manage.rows = K().list().map(draftOf); };
 const isDirty = r => {
@@ -1085,10 +1094,11 @@ function rowHTML(r, k) {
     `<input data-f="note" aria-label="비고" maxlength="200" placeholder="비고 (크기별 수량, 입고 기록 등)" value="${escAttr(r.note)}"${off}>` + cabSel + shelfSel + colSel + del + `</div>`;
   // 시약은 학교에서 쓰는 엑셀 양식의 칸 순서 그대로 한 줄에 하나씩
   const inp = (f, ph, v, max, extra = '') => `<input data-f="${f}" aria-label="${ph}" placeholder="${ph}" maxlength="${max}" value="${escAttr(v)}"${extra}${off}>`;
+  const auto = autoHarm(r.content, r.limit_pct); if (auto != null) r.harm = auto;
   return `<div class="${cls}" data-k="${k}">` + sel('category', '성상', CATS.map(x => [x, CAT_NAME[x]]), r.category, off) +
     inp('name', '시약명', r.name, 60) + inp('en', '영문명', r.en, 80) + inp('volume', '용량', r.volume, 20) +
     inp('amount', '수량', r.amount, 8, ' type="number" inputmode="decimal" min="0" step="any"') + inp('maker', '제조회사', r.maker, 30) +
-    inp('content', '보유함량', r.content, 20) + inp('limit_pct', '유해기준', r.limit_pct, 20) + inp('harm', '유해', r.harm, 30) + inp('note', '비고', r.note, 200) + cabSel + del + `</div>`;
+    inp('content', '보유함량', r.content, 20) + inp('limit_pct', '유해기준', r.limit_pct, 20) + inp('harm', '유해', auto ?? r.harm, 30, auto == null ? '' : HARM_AUTO).replace('placeholder="유해"', auto == null ? 'placeholder="유해"' : 'placeholder="기준 미만"') + inp('note', '비고', r.note, 200) + cabSel + del + `</div>`;
 }
 // 고른 장을 정면에서 본 모습: 칸마다 든 것. 눌러서 고르고, 다른 칸을 눌러 옮깁니다
 function mfrontHTML() {
@@ -1135,7 +1145,8 @@ function renderManage() {
       return g.length || !k ? `<div class="rgsec c-${CATS.indexOf(cat)}"><button type="button" class="rgtoggle" data-sec="${cat}" aria-expanded="${open}">${CAT_NAME[cat]}<span>${g.length}종</span></button>` +
         `<button type="button" class="rgadd" data-addcat="${cat}" aria-label="${CAT_NAME[cat]} 시약 추가">+ 추가</button></div>` + (open ? g.map(([r, i]) => rowHTML(r, i)).join('') : '') : ''; }).join('');
     const cols = `<div class="rgcols" aria-hidden="true"><span>성상</span><span>시약명</span><span>영문명</span><span>용량</span><span>수량</span><span>제조회사</span><span>보유함량(%)</span><span>유해기준(%)</span><span>유해</span><span>비고</span><span>시약장</span><span></span></div>`;
-    html = tabs + (body ? cols + body : `<div class="hint"><b>맞는 시약이 없습니다.</b><br>거르는 말을 지우면 성상별 목록이 보입니다.</div>`);
+    const note = `<p class="rgnote">유해 칸은 <b>보유함량이 유해기준 이상(같거나 큼)</b>이면 ○가 자동으로 표시됩니다. 함량이나 기준에 숫자가 없는 줄은 직접 적습니다.</p>`;
+    html = tabs + (body ? note + cols + body : `<div class="hint"><b>맞는 시약이 없습니다.</b><br>거르는 말을 지우면 성상별 목록이 보입니다.</div>`);
   } else html = manage.rows.map((r, i) => show(r) ? rowHTML(r, i) : '').join('');
   $('mrows').innerHTML = html || `<div class="hint"><b>${manage.cab && !k ? '이 장은 비어 있습니다.' : '맞는 것이 없습니다.'}</b><br>${manage.cab && !k ? '정면 모습의 빈 칸을 누르면 그 칸에 추가할 수 있습니다.' : '거르는 말을 지우면 전체 목록이 보입니다.'}</div>`;
   $('mcab').value = manage.cab;
@@ -1234,7 +1245,13 @@ const rowOf = el => { const d = el.closest('.mrow'); return d ? { d, r: manage.r
 // 글자를 넣는 동안에는 줄을 다시 그리지 않습니다 (커서가 튀지 않게)
 $('mrows').addEventListener('input', e => {
   const { d, r } = rowOf(e.target); if (!r || e.target.tagName !== 'INPUT') return;
-  r[e.target.dataset.f] = e.target.value; d.classList.toggle('dirty', isDirty(r)); manage.msg = ''; $('saveMsg').classList.remove('warn'); updateBar(); renderSide();
+  r[e.target.dataset.f] = e.target.value;
+  if (kind === 'reagent' && ['content', 'limit_pct'].includes(e.target.dataset.f)) {
+    const auto = autoHarm(r.content, r.limit_pct), h = d.querySelector('[data-f=harm]');
+    if (auto != null) { r.harm = auto; h.value = auto; h.readOnly = true; h.tabIndex = -1; h.classList.add('auto'); h.placeholder = '기준 미만'; h.title = '보유함량이 유해기준 이상이면 자동으로 ○가 표시됩니다'; }
+    else if (h.readOnly) { r.harm = ''; h.value = ''; h.readOnly = false; h.removeAttribute('tabindex'); h.classList.remove('auto'); h.placeholder = '유해'; h.removeAttribute('title'); }   // 숫자가 없어지면 직접 적는 칸으로
+  }
+  d.classList.toggle('dirty', isDirty(r)); manage.msg = ''; $('saveMsg').classList.remove('warn'); updateBar(); renderSide();
 });
 $('mrows').addEventListener('change', e => {
   const { d, r } = rowOf(e.target); if (!r || e.target.tagName !== 'SELECT') return;
