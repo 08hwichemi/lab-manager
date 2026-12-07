@@ -38,9 +38,9 @@ window.LAB_DATA = {
 <rect class="bf" x="376.0" y="262.0" width="192.0" height="14.4" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
 <rect class="bt" x="376.0" y="190.0" width="192.0" height="72.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
 <text x="472.0" y="226.0" font-size="19.6" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">교사 실험대</text>
-<rect class="bf" x="568.0" y="262.0" width="56.0" height="14.4" fill="#C2DAEC" stroke="#5C9CCB" stroke-width="1.2"/>
-<rect class="bt" x="568.0" y="190.0" width="56.0" height="72.0" fill="#E8F3FB" stroke="#5C9CCB" stroke-width="1.6"/>
-<text x="596.0" y="226.0" font-size="16.1" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">싱크</text>
+<rect class="bf" x="568.0" y="262.0" width="68.0" height="14.4" fill="#C2DAEC" stroke="#5C9CCB" stroke-width="1.2"/>
+<rect class="bt" x="568.0" y="190.0" width="68.0" height="72.0" fill="#E8F3FB" stroke="#5C9CCB" stroke-width="1.6"/>
+<text x="602.0" y="226.0" font-size="16.1" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">싱크대</text>
 <g class="safety" data-id="CH-sand" tabindex="0" role="button" aria-label="모래함">
 <rect class="bf" x="126.4" y="278.0" width="40.0" height="6.4" fill="#BCE3CD" stroke="#2E9E62" stroke-width="1.2"/>
 <rect class="bt" x="126.4" y="238.0" width="40.0" height="40.0" fill="#E7F6EE" stroke="#2E9E62" stroke-width="1.6"/>
@@ -238,107 +238,110 @@ window.LAB_DATA = {
 <circle class="dot" cx="430.1" cy="829.9" r="7.9" fill="#D0331A" stroke="#fff" stroke-width="1.5"/>
 </g>
 </svg>` },
-    { id: "PH", name: "물리지학실", floor: "1층", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 1141">
-<rect x="70.0" y="46.0" width="594.0" height="31.7" fill="#EEF0F3" stroke="#111318" stroke-width="2.5"/>
-<rect x="70.0" y="77.7" width="594.0" height="1023.0" fill="#FAFAFB" stroke="#111318" stroke-width="5"/>
-<rect x="175.6" y="52.3" width="382.8" height="19.0" rx="3" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.5"/>
-<text x="367.0" y="61.8" font-size="16.8" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">칠판</text>
-<rect x="413.2" y="889.5" width="250.8" height="211.2" fill="#EEF6FB" stroke="#7FB2D6" stroke-width="2.5" stroke-dasharray="9 5"/>
-<line x1="70.0" y1="110.7" x2="70.0" y2="176.7" stroke="#fff" stroke-width="8"/>
-<line x1="70.0" y1="942.3" x2="70.0" y2="1005.0" stroke="#fff" stroke-width="8"/>
-<path d="M70.0 176.7 A66.0 66.0 0 0 0 136.0 110.7" fill="none" stroke="#E8551F" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="70.0" y1="110.7" x2="136.0" y2="110.7" stroke="#E8551F" stroke-width="3"/>
-<text x="60.0" y="143.7" font-size="16.8" font-weight="700" fill="#E8551F" text-anchor="end" dominant-baseline="central">출입문</text>
-<path d="M70.0 1005.0 A62.7 62.7 0 0 0 132.7 942.3" fill="none" stroke="#E8551F" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="70.0" y1="942.3" x2="132.7" y2="942.3" stroke="#E8551F" stroke-width="3"/>
-<text x="60.0" y="973.6" font-size="16.8" font-weight="700" fill="#E8551F" text-anchor="end" dominant-baseline="central">뒷문</text>
-<rect class="bf" x="621.1" y="114.0" width="36.3" height="7.9" fill="#E3E6EA" stroke="#8E96A3" stroke-width="1.2"/>
-<rect class="bt" x="621.1" y="77.7" width="36.3" height="36.3" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.6"/>
-<text x="639.2" y="95.8" font-size="12.6" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">수납함</text>
-<rect class="bf" x="624.4" y="193.2" width="33.0" height="19.8" fill="#E3E6EA" stroke="#8E96A3" stroke-width="1.2"/>
-<rect class="bt" x="624.4" y="120.6" width="33.0" height="72.6" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.6"/>
-<text x="640.9" y="148.8" font-size="13.3" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">공기</text><text x="640.9" y="165.0" font-size="13.3" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">청정기</text>
-<rect class="bf" x="281.2" y="263.8" width="171.6" height="11.9" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="281.2" y="204.4" width="171.6" height="59.4" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="367.0" y="234.1" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">교사 실험대</text>
-<rect class="bf" x="452.8" y="265.8" width="42.9" height="9.9" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="452.8" y="216.3" width="42.9" height="49.5" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="474.2" y="241.0" font-size="15.4" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">PC</text>
+    { id: "PH", name: "물리지학실", floor: "1층", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1116">
+<rect x="120.0" y="46.0" width="720.0" height="38.4" fill="#EEF0F3" stroke="#111318" stroke-width="2.5"/>
+<rect x="120.0" y="84.4" width="720.0" height="992.0" fill="#FAFAFB" stroke="#111318" stroke-width="5"/>
+<rect x="272.0" y="53.7" width="352.0" height="23.0" rx="3" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.5"/>
+<text x="448.0" y="65.2" font-size="16.8" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">칠판</text>
+<rect x="552.0" y="852.4" width="288.0" height="224.0" fill="#EEF6FB" stroke="#7FB2D6" stroke-width="2.5" stroke-dasharray="9 5"/>
+<line x1="120.0" y1="116.4" x2="120.0" y2="192.4" stroke="#fff" stroke-width="8"/>
+<line x1="120.0" y1="884.4" x2="120.0" y2="960.4" stroke="#fff" stroke-width="8"/>
+<path d="M120.0 192.4 A76.0 76.0 0 0 0 196.0 116.4" fill="none" stroke="#E8551F" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="120.0" y1="116.4" x2="196.0" y2="116.4" stroke="#E8551F" stroke-width="3"/>
+<text x="110.0" y="154.4" font-size="16.8" font-weight="700" fill="#E8551F" text-anchor="end" dominant-baseline="central">출입문</text>
+<path d="M120.0 960.4 A76.0 76.0 0 0 0 196.0 884.4" fill="none" stroke="#E8551F" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="120.0" y1="884.4" x2="196.0" y2="884.4" stroke="#E8551F" stroke-width="3"/>
+<text x="110.0" y="922.4" font-size="16.8" font-weight="700" fill="#E8551F" text-anchor="end" dominant-baseline="central">뒷문</text>
+<rect class="bf" x="788.0" y="128.4" width="44.0" height="9.6" fill="#E3E6EA" stroke="#8E96A3" stroke-width="1.2"/>
+<rect class="bt" x="788.0" y="84.4" width="44.0" height="44.0" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.6"/>
+<text x="810.0" y="106.4" font-size="13.3" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">수납함</text>
+<rect class="bf" x="792.0" y="216.4" width="40.0" height="24.0" fill="#E3E6EA" stroke="#8E96A3" stroke-width="1.2"/>
+<rect class="bt" x="792.0" y="136.4" width="40.0" height="80.0" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.6"/>
+<text x="812.0" y="167.9" font-size="14.0" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">공기</text><text x="812.0" y="184.9" font-size="14.0" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">청정기</text>
+<rect class="bf" x="376.0" y="262.0" width="192.0" height="14.4" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="376.0" y="190.0" width="192.0" height="72.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="472.0" y="226.0" font-size="19.6" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">교사 실험대</text>
+<rect class="bf" x="568.0" y="264.4" width="56.0" height="12.0" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="568.0" y="204.4" width="56.0" height="60.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="596.0" y="234.4" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">PC</text>
 <g class="cab" data-id="PH2-2" tabindex="0" role="button" aria-label="2-2">
-<rect class="bf" x="75.3" y="257.2" width="29.7" height="25.1" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
-<rect class="bt" x="75.3" y="197.8" width="29.7" height="59.4" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
-<text x="90.1" y="227.5" font-size="16.8" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">2-2</text>
+<rect class="bf" x="126.4" y="274.0" width="36.0" height="30.4" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
+<rect class="bt" x="126.4" y="206.0" width="36.0" height="68.0" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
+<text x="144.4" y="240.0" font-size="18.2" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">2-2</text>
 </g>
 <g class="cab" data-id="PH2-1" tabindex="0" role="button" aria-label="2-1">
-<rect class="bf" x="75.3" y="316.6" width="29.7" height="25.1" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
-<rect class="bt" x="75.3" y="257.2" width="29.7" height="59.4" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
-<text x="90.1" y="286.9" font-size="16.8" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">2-1</text>
+<rect class="bf" x="126.4" y="342.0" width="36.0" height="30.4" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
+<rect class="bt" x="126.4" y="274.0" width="36.0" height="68.0" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
+<text x="144.4" y="308.0" font-size="18.2" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">2-1</text>
 </g>
-<rect class="bf" x="400.0" y="443.3" width="171.6" height="10.6" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="400.0" y="390.5" width="171.6" height="52.8" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="485.8" y="416.9" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="162.4" y="562.1" width="171.6" height="10.6" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="162.4" y="509.3" width="171.6" height="52.8" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="248.2" y="535.7" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="400.0" y="562.1" width="171.6" height="10.6" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="400.0" y="509.3" width="171.6" height="52.8" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="485.8" y="535.7" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="162.4" y="680.9" width="171.6" height="10.6" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="162.4" y="628.1" width="171.6" height="52.8" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="248.2" y="654.5" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="400.0" y="680.9" width="171.6" height="10.6" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="400.0" y="628.1" width="171.6" height="52.8" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="485.8" y="654.5" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="162.4" y="799.7" width="171.6" height="10.6" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="162.4" y="746.9" width="171.6" height="52.8" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="248.2" y="773.3" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
-<rect class="bf" x="400.0" y="799.7" width="171.6" height="10.6" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
-<rect class="bt" x="400.0" y="746.9" width="171.6" height="52.8" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
-<text x="485.8" y="773.3" font-size="16.1" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="232.0" y="423.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="232.0" y="359.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="336.0" y="391.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="520.0" y="423.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="520.0" y="359.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="624.0" y="391.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="232.0" y="535.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="232.0" y="471.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="336.0" y="503.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="520.0" y="535.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="520.0" y="471.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="624.0" y="503.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="232.0" y="647.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="232.0" y="583.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="336.0" y="615.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="520.0" y="647.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="520.0" y="583.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="624.0" y="615.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="232.0" y="759.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="232.0" y="695.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="336.0" y="727.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
+<rect class="bf" x="520.0" y="759.6" width="208.0" height="12.8" fill="#DCE0E5" stroke="#BFC5CD" stroke-width="1.2"/>
+<rect class="bt" x="520.0" y="695.6" width="208.0" height="64.0" fill="#F3F4F6" stroke="#BFC5CD" stroke-width="1.6"/>
+<text x="624.0" y="727.6" font-size="18.2" font-weight="700" fill="#6B7280" text-anchor="middle" dominant-baseline="central">실험대</text>
 <g class="cab" data-id="PH-wood" tabindex="0" role="button" aria-label="목공실 앞 수납장">
-<rect class="bf" x="625.7" y="865.1" width="33.0" height="11.2" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
-<rect class="bt" x="625.7" y="713.3" width="33.0" height="151.8" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
-<text x="642.2" y="770.4" font-size="15.4" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">수</text><text x="642.2" y="789.2" font-size="15.4" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">납</text><text x="642.2" y="807.9" font-size="15.4" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">장</text>
+<rect class="bf" x="793.6" y="790.8" width="40.0" height="13.6" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
+<rect class="bt" x="793.6" y="630.8" width="40.0" height="160.0" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
+<text x="813.6" y="690.3" font-size="16.8" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">수</text><text x="813.6" y="710.8" font-size="16.8" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">납</text><text x="813.6" y="731.3" font-size="16.8" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">장</text>
 </g>
 <g class="safety" data-id="PH-sand" tabindex="0" role="button" aria-label="모래함">
-<rect class="bf" x="75.3" y="913.9" width="33.0" height="5.3" fill="#BCE3CD" stroke="#2E9E62" stroke-width="1.2"/>
-<rect class="bt" x="75.3" y="871.0" width="33.0" height="42.9" fill="#E7F6EE" stroke="#2E9E62" stroke-width="1.6"/>
-<text x="91.8" y="892.5" font-size="12.6" font-weight="700" fill="#1C6540" text-anchor="middle" dominant-baseline="central">모래함</text>
+<rect class="bf" x="126.4" y="862.0" width="40.0" height="6.4" fill="#BCE3CD" stroke="#2E9E62" stroke-width="1.2"/>
+<rect class="bt" x="126.4" y="810.0" width="40.0" height="52.0" fill="#E7F6EE" stroke="#2E9E62" stroke-width="1.6"/>
+<text x="146.4" y="836.0" font-size="14.0" font-weight="700" fill="#1C6540" text-anchor="middle" dominant-baseline="central">모래함</text>
 </g>
-<rect class="bf" x="75.3" y="1082.9" width="36.3" height="11.2" fill="#C2DAEC" stroke="#5C9CCB" stroke-width="1.2"/>
-<rect class="bt" x="75.3" y="1003.7" width="36.3" height="79.2" fill="#E8F3FB" stroke="#5C9CCB" stroke-width="1.6"/>
-<text x="93.4" y="1025.3" font-size="14.7" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">싱</text><text x="93.4" y="1043.3" font-size="14.7" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">크</text><text x="93.4" y="1061.2" font-size="14.7" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">대</text>
-<rect class="bf" x="185.5" y="1085.5" width="46.2" height="11.9" fill="#E3E6EA" stroke="#8E96A3" stroke-width="1.2"/>
-<rect class="bt" x="185.5" y="1052.5" width="46.2" height="33.0" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.6"/>
-<text x="208.6" y="1061.3" font-size="12.6" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">수면파</text><text x="208.6" y="1076.7" font-size="12.6" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">투영</text>
+<rect class="bf" x="126.4" y="1058.8" width="44.0" height="13.6" fill="#C2DAEC" stroke="#5C9CCB" stroke-width="1.2"/>
+<rect class="bt" x="126.4" y="962.8" width="44.0" height="96.0" fill="#E8F3FB" stroke="#5C9CCB" stroke-width="1.6"/>
+<text x="148.4" y="991.2" font-size="16.1" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">싱</text><text x="148.4" y="1010.8" font-size="16.1" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">크</text><text x="148.4" y="1030.4" font-size="16.1" font-weight="700" fill="#2B5F86" text-anchor="middle" dominant-baseline="central">대</text>
 <g class="cab" data-id="PH1-3" tabindex="0" role="button" aria-label="1-3">
-<rect class="bf" x="235.0" y="1068.3" width="59.4" height="29.0" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
-<rect class="bt" x="235.0" y="1038.6" width="59.4" height="29.7" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
-<text x="264.7" y="1053.5" font-size="18.2" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">1-3</text>
+<rect class="bf" x="336.0" y="1039.6" width="72.0" height="35.2" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
+<rect class="bt" x="336.0" y="1003.6" width="72.0" height="36.0" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
+<text x="372.0" y="1021.6" font-size="19.6" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">1-3</text>
 </g>
 <g class="cab" data-id="PH1-2" tabindex="0" role="button" aria-label="1-2">
-<rect class="bf" x="294.4" y="1068.3" width="59.4" height="29.0" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
-<rect class="bt" x="294.4" y="1038.6" width="59.4" height="29.7" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
-<text x="324.1" y="1053.5" font-size="18.2" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">1-2</text>
+<rect class="bf" x="408.0" y="1039.6" width="72.0" height="35.2" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
+<rect class="bt" x="408.0" y="1003.6" width="72.0" height="36.0" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
+<text x="444.0" y="1021.6" font-size="19.6" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">1-2</text>
 </g>
 <g class="cab" data-id="PH1-1" tabindex="0" role="button" aria-label="1-1">
-<rect class="bf" x="353.8" y="1068.3" width="59.4" height="29.0" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
-<rect class="bt" x="353.8" y="1038.6" width="59.4" height="29.7" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
-<text x="383.5" y="1053.5" font-size="18.2" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">1-1</text>
+<rect class="bf" x="480.0" y="1039.6" width="72.0" height="35.2" fill="#F6C9B6" stroke="#E8551F" stroke-width="1.2"/>
+<rect class="bt" x="480.0" y="1003.6" width="72.0" height="36.0" fill="#FDF1ED" stroke="#E8551F" stroke-width="1.6"/>
+<text x="516.0" y="1021.6" font-size="19.6" font-weight="700" fill="#B83A0B" text-anchor="middle" dominant-baseline="central">1-1</text>
 </g>
-<text x="248.2" y="935.7" font-size="30.8" font-weight="700" fill="#C4C9D1" text-anchor="middle" dominant-baseline="central">물리지학실</text>
-<text x="538.6" y="995.1" font-size="25.2" font-weight="700" fill="#7FB2D6" text-anchor="middle" dominant-baseline="central">목공실</text>
-<text x="114.9" y="282.3" font-size="16.1" font-weight="500" fill="#6B7280" text-anchor="start" dominant-baseline="central">위에 지구본</text>
-<text x="614.5" y="104.1" font-size="14.7" font-weight="500" fill="#6B7280" text-anchor="end" dominant-baseline="central">빈 수납함</text>
-<line x1="75.0" y1="533.1" x2="75.0" y2="612.3" stroke="#111318" stroke-width="5" stroke-linecap="round"/>
-<text x="86.0" y="572.7" font-size="15.4" font-weight="700" fill="#374151" text-anchor="start" dominant-baseline="central">TV</text>
-<line x1="659.0" y1="486.9" x2="659.0" y2="566.1" stroke="#111318" stroke-width="5" stroke-linecap="round"/>
-<text x="648.0" y="526.5" font-size="15.4" font-weight="700" fill="#374151" text-anchor="end" dominant-baseline="central">TV</text>
-<text x="538.6" y="873.0" font-size="14.7" font-weight="500" fill="#5C9CCB" text-anchor="middle" dominant-baseline="central">접이식 유리문</text>
-<text x="617.8" y="841.4" font-size="16.1" font-weight="500" fill="#6B7280" text-anchor="end" dominant-baseline="central">목공실 앞 수납장</text><text x="617.8" y="861.0" font-size="16.1" font-weight="500" fill="#6B7280" text-anchor="end" dominant-baseline="central">(대형 재단기)</text>
-<g class="safety" data-id="PH-ext1" tabindex="0" role="button" aria-label="소화기"><circle cx="91.1" cy="187.2" r="17.4" fill="transparent"/>
-<circle class="dot" cx="91.1" cy="187.2" r="7.9" fill="#D0331A" stroke="#fff" stroke-width="1.5"/>
+<rect class="bf" x="272.0" y="1060.4" width="56.0" height="14.4" fill="#E3E6EA" stroke="#8E96A3" stroke-width="1.2"/>
+<rect class="bt" x="272.0" y="1020.4" width="56.0" height="40.0" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.6"/>
+<text x="300.0" y="1032.3" font-size="13.3" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">수면파</text><text x="300.0" y="1048.5" font-size="13.3" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">투영</text>
+<text x="336.0" y="908.4" font-size="30.8" font-weight="700" fill="#C4C9D1" text-anchor="middle" dominant-baseline="central">물리지학실</text>
+<text x="696.0" y="964.4" font-size="28.0" font-weight="700" fill="#7FB2D6" text-anchor="middle" dominant-baseline="central">목공실</text>
+<text x="174.4" y="304.4" font-size="16.1" font-weight="500" fill="#6B7280" text-anchor="start" dominant-baseline="central">위에 지구본</text>
+<text x="780.0" y="116.4" font-size="15.4" font-weight="500" fill="#6B7280" text-anchor="end" dominant-baseline="central">빈 수납함</text>
+<line x1="125.0" y1="500.4" x2="125.0" y2="596.4" stroke="#111318" stroke-width="5" stroke-linecap="round"/>
+<text x="136.0" y="548.4" font-size="15.4" font-weight="700" fill="#374151" text-anchor="start" dominant-baseline="central">TV</text>
+<line x1="835.0" y1="436.4" x2="835.0" y2="532.4" stroke="#111318" stroke-width="5" stroke-linecap="round"/>
+<text x="824.0" y="484.4" font-size="15.4" font-weight="700" fill="#374151" text-anchor="end" dominant-baseline="central">TV</text>
+<text x="696.0" y="876.4" font-size="15.4" font-weight="500" fill="#5C9CCB" text-anchor="middle" dominant-baseline="central">접이식 유리문</text>
+<text x="784.0" y="820.4" font-size="16.1" font-weight="500" fill="#6B7280" text-anchor="end" dominant-baseline="central">목공실 앞 수납장 (대형 재단기)</text>
+<g class="safety" data-id="PH-ext1" tabindex="0" role="button" aria-label="소화기"><circle cx="145.6" cy="208.4" r="17.4" fill="transparent"/>
+<circle class="dot" cx="145.6" cy="208.4" r="7.9" fill="#D0331A" stroke="#fff" stroke-width="1.5"/>
 </g>
-<g class="safety" data-id="PH-ext2" tabindex="0" role="button" aria-label="소화기"><circle cx="124.1" cy="1009.6" r="17.4" fill="transparent"/>
-<circle class="dot" cx="124.1" cy="1009.6" r="7.9" fill="#D0331A" stroke="#fff" stroke-width="1.5"/>
+<g class="safety" data-id="PH-ext2" tabindex="0" role="button" aria-label="소화기"><circle cx="188.0" cy="968.4" r="17.4" fill="transparent"/>
+<circle class="dot" cx="188.0" cy="968.4" r="7.9" fill="#D0331A" stroke="#fff" stroke-width="1.5"/>
 </g>
 </svg>` },
     { id: "SM", name: "지능형과학실 준비실", floor: "2층", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 594">

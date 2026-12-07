@@ -81,7 +81,9 @@
   .frontnote { font-size:13px; color:var(--muted); margin:10px 2px 0; }
 
   /* 배치도 */
-  #map svg { display:block; width:100%; height:auto; }
+  /* 배치도 자리는 방이 달라도 같은 크기로 둡니다 (방을 바꿀 때 화면이 위아래로 움직이지 않게). 그림은 그 안에 맞춰 가운데에 놓입니다 */
+  #map { aspect-ratio:900 / 1116; }
+  #map svg { display:block; width:100%; height:100%; }
   #map svg > text { pointer-events:none; }
   .roomtabs { margin-bottom:10px; }
   .roomtabs .room { font-size:14px; padding:7px 13px; }
