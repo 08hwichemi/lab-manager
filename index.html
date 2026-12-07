@@ -334,7 +334,7 @@
   .dense .pfoot { margin-top:3mm; padding-top:2.5mm; } .dense .pqr { width:14mm; height:14mm; } .dense .pfoot b { font-size:10.5pt; }
   /* 위험도: 흑백으로 찍어도 구별되게 모양으로 나눕니다 (빈 동그라미, 반 동그라미, 찬 동그라미) */
   .phz { display:inline-block; width:0.72em; height:0.72em; border-radius:50%; margin-right:0.4em; border:0.4mm solid var(--ink); background:#fff; vertical-align:-0.02em; }
-  .phz.h2 { background:linear-gradient(90deg, var(--ink) 50%, #fff 50%); } .phz.h3 { background:var(--point); border-color:var(--point); }
+  .phz.h2 { background:linear-gradient(90deg, var(--ink) 50%, #fff 50%); } .phz.h3 { width:0.86em; height:0.78em; border:0; border-radius:0; background:#B5179E; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
   .plegend { display:flex; gap:6mm; font-size:10pt; color:var(--muted); font-weight:600; margin-top:3mm; }
   .pfoot { display:flex; justify-content:space-between; align-items:flex-end; margin-top:5mm; padding-top:4mm; border-top:0.4mm solid var(--line); }
   .pfoot > div { display:flex; align-items:center; gap:3.5mm; }
@@ -375,7 +375,7 @@
   .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
   .cat { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:var(--card); font-size:12px; font-weight:700; color:var(--muted); vertical-align:2px; }
   .hz { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:1px; background:#9AA1AC; }
-  .hz.h2 { background:#E8A21F; } .hz.h3 { background:#D0331A; }
+  .hz.h2 { background:#E8A21F; } .hz.h3 { width:11px; height:10px; border-radius:0; background:#B5179E; clip-path:polygon(50% 0, 100% 100%, 0 100%); vertical-align:0; }   /* 유해 표시는 자주색 세모 */
   .rinfo { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin:0 0 14px; padding:14px; background:var(--card); border-radius:12px; }
   .rinfo dt { font-size:12px; font-weight:700; color:var(--muted); }
   .rinfo dd { margin:2px 0 0; font-size:15px; font-weight:700; }
@@ -390,7 +390,7 @@
   .rgroup { border:1px solid var(--line); border-left:5px solid var(--line); border-radius:12px; padding:10px 12px 12px; margin-top:10px; }
   .rgroup h3 { margin:0 0 8px; font-size:14px; } .rgroup h3 span, .rgsec span { margin-left:7px; font-size:12.5px; font-weight:600; color:var(--muted); }
   .rchips { display:flex; flex-wrap:wrap; gap:5px 6px; }
-  .it.hzd::before, .hzdot { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#D0331A; margin-right:5px; vertical-align:1px; }
+  .it.hzd::before, .hzdot { content:""; display:inline-block; width:10px; height:9px; background:#B5179E; clip-path:polygon(50% 0, 100% 100%, 0 100%); margin-right:5px; vertical-align:0; }
   .it.me.hzd::before { background:#fff; }
   .c-0 { border-left-color:#F2C200; } .c-1 { border-left-color:#2F9BE0; } .c-2 { border-left-color:#111318; } .c-3 { border-left-color:#2E9E62; } .c-4 { border-left-color:#E8551F; } .c-5 { border-left-color:#8E44AD; }
   /* 시약 관리 표: 엑셀 양식의 칸 순서 */
@@ -416,10 +416,10 @@
   .rgmode #mcab { display:none; } .rgmode .mbar { grid-template-columns:minmax(0,1fr); }
   /* 시약 탭의 배치도: 시약장만 누를 수 있고, 다른 장은 옅게 */
   .rgmap .cab:not(.locked), .rgmap .safety { pointer-events:none; }
-  .rgmap .cab:not(.locked) .bt, .rgmap .cab:not(.locked) .bf { fill:#FAFAFB; stroke:#E3E6EA; } .rgmap .cab:not(.locked) text { fill:#C9CED6; }
+  .rgmap .cab:not(.locked) .bt, .rgmap .cab:not(.locked) .bf { fill:#F1F3F5; stroke:#B9C0CA; } .rgmap .cab:not(.locked) text { fill:#8B93A0; }   /* 누를 수는 없지만 어디에 무슨 장이 있는지는 보이게 */
   /* 기자재 탭의 배치도: 반대로 시약장은 누를 수 없고 옅게 */
   #map:not(.rgmap) .cab.locked { pointer-events:none; }
-  #map:not(.rgmap) .cab.locked .bt, #map:not(.rgmap) .cab.locked .bf { fill:#FAFAFB; stroke:#E3E6EA; } #map:not(.rgmap) .cab.locked text { fill:#C9CED6; }
+  #map:not(.rgmap) .cab.locked .bt, #map:not(.rgmap) .cab.locked .bf { fill:#F1F3F5; stroke:#B9C0CA; } #map:not(.rgmap) .cab.locked text { fill:#8B93A0; }
   @media (min-width:900px) {
     #findView.rgfind { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }   /* 시약 찾기: 목록과 내용, 배치도를 반씩 */
     .rgfind .rinfo { grid-template-columns:repeat(4, minmax(0,1fr)); }
@@ -837,7 +837,7 @@ function rfrontHTML(c) {
     const g = its.filter(r => r.category === k);
     return `<section class="rgroup c-${CATS.indexOf(k)}"><h3>${CAT_NAME[k]}<span>${g.length}종</span></h3><div class="rchips">` +
       g.map(r => `<button type="button" class="it${r === state.item ? ' me' : ''}${r.harm ? ' hzd' : ''}" data-item="${things().indexOf(r)}">${esc(rgFull(r))}</button>`).join('') + `</div></section>`;
-  }).join('') + `<p class="frontnote">이름을 누르면 그 시약의 내용이 나옵니다. <i class="hzdot"></i>빨간 점은 유해 표시가 있는 시약입니다.</p>`;
+  }).join('') + `<p class="frontnote">이름을 누르면 그 시약의 내용이 나옵니다. <i class="hzdot"></i>세모는 유해 표시가 있는 시약입니다.</p>`;
 }
 function frontHTML(c) {
   if (c.locked) return rfrontHTML(c);
