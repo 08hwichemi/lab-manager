@@ -15,6 +15,8 @@ window.LAB_DATA = {
     { id: "CH", name: "화학생명실", floor: "1층", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1116">
 <rect x="120.0" y="46.0" width="720.0" height="38.4" fill="#EEF0F3" stroke="#111318" stroke-width="2.5"/>
 <rect x="120.0" y="84.4" width="720.0" height="992.0" fill="#FAFAFB" stroke="#111318" stroke-width="5"/>
+<rect x="272.0" y="53.7" width="352.0" height="23.0" rx="3" fill="#FFFFFF" stroke="#8E96A3" stroke-width="1.5"/>
+<text x="448.0" y="65.2" font-size="16.8" font-weight="700" fill="#374151" text-anchor="middle" dominant-baseline="central">칠판</text>
 <line x1="840.0" y1="236.4" x2="840.0" y2="388.4" stroke="#fff" stroke-width="7"/><line x1="840.0" y1="236.4" x2="840.0" y2="388.4" stroke="#5C9CCB" stroke-width="4" stroke-dasharray="14 4"/>
 <line x1="840.0" y1="572.4" x2="840.0" y2="1036.4" stroke="#fff" stroke-width="7"/><line x1="840.0" y1="572.4" x2="840.0" y2="1036.4" stroke="#5C9CCB" stroke-width="4" stroke-dasharray="14 4"/>
 <line x1="496.0" y1="1076.4" x2="816.0" y2="1076.4" stroke="#fff" stroke-width="7"/><line x1="496.0" y1="1076.4" x2="816.0" y2="1076.4" stroke="#5C9CCB" stroke-width="4" stroke-dasharray="14 4"/>
@@ -465,16 +467,16 @@ window.LAB_DATA = {
     { id: "CH2-1", room: "CH", name: "화학생명실 서랍장 2-1", label: "서랍장 2-1", theme: "서랍장", rows: [1, 1, 1, 2, 2, 1, 1], parts: [["유리문", 3], ["서랍", 4]] },
     { id: "CH2-2", room: "CH", name: "화학생명실 서랍장 2-2", label: "서랍장 2-2", theme: "서랍장", rows: [1, 1, 1, 2, 1, 1, 1], parts: [["유리문", 3], ["서랍", 4]] },
     { id: "CH-safe", room: "CH", name: "화학생명실 안전 용구함", label: "안전 용구함", theme: "안전 용구함", rows: [1, 2, 2, 2] },
-    { id: "PR1-1", room: "PR", name: "화학생명실 준비실 수납장 1-1", label: "수납장 1-1", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]] },
-    { id: "PR1-2", room: "PR", name: "화학생명실 준비실 수납장 1-2", label: "수납장 1-2", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]], top: true },
-    { id: "PR1-3", room: "PR", name: "화학생명실 준비실 수납장 1-3", label: "수납장 1-3", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]], top: true },
-    { id: "PR1-4", room: "PR", name: "화학생명실 준비실 수납장 1-4", label: "수납장 1-4", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]], top: true },
-    { id: "PR1-5", room: "PR", name: "화학생명실 준비실 수납장 1-5", label: "수납장 1-5", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]], top: true },
-    { id: "PR1-6", room: "PR", name: "화학생명실 준비실 수납장 1-6", label: "수납장 1-6", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]], top: true },
-    { id: "PR2-1", room: "PR", name: "화학생명실 준비실 수납장 2-1", label: "수납장 2-1", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]] },
-    { id: "PR2-2", room: "PR", name: "화학생명실 준비실 수납장 2-2", label: "수납장 2-2", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]] },
-    { id: "PR3-1", room: "PR", name: "화학생명실 준비실 수납장 3-1", label: "수납장 3-1", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]] },
-    { id: "PR3-2", room: "PR", name: "화학생명실 준비실 수납장 3-2", label: "수납장 3-2", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["윗장", 1], ["유리문", 3], ["아래 문", 2]], top: true },
+    { id: "PR1-1", room: "PR", name: "화학생명실 준비실 수납장 1-1", label: "수납장 1-1", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]] },
+    { id: "PR1-2", room: "PR", name: "화학생명실 준비실 수납장 1-2", label: "수납장 1-2", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]], top: true },
+    { id: "PR1-3", room: "PR", name: "화학생명실 준비실 수납장 1-3", label: "수납장 1-3", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]], top: true },
+    { id: "PR1-4", room: "PR", name: "화학생명실 준비실 수납장 1-4", label: "수납장 1-4", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]], top: true },
+    { id: "PR1-5", room: "PR", name: "화학생명실 준비실 수납장 1-5", label: "수납장 1-5", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]], top: true },
+    { id: "PR1-6", room: "PR", name: "화학생명실 준비실 수납장 1-6", label: "수납장 1-6", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]], top: true },
+    { id: "PR2-1", room: "PR", name: "화학생명실 준비실 수납장 2-1", label: "수납장 2-1", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]] },
+    { id: "PR2-2", room: "PR", name: "화학생명실 준비실 수납장 2-2", label: "수납장 2-2", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]] },
+    { id: "PR3-1", room: "PR", name: "화학생명실 준비실 수납장 3-1", label: "수납장 3-1", theme: "수납장", rows: [1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]] },
+    { id: "PR3-2", room: "PR", name: "화학생명실 준비실 수납장 3-2", label: "수납장 3-2", theme: "수납장", rows: [1, 1, 1, 1, 1, 1, 1], parts: [["유리문", 3], ["아래 문", 3]], top: true },
     { id: "PR-coat", room: "PR", name: "화학생명실 준비실 실험복 보관장", label: "실험복 보관장", theme: "보관장", rows: [1] },
     { id: "PR-ab", room: "PR", name: "화학생명실 준비실 시약장 (산·염기)", label: "시약장 (산·염기)", theme: "시약장", rows: [1], locked: true },
     { id: "PR-om", room: "PR", name: "화학생명실 준비실 시약장 (유기·무기)", label: "시약장 (유기·무기)", theme: "시약장", rows: [1], locked: true },

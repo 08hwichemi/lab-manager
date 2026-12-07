@@ -98,7 +98,7 @@
   .cab.hit text { fill:#fff; }
   .safety.hit .dot { stroke:var(--ink); stroke-width:3; }
   .safety.hit .bt { stroke-width:3.5; }
-  .dim { opacity:.3; }
+  .dim .bt, .dim .bf { fill:#FAFAFB; stroke:#E3E6EA; } .dim text { fill:#C9CED6; } .dim .dot { fill:#DDE1E6; }   /* 찾는 것이 아닌 장은 옅게 (투명하게 하면 뒤의 벽 선이 비칩니다) */
   #ring { fill:none; stroke:var(--point); pointer-events:none; animation:pulse 1.4s ease-out infinite; }
   #ring[hidden] { display:none; }
   @keyframes pulse { from { stroke-opacity:.85; stroke-width:4; } to { stroke-opacity:0; stroke-width:34; } }
