@@ -452,6 +452,11 @@
   .room { flex:none; border:1.5px solid var(--line); background:#fff; font-size:15px; font-weight:700; padding:9px 16px; border-radius:999px; cursor:pointer; }
   .room:hover { border-color:var(--ink); }
   .room.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+  @media (max-width:599px) {   /* 실험실이 네 곳 이상이면 옆으로 밀려 안 보이므로, 휴대폰에서는 두 칸씩 나눠 모두 보이게 합니다 */
+    .rooms:has(.room:nth-child(4)) { display:grid; grid-template-columns:1fr 1fr; width:100%; overflow:visible; }
+    .rooms:has(.room:nth-child(4)) .room { padding:9px 6px; text-align:center; }
+    .rooms:has(.room:nth-child(4)) .room:last-child:nth-child(odd) { grid-column:span 2; }
+  }
   .weeknav { display:flex; align-items:center; gap:6px; white-space:nowrap; }
   .weeknav b { min-width:132px; text-align:center; font-size:16px; }
   .weeknav .btn { height:40px; padding:0 14px; font-size:15px; }
