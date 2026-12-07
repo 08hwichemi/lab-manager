@@ -244,7 +244,19 @@
      종이 여백이 0이면 브라우저가 날짜, 주소, 쪽 번호 같은 머리글과 바닥글을 찍지 않습니다.
      종이 여백 규칙(@page)은 출력물을 인쇄하는 동안에만 넣습니다 (아래 printOut 참고). */
   #printArea { position:absolute; left:-10000px; top:0; width:210mm; color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  /* 미리보기: 만든 종이를 화면 가득 띄웁니다. 위의 검은 줄에 '인쇄'와 '닫기' */
+  #pvBar { position:fixed; top:0; left:0; right:0; height:56px; z-index:61; display:flex; align-items:center; gap:10px; padding:0 16px; background:var(--ink); color:#fff; }
+  #pvBar[hidden] { display:none; }
+  #pvBar b { flex:1; min-width:0; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #pvBar button { flex:none; height:38px; padding:0 16px; border-radius:10px; border:1.5px solid #4B5563; background:transparent; color:#fff; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+  #pvBar #pvPrint { background:var(--point); border-color:var(--point); }
+  body.previewing { overflow:hidden; }
+  body.previewing #printArea { position:fixed; left:0; top:56px; right:0; bottom:0; width:auto; z-index:60; overflow:auto; background:#DDE1E6; padding:16px 12px 40px; }
+  body.previewing #printArea > * { zoom:var(--pz, 1); margin:0 auto 16px; background:#fff; box-shadow:0 2px 14px rgba(0,0,0,.18); }
   @media print {
+    body.printing { overflow:visible !important; }
+    body.printing #printArea { position:static !important; overflow:visible !important; padding:0 !important; background:none !important; }
+    body.printing #printArea > * { zoom:1 !important; margin:0 !important; box-shadow:none !important; }
     body.printing > *:not(#printArea) { display:none !important; }
     body.printing #printArea { position:static; width:auto; }
   }
@@ -533,11 +545,11 @@
     <div class="sgrid">
       <section class="scard">
         <h2>출력물</h2>
-        <p class="sdesc">장 문에 붙이는 안내판, 점검용 목록, 한 주 예약 현황을 A4로 인쇄합니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.</p>
+        <p class="sdesc">장 문에 붙이는 안내판, 점검용 목록, 한 주 예약 현황을 A4로 인쇄합니다. 누르면 화면에서 먼저 보여 주고, '인쇄'를 누르면 인쇄 창이 열립니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.</p>
         <div class="prow">
           <b>장 안내판</b>
           <select id="prCab" aria-label="인쇄할 장"></select>
-          <button class="btn primary" type="button" data-print="sheet">인쇄</button>
+          <button class="btn primary" type="button" data-print="sheet">미리보기</button>
         </div>
         <div class="prow">
           <b>목록</b>
@@ -549,7 +561,7 @@
         <div class="prow">
           <b>예약 현황</b>
           <select id="prWeek" aria-label="인쇄할 주"></select>
-          <button class="btn" type="button" data-print="reserve">인쇄</button>
+          <button class="btn" type="button" data-print="reserve">미리보기</button>
         </div>
         <p class="count" id="prMsg" aria-live="polite"></p>
       </section>
@@ -566,7 +578,7 @@
       </section>
       <section class="scard">
         <h2>자료 내려받기</h2>
-        <p class="sdesc">지금 들어 있는 자료를 엑셀에서 열리는 파일로 받습니다. 받은 파일은 이름에 날짜가 붙으니 내 컴퓨터에 그대로 모아 두세요. 계정과 비밀번호는 받지 않습니다.</p>
+        <p class="sdesc">지금 들어 있는 자료를 엑셀 파일로 받습니다. 제목과 칸 이름이 붙어 있고, 칸 이름에서 바로 거를 수 있습니다. 받은 파일은 이름에 날짜가 붙으니 내 컴퓨터에 그대로 모아 두세요. 계정과 비밀번호는 받지 않습니다.</p>
         <div class="dlbtns">
           <button class="btn" type="button" data-dl="item">기자재</button>
           <button class="btn" type="button" data-dl="reagent">시약</button>
@@ -584,6 +596,7 @@
 </div>
 
 <!-- 인쇄할 내용을 만드는 자리. 평소에는 화면 밖에 있습니다 -->
+<div id="pvBar" hidden><b id="pvTitle"></b><button type="button" id="pvPrint">인쇄</button><button type="button" id="pvClose">닫기</button></div>
 <div id="printArea" aria-hidden="true"></div>
 <!-- 확인 창: 지우기처럼 되돌릴 수 없는 일을 하기 전에 묻습니다 -->
 <dialog class="dlg" id="askDlg" aria-labelledby="askTitle">
@@ -1418,16 +1431,49 @@ function saveCsv(name, head, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 const cabName = id => (cabById[id] || {}).name || '';
+// 받는 파일의 칸: 사람이 읽기 좋은 칸을 앞에, 다시 넣을 때 쓰는 기호와 번호는 뒤에
 const DL = {
   item: { label: '기자재', table: 'lab_items', cols: 'id, name, qty, note, cabinet, shelf, col, aliases',
-    head: ['번호', '이름', '수량', '비고', '장', '장 이름', '단', '칸', '다른 이름'],
-    row: r => [r.id, r.name, r.qty, r.note, r.cabinet, cabName(r.cabinet), r.shelf, r.col, (r.aliases || []).join(' / ')] },
-  reagent: { label: '시약', table: 'lab_reagents', cols: 'id, name_ko, name_en, category, hazard, amount, total, unit, cabinet, shelf, col',
-    head: ['번호', '성상', '시약명', '영문명', '용량', '수량', '제조회사', '보유함량(%)', '유해기준(%)', '유해', '비고', '장', '장 이름'],
-    row: r => [r.id, CAT_NAME[r.category] || r.category, r.name_ko, r.name_en, r.volume, r.amount, r.maker, r.content, r.limit_pct, r.harm, r.note, r.cabinet, cabName(r.cabinet)] },
+    head: ['번호', '실험실', '장', '위치', '이름', '수량', '비고', '장 기호', '단', '칸'],
+    row: r => { const c = cabById[r.cabinet]; return [r.id, c ? roomById[c.room].name : '', c ? c.label : '', c ? spot(c, r.shelf, r.col) : '', r.name, r.qty || '', r.note || '', r.cabinet, r.shelf, r.col]; } },
+  reagent: { label: '시약', table: 'lab_reagents', cols: '',
+    head: ['번호', '성상', '시약명', '영문명', '용량', '수량', '제조회사', '보유함량(%)', '유해기준(%)', '유해', '비고', '시약장'],
+    row: r => [r.id, CAT_NAME[r.category] || r.category, r.name_ko, r.name_en, r.volume, r.amount == null ? '' : +r.amount, r.maker, r.content, r.limit_pct, r.harm, r.note, (cabById[r.cabinet] || {}).label || r.cabinet] },
   reserve: { label: '예약', table: 'lab_reservations', cols: 'id, room_id, day, slot, name, title',
-    head: ['번호', '실험실 번호', '실험실', '날짜', '교시', '이름', '내용'] }
+    head: ['번호', '실험실', '날짜', '요일', '교시', '이름', '내용'] }
 };
+// 엑셀 파일을 만드는 도구(ExcelJS)는 받을 때만 불러옵니다
+let xlLib = null;
+const loadExcel = () => xlLib || (xlLib = new Promise((ok, no) => {
+  if (window.ExcelJS) return ok(window.ExcelJS);
+  const sc = document.createElement('script');
+  sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  sc.onload = () => window.ExcelJS ? ok(window.ExcelJS) : no(new Error('ExcelJS'));
+  sc.onerror = () => { xlLib = null; no(new Error('엑셀 도구를 불러오지 못했습니다')); };
+  document.head.appendChild(sc);
+}));
+const CAT_FILL = { '산성': 'FFFFF4BF', '염기성': 'FFDDEFFC', '무기 화합물': 'FFE4E6EA', '유기 화합물': 'FFDFF3E7', '인화성·휘발성': 'FFFDE6DC', '유독 물질': 'FFEFE3F6' };   // 성상 칸의 색
+// 보기 좋은 엑셀 파일: 1줄 제목, 2줄 날짜와 건수, 3줄 칸 이름(필터), 그 아래 자료. 칸 이름 줄까지 틀 고정
+async function saveXlsx(file, label, head, rows) {
+  const X = await loadExcel(), wb = new X.Workbook(), ws = wb.addWorksheet(label, { views: [{ state: 'frozen', ySplit: 3 }] });
+  const line = { style: 'thin', color: { argb: 'FFD5DAE1' } }, box = { top: line, bottom: line, left: line, right: line };
+  ws.mergeCells(1, 1, 1, head.length); ws.mergeCells(2, 1, 2, head.length);
+  Object.assign(ws.getCell(1, 1), { value: `${D.name} ${label} 목록`, font: { bold: true, size: 16 }, alignment: { vertical: 'middle' } }); ws.getRow(1).height = 30;
+  Object.assign(ws.getCell(2, 1), { value: `${dayLabel()} · ${rows.length}건`, font: { size: 10, color: { argb: 'FF6B7280' } } });
+  const hr = ws.getRow(3); hr.values = head; hr.height = 22;
+  hr.eachCell(c => Object.assign(c, { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF111318' } }, alignment: { vertical: 'middle', horizontal: 'center' }, border: box }));
+  const catCol = head.indexOf('성상') + 1;
+  rows.forEach(r => { const row = ws.addRow(r.map(v => v == null ? '' : v));
+    row.eachCell({ includeEmpty: true }, (c, i) => { c.border = box; c.alignment = { vertical: 'middle', wrapText: true };
+      if (i === catCol && CAT_FILL[c.value]) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CAT_FILL[c.value] } }; c.font = { bold: true }; } }); });
+  ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: head.length } };
+  // 칸 너비: 든 글의 길이에 맞춥니다 (한글은 두 칸으로 셉니다)
+  const wide = v => [...String(v == null ? '' : v)].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 2 : 1), 0);
+  head.forEach((h, i) => { ws.getColumn(i + 1).width = Math.max(6, Math.min(46, Math.max(wide(h) + 4, ...rows.map(r => wide(r[i]) + 2)))); });
+  const url = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = document.createElement('a'); a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 document.querySelector('.dlbtns').addEventListener('click', async e => {
   const b = e.target.closest('[data-dl]'); if (!b) return;
   const d = DL[b.dataset.dl], msg = $('dlMsg');
@@ -1437,10 +1483,11 @@ document.querySelector('.dlbtns').addEventListener('click', async e => {
     if (b.dataset.dl === 'reserve') {
       const rooms = await readAll('lab_rooms', 'id, name'), nm = {}; rooms.forEach(r => { nm[r.id] = r.name; });
       rows.sort((x, y) => x.day < y.day ? -1 : x.day > y.day ? 1 : SLOTS.indexOf(x.slot) - SLOTS.indexOf(y.slot));
-      row = r => [r.id, r.room_id, nm[r.room_id] || '', r.day, r.slot, r.name, r.title];
+      row = r => [r.id, nm[r.room_id] || '', r.day, '일월화수목금토'[fromYmd(r.day).getDay()], r.slot, r.name, r.title];
     }
-    const name = `과학실_${d.label}_${ymd(new Date())}.csv`;
-    saveCsv(name, d.head, rows.map(row));
+    let name = `과학실_${d.label}_${ymd(new Date())}.xlsx`;
+    try { await saveXlsx(name, d.label, d.head, rows.map(row)); }
+    catch (err) { console.error(err); name = name.replace(/xlsx$/, 'csv'); saveCsv(name, d.head, rows.map(row)); }   // 엑셀 도구를 못 불러오면 CSV로 받습니다
     msg.innerHTML = `<b>${d.label} ${rows.length}줄</b>을 받았습니다 · ${esc(name)}`;
   } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; }
   b.disabled = false;
@@ -1548,7 +1595,24 @@ function listHTML(which, list) {
     (rg ? '<br>이 목록은 찾기와 점검을 돕는 자료입니다. 법정 관리대장을 대신하지 않습니다.' : '') + `</td></tr></tbody></table></section>`;
 }
 
-const printDone = () => { document.body.classList.remove('printing'); $('printArea').innerHTML = ''; const st = $('pPage'); if (st) st.remove(); };
+// 미리보기: 만든 종이를 화면에서 먼저 봅니다. '인쇄'를 누르면 인쇄 창이 열리고, 인쇄 창을 닫으면 미리보기로 돌아옵니다
+const fitPreview = () => $('printArea').style.setProperty('--pz', Math.min(1, (window.innerWidth - 24) / 794).toFixed(3));   // 좁은 화면에서는 종이를 줄여서
+function openPreview(title) {
+  $('printArea').removeAttribute('aria-hidden');
+  $('pvTitle').textContent = '미리보기 · ' + title; $('pvBar').hidden = false;
+  document.body.classList.add('previewing'); fitPreview();
+  $('printArea').scrollTop = 0; $('pvPrint').focus();
+}
+const printDone = () => { document.body.classList.remove('printing'); const st = $('pPage'); if (st) st.remove(); };
+function closePreview() { printDone(); document.body.classList.remove('previewing'); $('pvBar').hidden = true; $('printArea').innerHTML = ''; $('printArea').setAttribute('aria-hidden', 'true'); }
+$('pvPrint').addEventListener('click', () => {
+  document.body.classList.add('printing');
+  document.head.insertAdjacentHTML('beforeend', '<style id="pPage">@page { size:A4; margin:0; }</style>');   // 브라우저가 찍는 머리글과 바닥글을 없앱니다
+  window.print();
+});
+$('pvClose').addEventListener('click', closePreview);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('previewing')) closePreview(); });
+window.addEventListener('resize', () => { if (document.body.classList.contains('previewing')) fitPreview(); });
 window.addEventListener('afterprint', printDone);
 
 // 예약 현황 한 장: 실험실 하나의 월~금, 교시마다 예약한 사람과 내용
@@ -1579,11 +1643,9 @@ async function printWeek(week, roomId, msg) {
     if (q.error) throw q.error;
     $('printArea').innerHTML = rooms.map(r => weekHTML(r, week, q.data.filter(x => x.room_id === r.id), qr)).join('');
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    msg.innerHTML = `<b>예약 현황 ${rooms.length}장</b>을 인쇄 창으로 보냈습니다`;
-    document.body.classList.add('printing');
-    document.head.insertAdjacentHTML('beforeend', '<style id="pPage">@page { size:A4; margin:0; }</style>');
-    window.print();
-  } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; printDone(); }
+    msg.textContent = '';
+    openPreview(`${rooms.length === 1 ? rooms[0].name + ' ' : ''}예약 현황 ${rooms.length}장`);
+  } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; closePreview(); }
   btns.forEach(x => { x.disabled = false; });
 }
 document.querySelector('#setupView').addEventListener('click', async e => {
@@ -1606,11 +1668,9 @@ document.querySelector('#setupView').addEventListener('click', async e => {
     if (what === 'sheet') pick.forEach(c => addSheets(area, c, c.locked ? reagents : items, 1, c.shelves, qr));
     else area.innerHTML = listHTML(what, what === 'reagent' ? reagents : items);
     const pages = what === 'sheet' ? `${area.children.length}장` : `${what === 'reagent' ? reagents.length : items.length}종`;
-    msg.innerHTML = `<b>${what === 'sheet' ? '장 안내판' : what === 'reagent' ? '시약 목록' : '기자재 목록'} ${pages}</b>을 인쇄 창으로 보냈습니다`;
-    document.body.classList.add('printing');
-    document.head.insertAdjacentHTML('beforeend', '<style id="pPage">@page { size:A4; margin:0; }</style>');
-    window.print();
-  } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; printDone(); }
+    msg.textContent = '';
+    openPreview(`${what === 'sheet' ? '장 안내판' : what === 'reagent' ? '시약 목록' : '기자재 목록'} ${pages}`);
+  } catch (err) { console.error(err); msg.textContent = '자료를 읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.'; closePreview(); }
   btns.forEach(x => { x.disabled = false; });
 });
 
