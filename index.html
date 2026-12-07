@@ -199,6 +199,7 @@
   .sgrid { display:grid; gap:16px; max-width:760px; }
   /* 넓은 화면의 설정: 왼쪽에 설정 칸, 오른쪽에 미리보기 자리 */
   #pvSlot { display:none; }
+  @media (max-width:899px) { #scPrint, #wkPrint { display:none; } }   /* 휴대폰에서는 출력할 일이 없어 출력물을 숨깁니다 */
   @media (min-width:1000px) {
     .slayout { display:grid; grid-template-columns:420px minmax(0,1fr); gap:20px; align-items:start; }
     .slayout .sgrid { max-width:none; }
@@ -559,7 +560,7 @@
   <section id="setupView" hidden>
     <div class="slayout">
     <div class="sgrid">
-      <section class="scard">
+      <section class="scard" id="scPrint">
         <h2>출력물</h2>
         <p class="sdesc">장 문에 붙이는 안내판, 점검용 목록, 한 주 예약 현황을 A4로 인쇄합니다. 먼저 미리보기로 보여 주고, '인쇄'를 누르면 인쇄 창이 열립니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.</p>
         <div class="prow">
@@ -1594,13 +1595,14 @@ function addSheets(area, c, list, from, to, qr) {
   addSheets(area, c, list, from, mid, qr); addSheets(area, c, list, mid + 1, to, qr);
 }
 
-function listHTML(which, list) {
-  const rg = which === 'reagent', cabs = D.cabinets.filter(c => !!c.locked === rg), span = rg ? 8 : 5;
+// 목록 한 묶음: 주어진 장들에 든 것을 장별로 적습니다
+function listSection(which, list, cabs, title) {
+  const rg = which === 'reagent', span = rg ? 8 : 5;
   let body = '', n = 0;
   for (const c of cabs) {
     const its = list.filter(it => it.cabinet === c.id).sort((a, b) => a.shelf - b.shelf || a.col - b.col || CATS.indexOf(a.category) - CATS.indexOf(b.category));
     if (!its.length) continue;
-    body += `<tbody${its.length <= (rg ? 6 : 20) ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(c.name)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
+    body += `<tbody${its.length <= (rg ? 6 : 20) ? ' class="keep"' : ''}><tr class="pgrp"><td colspan="${span}">${esc(rg ? c.name : c.label)}<span>${c.locked ? '' : esc(c.theme) + ' · '}${its.length}종</span></td></tr>` + its.map(it => {
       const loc = spot(c, it.shelf, it.col) || '-';
       return rg ? `<tr><td class="n">${++n}</td><td class="nm">${esc(it.name)}<small>${esc(it.en)}</small></td><td>${CAT_NAME[it.category]}</td><td>${esc(it.volume || '-')}</td>` +
                   `<td>${esc(it.qty || '-')}</td><td>${esc(it.maker || '-')}</td><td${(it.harm || '').length > 6 ? ' class="hm"' : ''}>${it.harm ? pHz('높음') + esc(it.harm) : ''}</td><td class="chk"><i></i></td></tr>`
@@ -1609,12 +1611,18 @@ function listHTML(which, list) {
   }
   const head = rg ? '<th class="n">번호</th><th>시약명</th><th>성상</th><th>용량</th><th>수량</th><th>제조회사</th><th>유해</th><th class="chk">확인</th>'
                   : '<th class="n">번호</th><th>이름</th><th>수량</th><th>위치</th><th class="chk">확인</th>';
-  return `<section class="plist${rg ? ' rg' : ''}"><div class="phead"><div><span class="ppill">${esc(D.name)}</span><h1>${rg ? '시약' : '기자재'} 목록</h1>` +
+  if (!n) return '';
+  return `<section class="plist${rg ? ' rg' : ''}"><div class="phead"><div><span class="ppill">${esc(D.name)}</span><h1>${esc(title)}</h1>` +
     `<p class="ptheme">${rg ? '시약장' : '장'} ${cabs.length}개 · ${rg ? '시약' : '기자재'} ${n}종</p></div></div>` +
     `<table><thead><tr class="pgap"><td colspan="${span}"></td></tr><tr>${head}</tr></thead>` +
     `<tfoot><tr class="pgap"><td colspan="${span}"></td></tr></tfoot>${body}` +
     `<tbody><tr><td class="plfoot" colspan="${span}">${dayLabel()} · ${esc(pageUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''))}` +
     (rg ? '<br>이 목록은 찾기와 점검을 돕는 자료입니다. 법정 관리대장을 대신하지 않습니다.' : '') + `</td></tr></tbody></table></section>`;
+}
+// 기자재 목록은 실험실마다 따로 만들고(실험실마다 새 쪽에서 시작), 시약 목록은 한 묶음으로 만듭니다
+function listHTML(which, list) {
+  if (which === 'reagent') return listSection(which, list, D.cabinets.filter(c => c.locked), '시약 목록');
+  return D.rooms.map(r => listSection(which, list, D.cabinets.filter(c => !c.locked && c.room === r.id), `${r.name} 기자재 목록`)).join('');
 }
 
 // 미리보기: 만든 종이를 화면에서 먼저 봅니다. '인쇄'를 누르면 인쇄 창이 열리고, 인쇄 창을 닫으면 미리보기로 돌아옵니다
