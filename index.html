@@ -1355,10 +1355,8 @@ const dayIdxOf = w => { const t = today(), i = Math.round((t - w) / 864e5); retu
 // view: 'status'(전체, 네 실험실을 한 번에) 또는 'book'(실험실 하나의 한 주). 위의 [전체] + 실험실 단추로 고릅니다. 어느 쪽이든 빈칸을 누르면 예약. span: 전체를 하루로 볼지 한 주로 볼지. day: 하루 보기의 요일(0=월)
 const RV = { on: false, rooms: [], room: null, week: mondayOf(today()), rows: [], state: 'loading', sig: '', timer: null, pick: null, view: 'status', span: 'day', day: dayIdxOf(mondayOf(today())) };
 const rvNarrow = () => window.matchMedia('(max-width:599px)').matches;   // 휴대폰에서는 한 주 보기가 너무 촘촘해서 하루 보기만
-const nameStore = {
-  get() { try { return localStorage.getItem('lab_resv_name') || ''; } catch (e) { return ''; } },
-  set(v) { try { localStorage.setItem('lab_resv_name', v); } catch (e) {} }
-};
+// 예약한 사람의 이름은 기기에 남기지 않습니다 (여러 사람이 같은 기기를 씁니다). 예전에 남겨 둔 이름이 있으면 지웁니다
+try { localStorage.removeItem('lab_resv_name'); } catch (e) {}
 const roomNameOf = id => (RV.rooms.find(r => r.id === id) || {}).name || '';
 const roomName = () => roomNameOf(RV.room);
 // 좁은 칸에서 실험실 이름이 낱말 가운데에서 끊기지 않게, 끊어도 되는 자리를 알려 줍니다 (지능형|과학실, 사이언스|디자인랩)
@@ -1465,9 +1463,9 @@ $('tt').addEventListener('click', e => {
   if (f) {
     RV.room = +f.dataset.room;   // 누른 칸의 실험실로 예약합니다
     RV.pick = { day: f.dataset.day, slot: f.dataset.slot };
-    $('rvForm').reset(); $('rvErr').textContent = ''; $('rvName').value = nameStore.get();
+    $('rvForm').reset(); $('rvErr').textContent = '';
     $('rvWhen').textContent = `${roomName()} · ${dayText(fromYmd(RV.pick.day))} ${RV.pick.slot}`;
-    $('rvDlg').showModal(); ($('rvName').value ? $('rvWhat') : $('rvName')).focus();
+    $('rvDlg').showModal(); $('rvName').focus();
   } else if (t) {
     const r = RV.rows.find(x => x.id === +t.dataset.rid); if (!r) return;
     RV.pick = r; $('rcForm').reset(); $('rcErr').textContent = '';
@@ -1487,7 +1485,7 @@ $('rvForm').addEventListener('submit', async e => {
   $('rvGo').disabled = true;
   try {
     const r = await call('lab_reserve', { p_room_id: RV.room, p_day: RV.pick.day, p_slot: RV.pick.slot, p_name: name, p_title: what, p_pin: pin });
-    if (r.ok) { nameStore.set(name); $('rvDlg').close(); await loadReserve(true); }
+    if (r.ok) { $('rvDlg').close(); await loadReserve(true); }
     else {
       $('rvErr').textContent = r.reason === 'taken' ? '방금 다른 사람이 먼저 예약했습니다. 다른 칸을 골라 주세요.'
         : r.reason === 'day' ? `예약할 수 없는 날입니다. 오늘부터 ${RV_MAX}일 뒤까지 평일만 예약할 수 있습니다.`
