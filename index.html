@@ -121,8 +121,10 @@
   .viewsw #isoTurn { margin-left:auto; } .viewsw #isoTurn[hidden] { display:none; }
   #map svg.iso text { pointer-events:none; }
   .isohot { animation:isohot 1.4s ease-in-out infinite; } @keyframes isohot { 50% { fill-opacity:.45; } }
-  .isoway { animation:isoway 1s linear infinite; } @keyframes isoway { to { stroke-dashoffset:-18; } }
-  @media (prefers-reduced-motion:reduce) { .isohot, .isoway { animation:none; } }
+  .isodraw { animation:isodraw 1s ease-out both; } @keyframes isodraw { from { stroke-dashoffset:var(--len); } }
+  .isopop { animation:isopop .35s ease-out both; animation-delay:.9s; } @keyframes isopop { from { opacity:0; transform:translateY(-14px); } }
+  .isoping { transform-box:fill-box; transform-origin:center; animation:isoping 1.6s ease-out infinite both; } @keyframes isoping { from { transform:scale(.3); opacity:0; } 20% { opacity:1; } to { transform:scale(1.9); opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .isohot, .isodraw, .isopop, .isoping { animation:none; } .isoping { display:none; } }
   .roomtabs { margin-bottom:10px; }
   .roomtabs .room { font-size:14px; padding:7px 13px; }
   .roomtabs .cnt { display:inline-block; min-width:20px; margin-left:6px; padding:0 6px; border-radius:99px; background:var(--point); color:#fff; font-size:12px; line-height:20px; text-align:center; }
@@ -805,7 +807,7 @@ function renderRoomTabs(counts = {}) {
   $('roomtabs').innerHTML = rooms.map(r => `<button class="room${r.id === curRoom ? ' on' : ''}" type="button" data-mroom="${r.id}" aria-pressed="${r.id === curRoom}">${r.name}${counts[r.id] ? `<b class="cnt">${counts[r.id]}</b>` : ''}</button>`).join('');
 }
 function showRoom(id) {
-  curRoom = id; iso.shown = false; $('map').style.aspectRatio = '';
+  curRoom = id; iso.shown = false; iso.key = ''; cancelAnimationFrame(iso.raf); $('map').style.aspectRatio = '';
   $('map').innerHTML = roomById[id].svg;
   el('rect', { id: 'ring', hidden: '' }, $('map').firstElementChild);   // 고른 곳을 알려 주는 테두리
   renderRoomTabs();
@@ -892,11 +894,13 @@ const ISO = (() => {
   // 그 장의 앞면이 보이는 쪽들
   const dirsFor = (room, cabId) => { const b = parse(room).boxes.find(x => x.id === cabId); return b ? Object.keys(DIRS).filter(k => visible(DIRS[k], b.front)) : []; };
 
-  function render(room, selId, item, dir, reagentMode) {
+  // grow: 높이 비율(0~1, 평면에서 일어서는 움직임에 씁니다). anim: 길이 그려지고 화살표가 따라가는 움직임을 넣을지
+  function render(room, selId, item, dir, reagentMode, { grow = 1, anim = false } = {}) {
     const p = parse(room), { R, boxes, dots, doors } = p, m = DIRS[dir], cx = R.x + R.w / 2, cy = R.y + R.h / 2;
     const box = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-    const P = (x, y, z = 0) => { const a = x - cx, b = y - cy, u = m[0] * a + m[1] * b, v = m[2] * a + m[3] * b, s = [(u - v) * C30, (u + v) * .5 - z];
-      box.x0 = Math.min(box.x0, s[0]); box.x1 = Math.max(box.x1, s[0]); box.y0 = Math.min(box.y0, s[1]); box.y1 = Math.max(box.y1, s[1]); return s; };
+    const P = (x, y, z = 0) => { const a = x - cx, b = y - cy, u = m[0] * a + m[1] * b, v = m[2] * a + m[3] * b, s = [(u - v) * C30, (u + v) * .5 - z * grow], fy = (u + v) * .5 - z;   // 보이는 범위는 다 일어선 높이로 잡아 움직이는 동안 흔들리지 않게
+      box.x0 = Math.min(box.x0, s[0]); box.x1 = Math.max(box.x1, s[0]); box.y0 = Math.min(box.y0, fy, s[1]); box.y1 = Math.max(box.y1, s[1]); return s; };
+    const PF = (x, y, z = 0) => { const a = x - cx, b = y - cy, u = m[0] * a + m[1] * b, v = m[2] * a + m[3] * b; return [(u - v) * C30, (u + v) * .5 - z]; };
     const f1 = n => n.toFixed(1), pts = a => a.map(q => f1(q[0]) + ',' + f1(q[1])).join(' ');
     const poly = (a, fill, stroke, sw = 1.2, extra = '') => `<polygon points="${pts(a)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" ${extra}/>`;
     const text = (q, s, size, fill) => `<text x="${f1(q[0])}" y="${f1(q[1])}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="4" paint-order="stroke">${s}</text>`;
@@ -916,13 +920,21 @@ const ISO = (() => {
     // 가는 길: 바닥에 그려서 물건 뒤로 지나가는 부분은 가려집니다
     const way = sel && route(p, sel);
     let ghost = '';
-    if (way) { const w = way.pts.map(q => P(q[0], q[1])), a = w[w.length - 2], e = w[w.length - 1], L = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
+    let marker = '';
+    if (way && grow === 1) { const w = way.pts.map(q => P(q[0], q[1])), a = w[w.length - 2], e = w[w.length - 1], L = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
       const tip = [e[0] + ux * 16, e[1] + uy * 16], head = [tip, [e[0] - ux * 12 - uy * 15, e[1] - uy * 12 + ux * 15], [e[0] - ux * 12 + uy * 15, e[1] - uy * 12 - ux * 15]];
+      const len = w.slice(1).reduce((t, q, i) => t + Math.hypot(q[0] - w[i][0], q[1] - w[i][1]), 0), td = Math.max(.6, Math.min(1.4, len / 900)), tm = Math.max(1.6, Math.min(4, len / 280));
+      // 길이 출입문에서부터 그려지고, 다 그려지면 화살표가 길을 따라 장 앞까지 되풀이해 움직입니다
       h += `<polyline points="${pts(w)}" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<polyline class="isoway" points="${pts(w)}" fill="none" stroke="#1F6FEB" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/>` +
-        `<polygon points="${pts(head)}" fill="#1F6FEB" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${f1(w[0][0])}" cy="${f1(w[0][1])}" r="9" fill="#1F6FEB" stroke="#fff" stroke-width="3"/>`;
+        `<polyline points="${pts(w)}" fill="none" stroke="#1F6FEB" stroke-opacity=".3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<polyline ${anim ? `class="isodraw" style="--len:${f1(len)};animation-duration:${td}s"` : ''} points="${pts(w)}" fill="none" stroke="#1F6FEB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${f1(len)}"/>` +
+        `<g ${anim ? `class="isopop" style="animation-delay:${td}s"` : ''}><polygon points="${pts(head)}" fill="#1F6FEB" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></g>` +
+        (anim ? `<ellipse class="isoping" style="animation-delay:${td}s" cx="${f1(e[0])}" cy="${f1(e[1])}" rx="30" ry="15" fill="none" stroke="#1F6FEB" stroke-width="4"/>` : '') +
+        `<circle cx="${f1(w[0][0])}" cy="${f1(w[0][1])}" r="9" fill="#1F6FEB" stroke="#fff" stroke-width="3"/>`;
       // 물건에 가려지는 부분도 옅게 비쳐 보이게 맨 위에 한 번 더 그립니다
-      ghost = `<g opacity=".3" pointer-events="none"><polyline points="${pts(w)}" fill="none" stroke="#1F6FEB" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/><polygon points="${pts(head)}" fill="#1F6FEB"/></g>`; }
+      ghost = `<g opacity=".3" pointer-events="none"><polyline points="${pts(w)}" fill="none" stroke="#1F6FEB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/><polygon points="${pts(head)}" fill="#1F6FEB"/></g>`;
+      if (anim) marker = `<g visibility="hidden" pointer-events="none"><set attributeName="visibility" to="visible" begin="${td}s"/><animateMotion dur="${tm}s" begin="${td}s" repeatCount="indefinite" rotate="auto" path="M${w.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L')}"/>` +
+        `<polygon points="20,0 -13,-15 -5,0 -13,15" fill="#1F6FEB" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></g>`; }
     const tips = [];
     // 뒤에 있는 것부터 그립니다
     const depth = b => Math.max(...[[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]].map(([x, y]) => (m[0] + m[2]) * (x - cx) + (m[1] + m[3]) * (y - cy)));
@@ -955,11 +967,11 @@ const ISO = (() => {
       if (topHot) tips.push({ q: mid, s: '장 위' });
       if (on && !tips.length) tips.push({ q: mid, s: cab.label });
       if (b.label && !topHot && (b.kind !== 'thing' || (b.x1 - b.x0) * (b.y1 - b.y0) > 6000)) g += text(mid, esc(b.label), b.kind === 'cab' ? 17 : 14, off ? '#8B93A0' : dim ? '#B4BAC4' : b.kind === 'cab' ? '#B83A0B' : b.kind === 'safety' ? '#1C6540' : '#6B7280');
-      if (on) b._s = T.concat([P(b.x0, b.y0), P(b.x1, b.y1), P(b.x1, b.y0), P(b.x0, b.y1)]);
+      if (on) b._s = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]].flatMap(([x, y]) => [PF(x, y), PF(x, y, b.H)]);
       if (hides(b)) g = `<g opacity=".22">${g}</g>`;
       h += b.id && !off ? `<g class="${b.kind}${cab && cab.locked ? ' locked' : ''}" data-id="${b.id}" tabindex="0" role="button" aria-label="${escAttr(cab ? cab.label : b.label)}">${g}</g>` : g;
     });
-    h += ghost;
+    h += ghost + marker;
     dots.forEach(d => { const q = P(d.x, d.y); h += `<g class="safety" data-id="${d.id}" tabindex="0" role="button" aria-label="안전 장비"><circle cx="${f1(q[0])}" cy="${f1(q[1] - 9)}" r="17" fill="transparent"/><circle cx="${f1(q[0])}" cy="${f1(q[1] - 9)}" r="8" fill="#D0331A" stroke="#fff" stroke-width="1.5"/></g>`; });
     // 보이는 범위: 방 전체가 아니라 찾은 장과 가는 길이 크게 보이도록 좁힙니다
     const pad = 16, F = { x: box.x0 - pad, y: box.y0 - pad, w: box.x1 - box.x0 + pad * 2, h: box.y1 - box.y0 + pad * 2 };
@@ -970,14 +982,14 @@ const ISO = (() => {
       V = { w, h: hh, x: Math.max(F.x, Math.min(F.x + F.w - w, (a.x0 + a.x1) / 2 - w / 2)), y: Math.max(F.y, Math.min(F.y + F.h - hh, (a.y0 + a.y1) / 2 - hh / 2)) }; }
     // 찾은 자리에 붙이는 말풍선: 화면에 맞춰 글씨 크기를 정합니다
     const fs = V.w / 34, topY = sel && sel._s ? Math.min(...sel._s.map(q => q[1])) : 0;
-    tips.slice(0, 1).forEach(t => { const w = t.s.length * fs * .95 + fs * 1.6, x = Math.max(V.x + w / 2 + 4, Math.min(V.x + V.w - w / 2 - 4, t.q[0])), y = Math.max(V.y + fs + 4, Math.min(t.q[1] - fs * 3, topY - fs * 1.7));
-      h += `<line x1="${f1(t.q[0])}" y1="${f1(t.q[1])}" x2="${f1(x)}" y2="${f1(y)}" stroke="#111318" stroke-width="2.5"/><circle cx="${f1(t.q[0])}" cy="${f1(t.q[1])}" r="${f1(fs * .28)}" fill="#111318"/>` +
-        `<rect x="${f1(x - w / 2)}" y="${f1(y - fs)}" width="${f1(w)}" height="${f1(fs * 2)}" rx="${f1(fs)}" fill="#111318"/><text x="${f1(x)}" y="${f1(y)}" font-size="${f1(fs)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(t.s)}</text>`; });
+    (grow === 1 ? tips.slice(0, 1) : []).forEach(t => { const w = t.s.length * fs * .95 + fs * 1.6, x = Math.max(V.x + w / 2 + 4, Math.min(V.x + V.w - w / 2 - 4, t.q[0])), y = Math.max(V.y + fs + 4, Math.min(t.q[1] - fs * 3, topY - fs * 1.7));
+      h += `<g ${anim ? 'class="isopop"' : ''}><line x1="${f1(t.q[0])}" y1="${f1(t.q[1])}" x2="${f1(x)}" y2="${f1(y)}" stroke="#111318" stroke-width="2.5"/><circle cx="${f1(t.q[0])}" cy="${f1(t.q[1])}" r="${f1(fs * .28)}" fill="#111318"/>` +
+        `<rect x="${f1(x - w / 2)}" y="${f1(y - fs)}" width="${f1(w)}" height="${f1(fs * 2)}" rx="${f1(fs)}" fill="#111318"/><text x="${f1(x)}" y="${f1(y)}" font-size="${f1(fs)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(t.s)}</text></g>`; });
     return { svg: `<svg class="iso" xmlns="${NS}" viewBox="${f1(V.x)} ${f1(V.y)} ${f1(V.w)} ${f1(V.h)}" preserveAspectRatio="xMidYMid meet">${h}</svg>`, door: way ? way.door.name : '', ratio: V.w / V.h };
   }
   return { render, dirsFor };
 })();
-const iso = { on: localStorage.getItem('map3d') !== '0', alt: false, last: null, shown: false };   // on: 찾은 곳을 입체로 볼지, alt: 다른 쪽에서 보기
+const iso = { on: localStorage.getItem('map3d') !== '0', alt: false, last: null, shown: false, key: '', raf: 0 };   // on: 찾은 곳을 입체로 볼지, alt: 다른 쪽에서 보기
 $('labName').textContent = D.sub || D.name;
 </script>
 
@@ -1063,9 +1075,18 @@ function paintMapWith(sel, item, results) {
   $('viewsw').querySelectorAll('[data-v3]').forEach(b => { const on = (b.dataset.v3 === '1') === iso.on; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('isoTurn').hidden = !iso.on || dirs.length < 2;
   if (dirs.length && iso.on) {
-    const dir = dirs[iso.alt ? 1 : 0] || dirs[0], r = ISO.render(roomById[curRoom], sel, item && item.cabinet === sel ? item : null, dir, kind === 'reagent');
-    $('map').innerHTML = r.svg; $('map').style.aspectRatio = r.ratio; iso.shown = true;
-    $('mapNote').textContent = `비스듬히 내려다본 모습 · ${dir[0] === 'S' ? '뒤쪽에서 봄 (칠판 쪽이 위)' : '칠판 쪽에서 봄 (칠판 쪽이 아래)'}` + (r.door ? ` · 파란 점선은 ${r.door}에서 가는 길` : '');
+    const dir = dirs[iso.alt ? 1 : 0] || dirs[0], it = item && item.cabinet === sel ? item : null;
+    // 같은 그림이면 다시 그리지 않습니다 (움직임이 처음부터 다시 시작되지 않게)
+    const key = [curRoom, sel, it && (it.id || it.name), it && it.shelf, it && it.col, dir, kind].join('|');
+    if (!iso.shown || iso.key !== key) {
+      iso.key = key; iso.shown = true; cancelAnimationFrame(iso.raf);
+      const draw = (grow, anim) => { const r = ISO.render(roomById[curRoom], sel, it, dir, kind === 'reagent', { grow, anim }); $('map').innerHTML = r.svg; $('map').style.aspectRatio = r.ratio; return r; };
+      const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const r = draw(still ? 1 : .03, false);
+      // 평면에서 장과 벽이 일어선 다음, 길이 그려지고 화살표가 움직입니다
+      if (!still) { const t0 = performance.now(), step = t => { const k = Math.min(1, (t - t0) / 480); if (k < 1) { draw(.03 + .97 * (1 - Math.pow(1 - k, 3)), false); iso.raf = requestAnimationFrame(step); } else draw(1, true); }; iso.raf = requestAnimationFrame(step); }
+      $('mapNote').textContent = `비스듬히 내려다본 모습 · ${dir[0] === 'S' ? '뒤쪽에서 봄 (칠판 쪽이 위)' : '칠판 쪽에서 봄 (칠판 쪽이 아래)'}` + (r.door ? ` · 파란 선은 ${r.door}에서 가는 길` : '');
+    }
     renderRoomTabs(counts);
     return;
   }
