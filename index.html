@@ -42,6 +42,7 @@
     .grid, .grid.picked { grid-template-columns:minmax(250px, 39%) minmax(0, 1fr); grid-template-rows:auto 1fr; grid-template-areas:"search map" "panel map"; gap:14px 16px; }
     .mapcard { position:sticky; top:12px; }
     .grid .row { flex-direction:column; align-items:flex-start; gap:6px; }
+    .grid .row .loc { max-width:100%; text-align:left; }
   }
   .search-area { grid-area:search; min-width:0; }
   .mapcard { grid-area:map; border:1px solid var(--line); border-radius:16px; padding:12px; align-self:start; min-width:0; }
@@ -75,12 +76,13 @@
   .count b { color:var(--ink); }
   .hint { background:var(--card); border-radius:14px; padding:16px; font-size:16px; line-height:1.55; color:var(--muted); }
   .hint b { color:var(--ink); }
-  .results { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .results { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
   .row { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; border:1px solid var(--line); background:#fff; border-radius:14px; padding:13px 14px; cursor:pointer; }
   .row:hover { border-color:var(--point); }
-  .row .nm { font-size:17px; font-weight:700; }
+  .row .nm { flex:1 1 auto; min-width:0; font-size:17px; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
   .row .qty { display:block; font-size:14px; font-weight:500; color:var(--muted); margin-top:2px; }
-  .loc { flex:none; background:var(--tint); color:var(--point); font-size:14px; font-weight:700; padding:6px 10px; border-radius:999px; white-space:nowrap; }
+  /* 위치 글이 길면 칸 밖으로 넘치지 않게 줄을 바꿉니다 */
+  .loc { flex:0 1 auto; min-width:0; max-width:62%; background:var(--tint); color:var(--point); font-size:14px; font-weight:700; line-height:1.35; padding:6px 10px; border-radius:14px; text-align:center; word-break:keep-all; overflow-wrap:anywhere; }
   .back { border:0; background:none; color:var(--muted); font-size:15px; font-weight:600; padding:4px 2px 10px; cursor:pointer; }
   .back:hover { color:var(--point); }
 
