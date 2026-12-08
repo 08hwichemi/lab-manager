@@ -115,6 +115,14 @@
   @media (max-width:599px) { #map { max-height:64vh; } .picked #map { max-height:46vh; } }   /* 휴대폰에서 고른 뒤에는 배치도 아래로 장 정면이 이어 보이게 */
   #map svg { display:block; width:100%; height:100%; }
   #map svg > text { pointer-events:none; }
+  /* 입체 배치도 */
+  .viewsw { display:flex; gap:6px; margin:0 0 8px; } .viewsw[hidden] { display:none; }
+  .viewsw .chip { padding:6px 12px; font-size:13.5px; } .viewsw .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .viewsw #isoTurn { margin-left:auto; } .viewsw #isoTurn[hidden] { display:none; }
+  #map svg.iso text { pointer-events:none; }
+  .isohot { animation:isohot 1.4s ease-in-out infinite; } @keyframes isohot { 50% { fill-opacity:.45; } }
+  .isoway { animation:isoway 1s linear infinite; } @keyframes isoway { to { stroke-dashoffset:-18; } }
+  @media (prefers-reduced-motion:reduce) { .isohot, .isoway { animation:none; } }
   .roomtabs { margin-bottom:10px; }
   .roomtabs .room { font-size:14px; padding:7px 13px; }
   .roomtabs .cnt { display:inline-block; min-width:20px; margin-left:6px; padding:0 6px; border-radius:99px; background:var(--point); color:#fff; font-size:12px; line-height:20px; text-align:center; }
@@ -581,9 +589,13 @@
     <section class="mapcard" id="mapcard">
       <p class="mapfound" id="mapfound" hidden></p>
       <div class="rooms roomtabs" id="roomtabs" role="group" aria-label="실험실 고르기"></div>
+      <div class="viewsw" id="viewsw" hidden role="group" aria-label="배치도 보는 방식">
+        <button class="chip" type="button" data-v3="0">평면</button><button class="chip" type="button" data-v3="1">입체</button>
+        <button class="chip" type="button" id="isoTurn">다른 쪽에서 보기</button>
+      </div>
       <div id="map" role="group" aria-label="실험실 배치도"></div>
       <div class="legend">
-        <span class="wide">위에서 내려다본 모습 · 칠판 쪽이 위</span>
+        <span class="wide" id="mapNote">위에서 내려다본 모습 · 칠판 쪽이 위</span>
         <span><i style="background:#FDF1ED;border:1.5px solid #E8551F"></i>장</span>
         <span><i style="background:#FFF5CC;border:1.5px solid #C99700"></i>시약장</span>
         <span><i style="background:#D0331A;border-radius:50%"></i>안전 장비</span>
@@ -793,7 +805,7 @@ function renderRoomTabs(counts = {}) {
   $('roomtabs').innerHTML = rooms.map(r => `<button class="room${r.id === curRoom ? ' on' : ''}" type="button" data-mroom="${r.id}" aria-pressed="${r.id === curRoom}">${r.name}${counts[r.id] ? `<b class="cnt">${counts[r.id]}</b>` : ''}</button>`).join('');
 }
 function showRoom(id) {
-  curRoom = id;
+  curRoom = id; iso.shown = false; $('map').style.aspectRatio = '';
   $('map').innerHTML = roomById[id].svg;
   el('rect', { id: 'ring', hidden: '' }, $('map').firstElementChild);   // 고른 곳을 알려 주는 테두리
   renderRoomTabs();
@@ -803,8 +815,169 @@ function drawMap(onPick) {
   const picked = e => { const g = e.target.closest('[data-id]'); if (g) onPick(g.dataset.id); return g; };
   $('map').addEventListener('click', picked);
   $('map').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && picked(e)) e.preventDefault(); });
+  $('viewsw').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'isoTurn') iso.alt = !iso.alt; else { iso.on = b.dataset.v3 === '1'; try { localStorage.setItem('map3d', iso.on ? '1' : '0'); } catch (err) {} }
+    render();
+  });
   $('roomtabs').addEventListener('click', e => { const b = e.target.closest('[data-mroom]'); if (b && b.dataset.mroom !== curRoom) pickRoom(b.dataset.mroom); });
 }
+
+/* ── 입체 배치도: 물건을 찾았을 때 비스듬히 내려다본 모습 ──
+   자료를 따로 두지 않고 평면 배치도 그림(lab-data.js의 svg)을 읽어 그립니다.
+   평면 그림에서 윗면(bt) 아래에 그린 앞면(bf)의 두께가 높이입니다. 장의 앞면은 가장 가까운 벽의 반대쪽으로 봅니다
+   (다르면 lab-data.js의 장에 face: 'N' | 'S' | 'E' | 'W'로 앞면이 향하는 쪽을 적습니다. N이 칠판 쪽).
+   찾은 장의 앞면이 보이는 쪽으로 방을 돌리고, 출입문에서 장 앞까지 가는 길을 바닥에 화살표로 그립니다. */
+const ISO = (() => {
+  const K = 5, WALL = 250, C30 = Math.cos(Math.PI / 6), CELL = 16;
+  // 보는 쪽: (x, y)를 (u, v)로 돌립니다. u는 오른쪽 아래, v는 왼쪽 아래로 그려집니다. 뒤쪽에서 보는 것을 먼저 고릅니다 (평면처럼 칠판이 위)
+  const DIRS = { SE: [1, 0, 0, 1], SW: [0, 1, -1, 0], NE: [0, -1, 1, 0], NW: [-1, 0, 0, -1] };
+  const FACE = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+  const cache = {};
+  function parse(room) {
+    if (cache[room.id]) return cache[room.id];
+    const doc = new DOMParser().parseFromString(room.svg, 'image/svg+xml').documentElement;
+    const num = (e, a) => parseFloat(e.getAttribute(a)), top = [...doc.children];
+    const rr = top.filter(e => e.tagName === 'rect')[1];
+    const R = { x: num(rr, 'x'), y: num(rr, 'y'), w: num(rr, 'width'), h: num(rr, 'height') };
+    const boxes = [...doc.querySelectorAll('rect.bf')].map(bf => {
+      const bt = bf.nextElementSibling, g = bf.closest('[data-id]'), hp = num(bf, 'height');
+      let label = ''; for (let t = bt.nextElementSibling, fz = t && t.getAttribute('font-size'); t && t.tagName === 'text' && t.getAttribute('font-size') === fz; t = t.nextElementSibling) label += t.textContent;   // 작은 글씨로 덧붙인 설명은 뺍니다
+      const b = { id: g ? g.dataset.id : null, kind: !g ? 'thing' : g.classList.contains('cab') ? 'cab' : 'safety', label,
+        x0: num(bt, 'x'), x1: num(bt, 'x') + num(bt, 'width'), y0: num(bt, 'y') + hp, y1: num(bt, 'y') + hp + num(bt, 'height'), H: hp * K,
+        fill: bt.getAttribute('fill'), side: bf.getAttribute('fill'), stroke: bt.getAttribute('stroke') };
+      const c = b.id && D.cabinets.find(x => x.id === b.id);
+      const near = [[b.x0 - R.x, [1, 0]], [R.x + R.w - b.x1, [-1, 0]], [b.y0 - R.y, [0, 1]], [R.y + R.h - b.y1, [0, -1]]].sort((p, q) => p[0] - q[0])[0];
+      b.front = c && FACE[c.face] || (near[0] > 70 ? [0, 1] : near[1]);   // 벽에서 떨어져 방 가운데 있는 것은 평면 그림처럼 뒤쪽을 앞면으로
+      return b;
+    });
+    const dots = [...doc.querySelectorAll('g.safety')].filter(g => !g.querySelector('.bf') && g.querySelector('.dot')).map(g => ({ id: g.dataset.id, x: num(g.querySelector('.dot'), 'cx'), y: num(g.querySelector('.dot'), 'cy') }));
+    // 문: 벽 선을 흰 선으로 끊어 둔 곳. 이름은 가장 가까운 주황색 글
+    const names = [...doc.querySelectorAll('text')].filter(t => t.getAttribute('fill') === '#E8551F').map(t => ({ t: t.textContent, x: num(t, 'x'), y: num(t, 'y') }));
+    const doors = top.filter(l => l.tagName === 'line' && l.getAttribute('stroke') === '#fff' && l.getAttribute('stroke-width') === '8').map(l => {
+      const d = { x1: num(l, 'x1'), y1: num(l, 'y1'), x2: num(l, 'x2'), y2: num(l, 'y2') }, mx = (d.x1 + d.x2) / 2, my = (d.y1 + d.y2) / 2;
+      d.n = d.x1 === d.x2 ? [mx < R.x + R.w / 2 ? 1 : -1, 0] : [0, my < R.y + R.h / 2 ? 1 : -1];
+      const nm = names.map(t => [Math.hypot(t.x - mx, t.y - my), t.t]).sort((p, q) => p[0] - q[0])[0];
+      d.name = nm && nm[0] < 160 ? nm[1] : '문';
+      return d;
+    });
+    const board = top.find(e => e.tagName === 'text' && e.textContent === '칠판');
+    return cache[room.id] = { R, boxes, dots, doors, board: !!board };
+  }
+  // 출입문에서 장 앞까지: 바닥을 칸으로 나눠 물건을 피해 가는 가장 짧은 길
+  function route(p, b) {
+    const { R, boxes, doors } = p; if (!doors.length) return null;
+    const nx = Math.ceil(R.w / CELL), ny = Math.ceil(R.h / CELL), blocked = new Uint8Array(nx * ny), m = 10;
+    boxes.forEach(o => { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = R.x + (i + .5) * CELL, y = R.y + (j + .5) * CELL; if (x > o.x0 - m && x < o.x1 + m && y > o.y0 - m && y < o.y1 + m) blocked[j * nx + i] = 1; } });
+    const cell = (x, y) => [Math.max(0, Math.min(nx - 1, Math.floor((x - R.x) / CELL))), Math.max(0, Math.min(ny - 1, Math.floor((y - R.y) / CELL)))];
+    // 막힌 칸이면 가장 가까운 빈 칸으로
+    const free = ([i, j]) => { for (let r = 0; r < 12; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const a = i + di, c = j + dj; if (a >= 0 && c >= 0 && a < nx && c < ny && !blocked[c * nx + a]) return [a, c]; } return [i, j]; };
+    const door = doors.find(d => /출입|복도/.test(d.name)) || doors[0];
+    const s = free(cell((door.x1 + door.x2) / 2 + door.n[0] * 30, (door.y1 + door.y2) / 2 + door.n[1] * 30));
+    const e = free(cell((b.x0 + b.x1) / 2 + b.front[0] * ((b.x1 - b.x0) / 2 + 34), (b.y0 + b.y1) / 2 + b.front[1] * ((b.y1 - b.y0) / 2 + 34)));
+    const prev = new Int32Array(nx * ny).fill(-1), q = [s[1] * nx + s[0]]; prev[q[0]] = q[0];
+    for (let h = 0; h < q.length; h++) { const k = q[h], i = k % nx, j = (k - i) / nx; if (i === e[0] && j === e[1]) break;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj]) => { const a = i + di, c = j + dj, kk = c * nx + a; if (a >= 0 && c >= 0 && a < nx && c < ny && !blocked[kk] && prev[kk] < 0) { prev[kk] = k; q.push(kk); } }); }
+    let k = e[1] * nx + e[0]; if (prev[k] < 0) return null;
+    const cells = []; while (true) { cells.push(k); if (prev[k] === k) break; k = prev[k]; } cells.reverse();
+    const pt = k => [R.x + (k % nx + .5) * CELL, R.y + (Math.floor(k / nx) + .5) * CELL];
+    // 꺾이는 곳만 남기고, 사이에 걸리는 것이 없으면 곧게 폅니다
+    const clear = (a, c) => { const n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / (CELL / 2)); for (let t = 0; t <= n; t++) { const [i, j] = cell(a[0] + (c[0] - a[0]) * t / n, a[1] + (c[1] - a[1]) * t / n); if (blocked[j * nx + i]) return false; } return true; };
+    const all = cells.map(pt), out = [all[0]]; let i = 0;
+    while (i < all.length - 1) { let j = all.length - 1; while (j > i + 1 && !clear(all[i], all[j])) j--; out.push(all[j]); i = j; }
+    out[0] = [(door.x1 + door.x2) / 2 + door.n[0] * 6, (door.y1 + door.y2) / 2 + door.n[1] * 6];
+    return { pts: out, door };
+  }
+  const visible = (m, d) => m[0] * d[0] + m[1] * d[1] > 0 || m[2] * d[0] + m[3] * d[1] > 0;   // 그 면이 보는 쪽을 향하는지
+  // 그 장의 앞면이 보이는 쪽들
+  const dirsFor = (room, cabId) => { const b = parse(room).boxes.find(x => x.id === cabId); return b ? Object.keys(DIRS).filter(k => visible(DIRS[k], b.front)) : []; };
+
+  function render(room, selId, item, dir, reagentMode) {
+    const p = parse(room), { R, boxes, dots, doors } = p, m = DIRS[dir], cx = R.x + R.w / 2, cy = R.y + R.h / 2;
+    const box = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+    const P = (x, y, z = 0) => { const a = x - cx, b = y - cy, u = m[0] * a + m[1] * b, v = m[2] * a + m[3] * b, s = [(u - v) * C30, (u + v) * .5 - z];
+      box.x0 = Math.min(box.x0, s[0]); box.x1 = Math.max(box.x1, s[0]); box.y0 = Math.min(box.y0, s[1]); box.y1 = Math.max(box.y1, s[1]); return s; };
+    const f1 = n => n.toFixed(1), pts = a => a.map(q => f1(q[0]) + ',' + f1(q[1])).join(' ');
+    const poly = (a, fill, stroke, sw = 1.2, extra = '') => `<polygon points="${pts(a)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" ${extra}/>`;
+    const text = (q, s, size, fill) => `<text x="${f1(q[0])}" y="${f1(q[1])}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="4" paint-order="stroke">${s}</text>`;
+    const vis = d => visible(m, d);
+    const cor = [[R.x, R.y], [R.x + R.w, R.y], [R.x + R.w, R.y + R.h], [R.x, R.y + R.h]];
+    let h = poly(cor.map(c => P(...c)), '#FAFAFB', '#111318', 2.5);
+    // 벽: 보는 쪽에서 먼 두 벽만 세웁니다 (가까운 벽은 방을 가리므로 바닥 선만)
+    [{ a: cor[0], b: cor[1], n: [0, 1], board: p.board }, { a: cor[1], b: cor[2], n: [-1, 0] }, { a: cor[2], b: cor[3], n: [0, -1] }, { a: cor[3], b: cor[0], n: [1, 0] }].filter(w => vis(w.n)).forEach(w => {
+      h += poly([P(...w.a), P(...w.b), P(...w.b, WALL), P(...w.a, WALL)], '#F3F4F6', '#111318', 2);
+      if (w.board) { const t = k => [w.a[0] + (w.b[0] - w.a[0]) * k, w.a[1] + (w.b[1] - w.a[1]) * k];
+        h += poly([P(...t(.22), 80), P(...t(.7), 80), P(...t(.7), 190), P(...t(.22), 190)], '#fff', '#8E96A3', 1.5) + text(P(...t(.46), 135), '칠판', 22, '#374151'); }
+    });
+    doors.forEach(d => { const mx = (d.x1 + d.x2) / 2, my = (d.y1 + d.y2) / 2;
+      if (vis(d.n)) h += poly([P(d.x1, d.y1), P(d.x2, d.y2), P(d.x2, d.y2, 170), P(d.x1, d.y1, 170)], '#fff', '#E8551F', 2.5) + text(P(mx, my, 100), esc(d.name), 17, '#E8551F');
+      else { const a = P(d.x1, d.y1), b = P(d.x2, d.y2); h += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="#E8551F" stroke-width="7" stroke-linecap="round"/>` + text(P(mx - d.n[0] * 34, my - d.n[1] * 34), esc(d.name), 17, '#E8551F'); } });
+    const sel = boxes.find(b => b.id === selId), c = D.cabinets.find(x => x.id === selId);
+    // 가는 길: 바닥에 그려서 물건 뒤로 지나가는 부분은 가려집니다
+    const way = sel && route(p, sel);
+    let ghost = '';
+    if (way) { const w = way.pts.map(q => P(q[0], q[1])), a = w[w.length - 2], e = w[w.length - 1], L = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
+      const tip = [e[0] + ux * 16, e[1] + uy * 16], head = [tip, [e[0] - ux * 12 - uy * 15, e[1] - uy * 12 + ux * 15], [e[0] - ux * 12 + uy * 15, e[1] - uy * 12 - ux * 15]];
+      h += `<polyline points="${pts(w)}" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<polyline class="isoway" points="${pts(w)}" fill="none" stroke="#1F6FEB" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/>` +
+        `<polygon points="${pts(head)}" fill="#1F6FEB" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${f1(w[0][0])}" cy="${f1(w[0][1])}" r="9" fill="#1F6FEB" stroke="#fff" stroke-width="3"/>`;
+      // 물건에 가려지는 부분도 옅게 비쳐 보이게 맨 위에 한 번 더 그립니다
+      ghost = `<g opacity=".3" pointer-events="none"><polyline points="${pts(w)}" fill="none" stroke="#1F6FEB" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/><polygon points="${pts(head)}" fill="#1F6FEB"/></g>`; }
+    const tips = [];
+    // 뒤에 있는 것부터 그립니다
+    const depth = b => Math.max(...[[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]].map(([x, y]) => (m[0] + m[2]) * (x - cx) + (m[1] + m[3]) * (y - cy)));
+    // 찾은 장을 앞에서 가리는 것은 비쳐 보이게 합니다
+    const scr = b => { const q = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]].flatMap(([x, y]) => [P(x, y), P(x, y, b.H)]); return { x0: Math.min(...q.map(v => v[0])), x1: Math.max(...q.map(v => v[0])), y0: Math.min(...q.map(v => v[1])), y1: Math.max(...q.map(v => v[1])) }; };
+    const dc = b => (m[0] + m[2]) * ((b.x0 + b.x1) / 2 - cx) + (m[1] + m[3]) * ((b.y0 + b.y1) / 2 - cy), ss = sel && scr(sel);
+    const hides = b => { if (!sel || b === sel || dc(b) <= dc(sel)) return false; const q = scr(b); return q.x0 < ss.x1 && q.x1 > ss.x0 && q.y0 < ss.y1 && q.y1 > ss.y0; };
+    [...boxes].sort((a, b) => depth(a) - depth(b)).forEach(b => {
+      const cab = b.kind === 'cab' && D.cabinets.find(x => x.id === b.id), on = b === sel;
+      const off = cab && (reagentMode ? !cab.locked : cab.locked);   // 이 탭에서 누를 수 없는 장
+      const dim = !on && (b.kind !== 'thing');
+      const fill = off ? '#F1F3F5' : dim ? '#FAFAFB' : b.fill, side = off ? '#E9ECEF' : dim ? '#EEF0F3' : b.side, stroke = off ? '#B9C0CA' : dim ? '#C9CED6' : b.stroke;
+      let g = '';
+      [{ n: [1, 0], a: [b.x1, b.y0], b: [b.x1, b.y1] }, { n: [-1, 0], a: [b.x0, b.y1], b: [b.x0, b.y0] }, { n: [0, 1], a: [b.x1, b.y1], b: [b.x0, b.y1] }, { n: [0, -1], a: [b.x0, b.y0], b: [b.x1, b.y0] }].filter(f => vis(f.n)).forEach(f => {
+        g += poly([P(...f.a), P(...f.b), P(...f.b, b.H), P(...f.a, b.H)], side, stroke);
+        if (!cab || f.n[0] !== b.front[0] || f.n[1] !== b.front[1]) return;
+        // 장 앞면: 단마다 나누고 유리문 부분은 하늘색, 찾는 자리는 주황색. 칸은 앞에서 볼 때 왼쪽이 f.b 쪽입니다
+        const t0 = cab.top ? 1 : 0, n = cab.rows.length - t0, base = n > 1 ? 10 : 0, hh = (b.H - base) / (n || 1);
+        const at = (t, z) => P(f.b[0] + (f.a[0] - f.b[0]) * t, f.b[1] + (f.a[1] - f.b[1]) * t, z);
+        for (let i = 0; i < n; i++) { const s = i + 1 + t0, zt = b.H - i * hh, zb = zt - hh, hot = on && item && item.shelf === s, glass = partOf(cab, s) === '유리문';
+          g += poly([at(0, zb), at(1, zb), at(1, zt), at(0, zt)], dim || off ? fill : glass ? '#E4F1FA' : side, stroke, 1);
+          if (hot) { const k = nCols(cab, s), col = Math.min(item.col || 1, k);
+            g += poly([at((col - 1) / k, zb), at(col / k, zb), at(col / k, zt), at((col - 1) / k, zt)], '#E8551F', '#B83A0B', 2.2, 'class="isohot"');
+            tips.push({ q: at((col - .5) / k, (zt + zb) / 2), s: spot(cab, s, item.col).replace(' 칸', '') || cab.label }); } }
+        let z = b.H, s = t0; (cab.parts || []).slice(0, -1).forEach(([, k]) => { s += k; z = b.H - (s - t0) * hh; const a = at(0, z), e = at(1, z); g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" stroke="${stroke}" stroke-width="2.6"/>`; });
+      });
+      const topHot = on && cab && cab.top && item && item.shelf === 1, T = [P(b.x0, b.y0, b.H), P(b.x1, b.y0, b.H), P(b.x1, b.y1, b.H), P(b.x0, b.y1, b.H)];
+      g += poly(T, topHot ? '#E8551F' : on ? '#FBD3C2' : fill, on ? '#B83A0B' : stroke, on ? 2.2 : 1.4, topHot ? 'class="isohot"' : '');
+      const mid = P((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, b.H);
+      if (topHot) tips.push({ q: mid, s: '장 위' });
+      if (on && !tips.length) tips.push({ q: mid, s: cab.label });
+      if (b.label && !topHot && (b.kind !== 'thing' || (b.x1 - b.x0) * (b.y1 - b.y0) > 6000)) g += text(mid, esc(b.label), b.kind === 'cab' ? 17 : 14, off ? '#8B93A0' : dim ? '#B4BAC4' : b.kind === 'cab' ? '#B83A0B' : b.kind === 'safety' ? '#1C6540' : '#6B7280');
+      if (on) b._s = T.concat([P(b.x0, b.y0), P(b.x1, b.y1), P(b.x1, b.y0), P(b.x0, b.y1)]);
+      if (hides(b)) g = `<g opacity=".22">${g}</g>`;
+      h += b.id && !off ? `<g class="${b.kind}${cab && cab.locked ? ' locked' : ''}" data-id="${b.id}" tabindex="0" role="button" aria-label="${escAttr(cab ? cab.label : b.label)}">${g}</g>` : g;
+    });
+    h += ghost;
+    dots.forEach(d => { const q = P(d.x, d.y); h += `<g class="safety" data-id="${d.id}" tabindex="0" role="button" aria-label="안전 장비"><circle cx="${f1(q[0])}" cy="${f1(q[1] - 9)}" r="17" fill="transparent"/><circle cx="${f1(q[0])}" cy="${f1(q[1] - 9)}" r="8" fill="#D0331A" stroke="#fff" stroke-width="1.5"/></g>`; });
+    // 보이는 범위: 방 전체가 아니라 찾은 장과 가는 길이 크게 보이도록 좁힙니다
+    const pad = 16, F = { x: box.x0 - pad, y: box.y0 - pad, w: box.x1 - box.x0 + pad * 2, h: box.y1 - box.y0 + pad * 2 };
+    let V = F;
+    if (sel && sel._s) { const xs = sel._s.map(q => q[0]).concat(way ? way.pts.map(q => P(q[0], q[1])[0]) : []), ys = sel._s.map(q => q[1]).concat(way ? way.pts.map(q => P(q[0], q[1])[1]) : []);
+      const a = { x0: Math.min(...xs) - 70, x1: Math.max(...xs) + 70, y0: Math.min(...ys) - 110, y1: Math.max(...ys) + 60 };
+      const k = Math.min(1, Math.max(.62, (a.x1 - a.x0) / F.w, (a.y1 - a.y0) / F.h)), w = F.w * k, hh = F.h * k;
+      V = { w, h: hh, x: Math.max(F.x, Math.min(F.x + F.w - w, (a.x0 + a.x1) / 2 - w / 2)), y: Math.max(F.y, Math.min(F.y + F.h - hh, (a.y0 + a.y1) / 2 - hh / 2)) }; }
+    // 찾은 자리에 붙이는 말풍선: 화면에 맞춰 글씨 크기를 정합니다
+    const fs = V.w / 34, topY = sel && sel._s ? Math.min(...sel._s.map(q => q[1])) : 0;
+    tips.slice(0, 1).forEach(t => { const w = t.s.length * fs * .95 + fs * 1.6, x = Math.max(V.x + w / 2 + 4, Math.min(V.x + V.w - w / 2 - 4, t.q[0])), y = Math.max(V.y + fs + 4, Math.min(t.q[1] - fs * 3, topY - fs * 1.7));
+      h += `<line x1="${f1(t.q[0])}" y1="${f1(t.q[1])}" x2="${f1(x)}" y2="${f1(y)}" stroke="#111318" stroke-width="2.5"/><circle cx="${f1(t.q[0])}" cy="${f1(t.q[1])}" r="${f1(fs * .28)}" fill="#111318"/>` +
+        `<rect x="${f1(x - w / 2)}" y="${f1(y - fs)}" width="${f1(w)}" height="${f1(fs * 2)}" rx="${f1(fs)}" fill="#111318"/><text x="${f1(x)}" y="${f1(y)}" font-size="${f1(fs)}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(t.s)}</text>`; });
+    return { svg: `<svg class="iso" xmlns="${NS}" viewBox="${f1(V.x)} ${f1(V.y)} ${f1(V.w)} ${f1(V.h)}" preserveAspectRatio="xMidYMid meet">${h}</svg>`, door: way ? way.door.name : '', ratio: V.w / V.h };
+  }
+  return { render, dirsFor };
+})();
+const iso = { on: localStorage.getItem('map3d') !== '0', alt: false, last: null, shown: false };   // on: 찾은 곳을 입체로 볼지, alt: 다른 쪽에서 보기
 $('labName').textContent = D.sub || D.name;
 </script>
 
@@ -883,6 +1056,21 @@ function paintMapWith(sel, item, results) {
   if (selRoom && selRoom !== curRoom) showRoom(selRoom);
   else if (jump && !counts[curRoom]) { const first = D.rooms.find(r => counts[r.id]); if (first) showRoom(first.id); }
   jump = false;
+  // 장을 골랐으면 입체로: 그 장의 앞면이 보이는 쪽에서 봅니다. 관리 화면과 안전 장비는 평면 그대로
+  const dirs = sel && view !== 'manage' && cabById[sel] ? ISO.dirsFor(roomById[curRoom], sel) : [];
+  if (iso.last !== sel) { iso.last = sel; iso.alt = false; }
+  $('viewsw').hidden = !dirs.length;
+  $('viewsw').querySelectorAll('[data-v3]').forEach(b => { const on = (b.dataset.v3 === '1') === iso.on; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('isoTurn').hidden = !iso.on || dirs.length < 2;
+  if (dirs.length && iso.on) {
+    const dir = dirs[iso.alt ? 1 : 0] || dirs[0], r = ISO.render(roomById[curRoom], sel, item && item.cabinet === sel ? item : null, dir, kind === 'reagent');
+    $('map').innerHTML = r.svg; $('map').style.aspectRatio = r.ratio; iso.shown = true;
+    $('mapNote').textContent = `비스듬히 내려다본 모습 · ${dir[0] === 'S' ? '뒤쪽에서 봄 (칠판 쪽이 위)' : '칠판 쪽에서 봄 (칠판 쪽이 아래)'}` + (r.door ? ` · 파란 점선은 ${r.door}에서 가는 길` : '');
+    renderRoomTabs(counts);
+    return;
+  }
+  if (iso.shown) showRoom(curRoom);
+  $('mapNote').textContent = '위에서 내려다본 모습 · 칠판 쪽이 위';
   renderRoomTabs(counts);
   const targets = sel ? new Set([sel]) : new Set(results.map(r => r.target));
   document.querySelectorAll('#map [data-id]').forEach(g => {
