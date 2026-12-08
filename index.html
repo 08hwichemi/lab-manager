@@ -118,13 +118,15 @@
   /* 입체 배치도 */
   .viewsw { display:flex; gap:6px; margin:0 0 8px; } .viewsw[hidden] { display:none; }
   .viewsw .chip { padding:6px 12px; font-size:13.5px; } .viewsw .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
-  .viewsw #isoTurn { margin-left:auto; } .viewsw #isoTurn[hidden] { display:none; }
+  .viewsw #isoTurn { margin-left:auto; } .viewsw #isoTurn[hidden], .viewsw #isoMove[hidden] { display:none; }
+  .viewsw #isoMove { margin-left:8px; }
   #map svg.iso text { pointer-events:none; }
   .isohot { animation:isohot 1.4s ease-in-out infinite; } @keyframes isohot { 50% { fill-opacity:.45; } }
   .isodraw { animation:isodraw 1s ease-out both; } @keyframes isodraw { from { stroke-dashoffset:var(--len); } }
   .isopop { animation:isopop .35s ease-out both; animation-delay:.9s; } @keyframes isopop { from { opacity:0; transform:translateY(-14px); } }
   .isoping { transform-box:fill-box; transform-origin:center; animation:isoping 1.6s ease-out infinite both; } @keyframes isoping { from { transform:scale(.3); opacity:0; } 20% { opacity:1; } to { transform:scale(1.9); opacity:0; } }
-  @media (prefers-reduced-motion:reduce) { .isohot, .isodraw, .isopop, .isoping { animation:none; } .isoping { display:none; } }
+  /* 기기의 '애니메이션 효과'가 꺼져 있어도 움직입니다 (학교 PC는 대부분 꺼져 있습니다). 끄려면 배치도 위의 '움직임' 단추 */
+  #map.still .isohot { animation:none; }
   .roomtabs { margin-bottom:10px; }
   .roomtabs .room { font-size:14px; padding:7px 13px; }
   .roomtabs .cnt { display:inline-block; min-width:20px; margin-left:6px; padding:0 6px; border-radius:99px; background:var(--point); color:#fff; font-size:12px; line-height:20px; text-align:center; }
@@ -593,6 +595,7 @@
       <div class="rooms roomtabs" id="roomtabs" role="group" aria-label="실험실 고르기"></div>
       <div class="viewsw" id="viewsw" hidden role="group" aria-label="배치도 보는 방식">
         <button class="chip" type="button" data-v3="0">평면</button><button class="chip" type="button" data-v3="1">입체</button>
+        <button class="chip" type="button" id="isoMove" aria-pressed="true">움직임</button>
         <button class="chip" type="button" id="isoTurn">다른 쪽에서 보기</button>
       </div>
       <div id="map" role="group" aria-label="실험실 배치도"></div>
@@ -819,7 +822,9 @@ function drawMap(onPick) {
   $('map').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && picked(e)) e.preventDefault(); });
   $('viewsw').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'isoTurn') iso.alt = !iso.alt; else { iso.on = b.dataset.v3 === '1'; try { localStorage.setItem('map3d', iso.on ? '1' : '0'); } catch (err) {} }
+    if (b.id === 'isoTurn') iso.alt = !iso.alt;
+    else if (b.id === 'isoMove') { iso.move = !iso.move; iso.key = ''; try { localStorage.setItem('mapmove', iso.move ? '1' : '0'); } catch (err) {} }
+    else { iso.on = b.dataset.v3 === '1'; try { localStorage.setItem('map3d', iso.on ? '1' : '0'); } catch (err) {} }
     render();
   });
   $('roomtabs').addEventListener('click', e => { const b = e.target.closest('[data-mroom]'); if (b && b.dataset.mroom !== curRoom) pickRoom(b.dataset.mroom); });
@@ -989,7 +994,7 @@ const ISO = (() => {
   }
   return { render, dirsFor };
 })();
-const iso = { on: localStorage.getItem('map3d') !== '0', alt: false, last: null, shown: false, key: '', raf: 0 };   // on: 찾은 곳을 입체로 볼지, alt: 다른 쪽에서 보기
+const iso = { on: localStorage.getItem('map3d') !== '0', alt: false, last: null, shown: false, key: '', raf: 0, move: localStorage.getItem('mapmove') !== '0' };   // move: 움직임을 보일지   // on: 찾은 곳을 입체로 볼지, alt: 다른 쪽에서 보기
 $('labName').textContent = D.sub || D.name;
 </script>
 
@@ -1074,6 +1079,7 @@ function paintMapWith(sel, item, results) {
   $('viewsw').hidden = !dirs.length;
   $('viewsw').querySelectorAll('[data-v3]').forEach(b => { const on = (b.dataset.v3 === '1') === iso.on; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('isoTurn').hidden = !iso.on || dirs.length < 2;
+  $('isoMove').hidden = !iso.on; $('isoMove').classList.toggle('on', iso.move); $('isoMove').setAttribute('aria-pressed', iso.move);
   if (dirs.length && iso.on) {
     const dir = dirs[iso.alt ? 1 : 0] || dirs[0], it = item && item.cabinet === sel ? item : null;
     // 같은 그림이면 다시 그리지 않습니다 (움직임이 처음부터 다시 시작되지 않게)
@@ -1081,7 +1087,7 @@ function paintMapWith(sel, item, results) {
     if (!iso.shown || iso.key !== key) {
       iso.key = key; iso.shown = true; cancelAnimationFrame(iso.raf);
       const draw = (grow, anim) => { const r = ISO.render(roomById[curRoom], sel, it, dir, kind === 'reagent', { grow, anim }); $('map').innerHTML = r.svg; $('map').style.aspectRatio = r.ratio; return r; };
-      const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const still = !iso.move; $('map').classList.toggle('still', still);
       const r = draw(still ? 1 : .03, false);
       // 평면에서 장과 벽이 일어선 다음, 길이 그려지고 화살표가 움직입니다
       if (!still) { const t0 = performance.now(), step = t => { const k = Math.min(1, (t - t0) / 480); if (k < 1) { draw(.03 + .97 * (1 - Math.pow(1 - k, 3)), false); iso.raf = requestAnimationFrame(step); } else draw(1, true); }; iso.raf = requestAnimationFrame(step); }
