@@ -15,7 +15,7 @@
 <style>
   :root { --point:#E8551F; --tint:#FDF1ED; --ink:#111318; --muted:#6B7280; --card:#F5F6F8; --line:#D5DAE1; }
   * { box-sizing:border-box; }
-  body { margin:0; background:#fff; color:var(--ink); word-break:keep-all; -webkit-text-size-adjust:100%;
+  body { margin:0; background:#fff; color:var(--ink); word-break:keep-all; text-wrap:pretty; -webkit-text-size-adjust:100%;
     font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
   button, input { font:inherit; color:inherit; }
   .wrap { max-width:1240px; margin:0 auto; padding:20px 16px 40px; }
@@ -79,10 +79,12 @@
   .results { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
   .row { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; border:1px solid var(--line); background:#fff; border-radius:14px; padding:13px 14px; cursor:pointer; }
   .row:hover { border-color:var(--point); }
-  .row .nm { flex:1 1 auto; min-width:0; font-size:17px; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
+  .row .nm { flex:1 2 auto; font-size:17px; font-weight:700; word-break:keep-all; overflow-wrap:break-word; }   /* 이름은 낱말 중간에서 끊지 않습니다 */
   .row .qty { display:block; font-size:14px; font-weight:500; color:var(--muted); margin-top:2px; }
+  /* 뜻 덩어리(.ck): ' · '로 이은 글은 덩어리째 다음 줄로 넘깁니다. '(아래 / 문)'처럼 덩어리 안에서 끊기지 않습니다. 덩어리 하나가 칸보다 넓을 때만 안에서 줄을 바꿉니다 */
+  .ck { display:inline-block; max-width:100%; vertical-align:top; }
   /* 위치 글이 길면 칸 밖으로 넘치지 않게 줄을 바꿉니다 */
-  .loc { flex:0 1 auto; min-width:0; max-width:62%; background:var(--tint); color:var(--point); font-size:14px; font-weight:700; line-height:1.35; padding:6px 10px; border-radius:14px; text-align:center; word-break:keep-all; overflow-wrap:anywhere; }
+  .loc { flex:0 1 auto; min-width:0; max-width:62%; background:var(--tint); color:var(--point); font-size:14px; font-weight:700; line-height:1.35; padding:6px 10px; border-radius:14px; text-align:center; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; }
   .back { border:0; background:none; color:var(--muted); font-size:15px; font-weight:600; padding:4px 2px 10px; cursor:pointer; }
   .back:hover { color:var(--point); }
 
@@ -827,6 +829,8 @@ const CATS = ['산', '염기', '무기', '유기', '인화물', '유독'], HAZ =
 const things = () => D.items.concat(D.reagents);   // 장 안에 든 것 전부
 const amountText = r => r.amount == null || r.amount === '' ? '' : `${+r.amount}개`;   // 시약의 수량은 병 수
 const CAT_NAME = { 산: '산성', 염기: '염기성', 무기: '무기 화합물', 유기: '유기 화합물', 인화물: '인화성·휘발성', 유독: '유독 물질' };   // 성상
+// ' · '로 이은 글을 뜻 덩어리로 묶어 줄바꿈이 덩어리 사이에서만 일어나게 합니다 (가운뎃점은 앞 덩어리에 붙습니다)
+const ck = s => { const p = String(s ?? '').split(' · '); return p.length < 2 ? esc(p[0]) : p.map((x, i) => `<span class="ck">${esc(x)}${i < p.length - 1 ? ' ·' : ''}</span>`).join(' '); };
 const rgFull = r => r.name + (r.volume ? ' · ' + r.volume : '');   // 시약 이름과 용량
 
 // 자리를 말로: 단 이름(장 위, 1단 …)과 칸 이름(왼쪽, 오른쪽 …). 단이 하나뿐이거나 칸이 하나뿐이면 그 말은 뺍니다
@@ -925,10 +929,10 @@ function panelHTML(results) {
   const back = `<button class="back" type="button" data-back>${state.q || state.cat ? '← 검색 결과로' : state.idx ? '← 목록으로' : '← 처음으로'}</button>`;
   const c = cabById[state.sel], s = D.safety.find(x => x.id === state.sel);
 
-  if (s) return back + `<div class="detail"><div class="found">${esc(s.name)} · ${esc(s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 테두리로 표시된 곳에 있습니다</p></div>`;
+  if (s) return back + `<div class="detail"><div class="found">${ck(s.name + ' · ' + s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 테두리로 표시된 곳에 있습니다</p></div>`;
 
   if (c) {
-    const found = state.item ? `<div class="found">${esc(state.item.kind === 'reagent' ? rgFull(state.item) : state.item.name)} → ${esc(where(state.item))}</div>` + (state.item.kind !== 'reagent' && state.item.note ? `<p class="inote"><b>비고</b>${esc(state.item.note)}</p>` : '') : '';
+    const found = state.item ? `<div class="found"><span class="ck">${esc(state.item.kind === 'reagent' ? rgFull(state.item) : state.item.name)} →</span> ${ck(where(state.item))}</div>` + (state.item.kind !== 'reagent' && state.item.note ? `<p class="inote"><b>비고</b>${esc(state.item.note)}</p>` : '') : '';
     // 로그인한 선생님에게는 관리 탭으로 가는 버튼을 보여 줍니다
     const edit = auth.user && state.item ? `<button class="editbtn" type="button" data-manage>관리에서 고치기</button>` : '';
     // 시약이면 영문 이름, 분류, 위험도, 남은 양을 함께 보여 줍니다
@@ -952,7 +956,7 @@ function panelHTML(results) {
   if (kind === 'reagent' && !results.length) return `<p class="count"><b>${label}</b> 검색 결과 없음</p>` +
     `<div class="hint"><b>맞는 시약이 없습니다.</b><br>이름의 일부만 입력하거나 영문 이름으로 찾아 보세요. (예: 에탄올, sodium)</div>`;
   if (kind === 'reagent') return `<p class="count">${state.q || state.cat ? `<b>${label}</b> 검색 결과 <b>${results.length}건</b>` : `시약 전체 <b>${results.length}종</b>`} · 누르면 내용과 시약장을 봅니다</p><ul class="results">` +
-    results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${r.item.harm ? '<i class="hz h3"></i>' : ''}${esc(r.name)}<span class="cat">${CAT_NAME[r.item.category]}</span><span class="qty">${esc(r.sub)}</span></span><span class="loc">${esc(r.loc)}</span></button></li>`).join('') + `</ul>`;
+    results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${r.item.harm ? '<i class="hz h3"></i>' : ''}${esc(r.name)}<span class="cat">${CAT_NAME[r.item.category]}</span><span class="qty">${ck(r.sub)}</span></span><span class="loc">${ck(r.loc)}</span></button></li>`).join('') + `</ul>`;
 
   if (!state.q && !state.idx) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
     `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>이름이 기억나지 않으면 '목록'에서 첫 글자를 누르거나, 배치도에서 장을 눌러 안에 든 것을 보세요. 어디 있는지 배치도에 주황색으로 표시됩니다.</div>`;
@@ -962,7 +966,7 @@ function panelHTML(results) {
     : `<p class="count"><b>${state.idx}</b>(으)로 시작하는 기자재가 없습니다</p>`;
 
   return `<p class="count">${state.q ? `<b>'${esc(state.q)}'</b> 검색 결과` : `<b>${state.idx}</b>(으)로 시작하는 기자재`} <b>${results.length}건</b> · 누르면 어디 있는지 봅니다</p><ul class="results">` +
-    results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${esc(r.name)}<span class="qty">${esc(r.sub)}</span></span><span class="loc">${esc(r.loc)}</span></button></li>`).join('') + `</ul>`;
+    results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${esc(r.name)}<span class="qty">${ck(r.sub)}</span></span><span class="loc">${ck(r.loc)}</span></button></li>`).join('') + `</ul>`;
 }
 
 let lastResults = [];
@@ -976,7 +980,7 @@ function render() {
   const c = cabById[state.sel], sf = D.safety.find(x => x.id === state.sel), it = state.item;
   $('findView').classList.toggle('picked', !!(c || sf));
   $('mapfound').hidden = !(c || sf);
-  $('mapfound').textContent = it ? `${it.kind === 'reagent' ? rgFull(it) : it.name} → ${where(it)}` : c ? c.name : sf ? `${sf.name} · ${sf.where}` : '';
+  $('mapfound').innerHTML = it ? `<span class="ck">${esc(it.kind === 'reagent' ? rgFull(it) : it.name)} →</span> ${ck(where(it))}` : c ? esc(c.name) : sf ? ck(sf.name + ' · ' + sf.where) : '';
 }
 // 배치도를 다시 칠합니다 (방을 바꿨을 때)
 function pickRoom(id) {
