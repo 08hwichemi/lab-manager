@@ -51,6 +51,11 @@
     .grid { grid-template-columns:400px 1fr; grid-template-rows:auto 1fr; grid-template-areas:"search map" "panel map"; gap:16px 24px; }
     .mapcard { position:sticky; top:16px; }
   }
+  /* 아주 넓은 화면(1400px부터, 스탠바이미나 큰 모니터): 목록 | 배치도 | 장 정면을 세 칸으로 나란히. 목록을 그대로 둔 채 고른 것의 위치와 장 안을 함께 봅니다 */
+  body.widefind .wrap { max-width:1760px; }
+  #findView.wide3, #findView.wide3.rgfind { grid-template-columns:400px minmax(0, 1fr) 460px; grid-template-areas:"search map side" "panel map side"; }
+  .side { grid-area:side; min-width:0; } .side[hidden] { display:none; }
+  .row.on { border-color:var(--point); background:var(--tint); }
 
   /* 검색 칸 */
   .searchbox { display:flex; align-items:center; gap:10px; height:56px; padding:0 8px 0 16px; border:2px solid var(--ink); border-radius:14px; background:#fff; }
@@ -608,6 +613,7 @@
     </section>
 
     <section class="panel" id="panel" aria-live="polite"></section>
+    <section class="side" id="side" aria-live="polite" hidden></section>
   </div>
 
   <!-- 기자재 관리: 로그인한 선생님에게만 보입니다 -->
@@ -1140,13 +1146,14 @@ function frontHTML(c) {
   return h + `</div><p class="frontnote">장을 정면에서 본 모습입니다. 이름을 누르면 그 칸이 표시됩니다.</p>`;
 }
 
-function panelHTML(results) {
-  const back = `<button class="back" type="button" data-back>${state.q || state.cat ? '← 검색 결과로' : state.idx ? '← 목록으로' : '← 처음으로'}</button>`;
+// part: 세 칸 화면에서 'list'는 목록만, 'detail'은 고른 것의 내용만 만듭니다. 없으면 한 칸에 번갈아 (고르면 내용, 아니면 목록)
+function panelHTML(results, part) {
+  const back = `<button class="back" type="button" data-back>${part === 'detail' ? '✕ 닫기' : state.q || state.cat ? '← 검색 결과로' : state.idx ? '← 목록으로' : '← 처음으로'}</button>`;
   const c = cabById[state.sel], s = D.safety.find(x => x.id === state.sel);
 
-  if (s) return back + `<div class="detail"><div class="found">${ck(s.name + ' · ' + s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 테두리로 표시된 곳에 있습니다</p></div>`;
+  if (s && part !== 'list') return back + `<div class="detail"><div class="found">${ck(s.name + ' · ' + s.where)}</div><h2>${esc(s.name)}</h2><p class="theme" style="margin-bottom:0">안전 장비 · 배치도에 테두리로 표시된 곳에 있습니다</p></div>`;
 
-  if (c) {
+  if (c && part !== 'list') {
     const found = state.item ? `<div class="found"><span class="ck">${esc(state.item.kind === 'reagent' ? rgFull(state.item) : state.item.name)} →</span> ${ck(where(state.item))}</div>` + (state.item.kind !== 'reagent' && state.item.note ? `<p class="inote"><b>비고</b>${esc(state.item.note)}</p>` : '') : '';
     // 로그인한 선생님에게는 관리 탭으로 가는 버튼을 보여 줍니다
     const edit = auth.user && state.item ? `<button class="editbtn" type="button" data-manage>관리에서 고치기</button>` : '';
@@ -1160,6 +1167,9 @@ function panelHTML(results) {
     return back + `<div class="detail">${found}${edit}<h2>${esc(c.name)}</h2><p class="theme">${c.locked ? '잠겨 있습니다. 필요하면 선생님께 요청하세요' : esc(roomById[c.room].floor) + (c.shelves > 1 ? ' · 위에서부터 1단' : '') + (c.parts ? ' · ' + c.parts.map(([n, k]) => `${n} ${k}단`).join(', ') : '')}</p>${body}</div>`;
   }
 
+  if (part === 'detail') return `<div class="hint"><b>물건이나 장을 누르면 여기에 장 안이 보입니다.</b><br>왼쪽 목록에서 고르거나 배치도에서 장을 눌러 보세요.</div>`;
+  const on = r => state.sel && r.target === state.sel && (r.item || null) === (state.item || null) ? ' on' : '';   // 세 칸 화면에서 지금 고른 줄
+
   if (loadState === 'loading') return `<p class="count">기자재 목록을 불러오는 중입니다</p>`;
   if (loadState === 'error') return `<p class="count"><b>기자재 목록을 불러오지 못했습니다</b></p>` +
     `<div class="hint"><b>인터넷 연결을 확인해 주세요.</b><br>잠시 뒤에 다시 시도하면 됩니다.<br><button type="button" data-retry style="margin:14px 0 0;padding:9px 16px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer">다시 불러오기</button></div>`;
@@ -1171,7 +1181,7 @@ function panelHTML(results) {
   if (kind === 'reagent' && !results.length) return `<p class="count"><b>${label}</b> 검색 결과 없음</p>` +
     `<div class="hint"><b>맞는 시약이 없습니다.</b><br>이름의 일부만 입력하거나 영문 이름으로 찾아 보세요. (예: 에탄올, sodium)</div>`;
   if (kind === 'reagent') return `<p class="count">${state.q || state.cat ? `<b>${label}</b> 검색 결과 <b>${results.length}건</b>` : `시약 전체 <b>${results.length}종</b>`} · 누르면 내용과 시약장을 봅니다</p><ul class="results">` +
-    results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${r.item.harm ? '<i class="hz h3"></i>' : ''}${esc(r.name)}<span class="cat">${CAT_NAME[r.item.category]}</span><span class="qty">${ck(r.sub)}</span></span><span class="loc">${ck(r.loc)}</span></button></li>`).join('') + `</ul>`;
+    results.map((r, i) => `<li><button class="row${on(r)}" type="button" data-i="${i}"><span class="nm">${r.item.harm ? '<i class="hz h3"></i>' : ''}${esc(r.name)}<span class="cat">${CAT_NAME[r.item.category]}</span><span class="qty">${ck(r.sub)}</span></span><span class="loc">${ck(r.loc)}</span></button></li>`).join('') + `</ul>`;
 
   if (!state.q && !state.idx) return `<p class="count">장 <b>${D.cabinets.length}개</b> · 기자재 <b>${D.items.length}종</b></p>` +
     `<div class="hint"><b>찾는 기자재 이름을 입력하세요.</b><br>이름이 기억나지 않으면 '목록'에서 첫 글자를 누르거나, 배치도에서 장을 눌러 안에 든 것을 보세요. 어디 있는지 배치도에 주황색으로 표시됩니다.</div>`;
@@ -1181,7 +1191,7 @@ function panelHTML(results) {
     : `<p class="count"><b>${state.idx}</b>(으)로 시작하는 기자재가 없습니다</p>`;
 
   return `<p class="count">${state.q ? `<b>'${esc(state.q)}'</b> 검색 결과` : `<b>${state.idx}</b>(으)로 시작하는 기자재`} <b>${results.length}건</b> · 누르면 어디 있는지 봅니다</p><ul class="results">` +
-    results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${esc(r.name)}<span class="qty">${ck(r.sub)}</span></span><span class="loc">${ck(r.loc)}</span></button></li>`).join('') + `</ul>`;
+    results.map((r, i) => `<li><button class="row${on(r)}" type="button" data-i="${i}"><span class="nm">${esc(r.name)}<span class="qty">${ck(r.sub)}</span></span><span class="loc">${ck(r.loc)}</span></button></li>`).join('') + `</ul>`;
 }
 
 // 탭과 넓은 화면: 스크롤하지 않은 첫 화면에 배치도가 끝까지 보이도록 높이를 맞춥니다 (가로로 넓고 낮은 화면에서 아래가 잘리지 않게)
@@ -1192,13 +1202,17 @@ function fitMap() {
   const top = $('findView').getBoundingClientRect().top + window.scrollY, h = window.innerHeight - top - (mr.top - cr.top) - (cr.bottom - mr.bottom) - 12;
   m.style.setProperty('--fit', Math.max(280, Math.round(h)) + 'px');
 }
-window.addEventListener('resize', fitMap);
+const wide3 = () => window.innerWidth >= 1400;
+const syncWide = () => document.body.classList.toggle('widefind', wide3() && !$('findView').hidden);   // 찾기 화면일 때만 본문 폭을 넓힙니다
+window.addEventListener('resize', () => { if (view === 'find' && !$('findView').hidden && $('findView').classList.contains('wide3') !== wide3()) render(); else { syncWide(); fitMap(); } });
 let lastResults = [];
 function render() {
   if (view === 'manage') return;   // 관리 탭에서는 관리 화면이 배치도를 칠합니다
   lastResults = search(state.q);
   paintMap(kind === 'reagent' && !state.q && !state.cat ? [] : lastResults);   // 시약 전체 목록일 때는 배치도를 칠하지 않습니다
-  $('panel').innerHTML = panelHTML(lastResults);
+  const w3 = wide3(); $('findView').classList.toggle('wide3', w3); $('side').hidden = !w3; syncWide();
+  $('panel').innerHTML = panelHTML(lastResults, w3 ? 'list' : undefined);
+  $('side').innerHTML = w3 ? panelHTML(lastResults, 'detail') : '';
   $('clear').hidden = !state.q;
   // 고른 것이 있으면 휴대폰에서는 배치도를 위로 올리고, 배치도 위에 어디인지 글로도 적습니다
   const c = cabById[state.sel], sf = D.safety.find(x => x.id === state.sel), it = state.item;
@@ -1223,7 +1237,7 @@ function seeMap(now) {
     const phone = window.matchMedia('(max-width:599px)').matches;
     const out = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && (r.top < 0 || r.bottom > window.innerHeight); };
     if (phone) { if (state.sel) $('mapcard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    if (out(document.querySelector('#map .hit .bt, #map .hit .dot')) || (state.sel && out($('panel').querySelector('.found')))) $('findView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (out(document.querySelector('#map .hit .bt, #map .hit .dot')) || (state.sel && out(document.querySelector('#panel .found, #side .found')))) $('findView').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, now ? 0 : 700);   // 글자를 넣는 동안에는 기다렸다가 한 번만
 }
 function select(id, item, from) {
@@ -1237,7 +1251,7 @@ const reset = q => { state.q = q; state.sel = null; state.item = null; jump = tr
 
 $('q').addEventListener('input', e => reset(e.target.value.trim()));
 $('clear').addEventListener('click', () => { $('q').value = ''; reset(''); $('q').focus(); });
-$('panel').addEventListener('click', e => {
+const onPanel = e => {
   const row = e.target.closest('[data-i]'), back = e.target.closest('[data-back]'), it = e.target.closest('[data-item]');
   if (e.target.closest('[data-retry]')) { loadItems(); return; }
   if (e.target.closest('[data-manage]')) { gotoManage(state.item); return; }
@@ -1245,7 +1259,8 @@ $('panel').addEventListener('click', e => {
   if (row) { const r = lastResults[+row.dataset.i]; select(r.target, r.item || null, 'list'); }
   else if (it) { const item = things()[+it.dataset.item]; select(item.cabinet, item, null); }
   else if (back) { state.sel = null; state.item = null; render(); }
-});
+};
+$('panel').addEventListener('click', onPanel); $('side').addEventListener('click', onPanel);
 function renderChips() {
   $('chips').innerHTML = kind === 'reagent'
     ? `<span>분류</span><button class="chip${state.cat ? '' : ' on'}" type="button" data-cat="">전체</button>` + CATS.map(c => `<button class="chip${state.cat === c ? ' on' : ''}" type="button" data-cat="${c}">${c}</button>`).join('')
@@ -1444,7 +1459,7 @@ function setView(v, k) {
   view = auth.user ? v : 'find'; manage = M[kind];
   if (!mapRooms().some(r => r.id === curRoom)) showRoom(mapRooms()[0].id);
   $('findView').classList.toggle('rgfind', kind === 'reagent'); $('map').classList.toggle('rgmap', kind === 'reagent');
-  $('findView').hidden = view !== 'find'; $('manageView').hidden = view !== 'manage';
+  $('findView').hidden = view !== 'find'; $('manageView').hidden = view !== 'manage'; syncWide();
   if (view === 'manage') $('mapfound').hidden = true;
   $('manageView').classList.toggle('rgmode', kind === 'reagent');
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
@@ -1663,7 +1678,7 @@ function renderReserve() {
 
 function openReserve() {
   closeSetup(); RV.on = true;
-  $('findView').hidden = true; $('manageView').hidden = true; $('reserveView').hidden = false; $('modes').hidden = true;
+  $('findView').hidden = true; syncWide(); $('manageView').hidden = true; $('reserveView').hidden = false; $('modes').hidden = true;
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'reserve'));
   if (RV.state === 'ok') { renderReserve(); loadReserve(true); } else loadReserve();
   clearInterval(RV.timer);
@@ -1788,7 +1803,7 @@ async function loadAccounts() {
 function openSetup() {
   if (!auth.user) return;
   closeReserve(); ST.on = true;
-  $('findView').hidden = true; $('manageView').hidden = true; $('setupView').hidden = false; $('modes').hidden = true;
+  $('findView').hidden = true; syncWide(); $('manageView').hidden = true; $('setupView').hidden = false; $('modes').hidden = true;
   document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.kind === 'setup'));
   $('pageTitle').textContent = '설정'; $('acErr').textContent = ''; $('dlMsg').textContent = ''; $('prMsg').textContent = '';
   if (!$('prRoom').options.length) {
