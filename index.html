@@ -111,7 +111,7 @@
 
   /* 배치도 */
   /* 배치도 자리는 방이 달라도 같은 크기로 둡니다 (방을 바꿀 때 화면이 위아래로 움직이지 않게). 그림은 그 안에 맞춰 가운데에 놓입니다 */
-  #map { aspect-ratio:900 / 1116; max-height:calc(100vh - 150px); margin:0 auto; }   /* 화면 높이를 넘지 않게 */
+  #map { aspect-ratio:900 / 1116; max-height:var(--fit, calc(100vh - 150px)); margin:0 auto; }   /* 화면 높이를 넘지 않게. --fit은 fitMap()이 잽니다 */
   @media (max-width:599px) { #map { max-height:64vh; } .picked #map { max-height:46vh; } }   /* 휴대폰에서 고른 뒤에는 배치도 아래로 장 정면이 이어 보이게 */
   #map svg { display:block; width:100%; height:100%; }
   #map svg > text { pointer-events:none; }
@@ -1184,6 +1184,15 @@ function panelHTML(results) {
     results.map((r, i) => `<li><button class="row" type="button" data-i="${i}"><span class="nm">${esc(r.name)}<span class="qty">${ck(r.sub)}</span></span><span class="loc">${ck(r.loc)}</span></button></li>`).join('') + `</ul>`;
 }
 
+// 탭과 넓은 화면: 스크롤하지 않은 첫 화면에 배치도가 끝까지 보이도록 높이를 맞춥니다 (가로로 넓고 낮은 화면에서 아래가 잘리지 않게)
+function fitMap() {
+  const m = $('map'), card = $('mapcard');
+  if (window.innerWidth < 600 || card.parentElement !== $('findView')) { m.style.removeProperty('--fit'); return; }
+  const mr = m.getBoundingClientRect(), cr = card.getBoundingClientRect();
+  const top = $('findView').getBoundingClientRect().top + window.scrollY, h = window.innerHeight - top - (mr.top - cr.top) - (cr.bottom - mr.bottom) - 12;
+  m.style.setProperty('--fit', Math.max(280, Math.round(h)) + 'px');
+}
+window.addEventListener('resize', fitMap);
 let lastResults = [];
 function render() {
   if (view === 'manage') return;   // 관리 탭에서는 관리 화면이 배치도를 칠합니다
@@ -1196,6 +1205,7 @@ function render() {
   $('findView').classList.toggle('picked', !!(c || sf));
   $('mapfound').hidden = !(c || sf);
   $('mapfound').innerHTML = it ? `<span class="ck">${esc(it.kind === 'reagent' ? rgFull(it) : it.name)} →</span> ${ck(where(it))}` : c ? esc(c.name) : sf ? ck(sf.name + ' · ' + sf.where) : '';
+  fitMap();
 }
 // 배치도를 다시 칠합니다 (방을 바꿨을 때)
 function pickRoom(id) {
@@ -1445,7 +1455,7 @@ function setView(v, k) {
   renderChips();
   // 배치도는 하나를 여러 화면이 번갈아 씁니다
   if (view === 'manage') {
-    $('mmap').appendChild($('mapcard'));
+    $('mmap').appendChild($('mapcard')); fitMap();
     $('mcab').innerHTML = `<option value="">모든 장</option>` + K().cabs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
     $('mq').value = manage.q; $('mq').placeholder = kind === 'reagent' ? '한글이나 영문 이름으로 거르기' : '이름으로 거르기';
     $('madd').textContent = `+ ${K().label} 추가`;
